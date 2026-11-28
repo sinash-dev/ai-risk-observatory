@@ -87,11 +87,11 @@ export function whatThisMeans(c: Pick<GraphChange, 'kind' | 'date' | 'effectiveD
     case 'adopted':
       return `Adopted on ${longDate(c.date)}. ${when ? `${when}, ${n ? duties(n) : 'it'} ${n === 1 || !n ? 'applies' : 'apply'}.` : linked}`;
     case 'amended':
-      return `${n ? `This change amends ${duties(n)}.` : 'No duties are linked to this amendment in the data.'}${when ? ` ${when} it applies.` : ''}`;
+      return `${n ? `${duties(n)} ${n === 1 ? 'is' : 'are'} linked to this amendment.` : 'No duties are linked to this amendment in the data.'}${when ? ` ${when} it applies.` : ''}`;
     case 'delayed':
       return `${n ? `${duties(n)} ${n === 1 ? 'has' : 'have'} a new start date.` : 'No duties are linked to this change in the data.'}${when ? ` ${when}, ${n === 1 ? 'it applies' : 'they apply'}.` : ''}`;
     case 'replaced':
-      return `${n ? `This change replaces ${duties(n)}.` : 'No duties are linked to this replacement in the data.'}${when ? ` ${when}, the new rules apply.` : ''}`;
+      return `${n ? `${duties(n)} ${n === 1 ? 'is' : 'are'} linked to this replacement.` : 'No duties are linked to this replacement in the data.'}${when ? ` ${when}, the new rules apply.` : ''}`;
     case 'enforcement_update':
       return `${when ? `${when}, enforcement applies to ` : 'Enforcement applies to '}${n ? duties(n) : 'this law'}.`;
     case 'standard_cited':
