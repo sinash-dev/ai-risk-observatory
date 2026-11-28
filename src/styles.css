@@ -675,7 +675,7 @@ section[id], [id^="m"] { scroll-margin-top: 120px; }
 
 /* ---------- crosswalk ---------- */
 .xw-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 22px 0 14px; }
-.xw-wrap { overflow: auto; max-height: 78vh; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
+.xw-wrap { position: relative; overflow: auto; max-height: 78vh; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
 .xw { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 1100px; }
 .xw thead th { position: sticky; top: 0; z-index: 2; background: var(--pop); padding: 10px 8px; text-align: start; border-bottom: 1px solid var(--line2); white-space: nowrap; font-size: 12.5px; }
 .xw thead th a { color: var(--ink2); }

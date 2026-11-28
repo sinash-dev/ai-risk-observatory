@@ -258,6 +258,12 @@ test.describe('crosswalk', () => {
     await expect(dlg).toHaveCount(0);
   });
 
+  test('the table scrolls inside its box; the page itself does not scroll sideways', async ({ page }) => {
+    await page.goto(BASE + 'crosswalk/');
+    await page.locator('table.xw').waitFor();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
   test('the CSV export downloads a file', async ({ page }) => {
     await page.goto(BASE + 'crosswalk/');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download CSV' }).click()]);
