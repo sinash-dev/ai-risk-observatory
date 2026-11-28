@@ -501,6 +501,7 @@ section[id], [id^="m"] { scroll-margin-top: 120px; }
 .pill.met { color: var(--c-pill-met, #8fdac7); border-color: rgba(108,197,176,.5); background: rgba(108,197,176,.1); }
 .pill.partly { color: var(--c-pill-partly, #e6c97a); border-color: rgba(214,192,106,.5); background: rgba(214,192,106,.1); }
 .pill.not { color: var(--c-pill-not, #f0a29d); border-color: rgba(224,113,107,.5); background: rgba(224,113,107,.08); }
+.pill.draft { color: var(--c-pill-partly, #e6c97a); border-color: rgba(214,192,106,.5); background: rgba(214,192,106,.1); font-weight: 600; }
 .case { position: relative; display: grid; gap: 8px; align-content: start; }
 .case .year { justify-self: start; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--on-accent); background: var(--accent); padding: 1px 8px; border-radius: 6px; }
 .checklist-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
