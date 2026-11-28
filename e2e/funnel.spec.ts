@@ -227,6 +227,12 @@ test('home ticker: up to four upcoming items with badge, each linking to a guide
     await expect(li.locator('.pill.draft')).toContainText('Draft – not yet reviewed');
     await expect(li.locator('.ticker-d')).toContainText(/\d{4}/);
   }
+  // every item fits inside the box (none is cut off at the edge)
+  const box = (await ticker.boundingBox())!;
+  for (let i = 0; i < n; i++) {
+    const b = (await items.nth(i).boundingBox())!;
+    expect(b.x + b.width, `item ${i} is cut off`).toBeLessThanOrEqual(box.x + box.width + 1);
+  }
   const first = items.first().locator('a');
   const href = await first.getAttribute('href');
   await first.click();
