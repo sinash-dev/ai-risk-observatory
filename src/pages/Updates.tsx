@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from '../components/Link';
 import { Breadcrumbs } from '../components/Nav';
 import { FW_BY_ID } from '../data/frameworks';
 import { fmtDate } from '../data/site';
@@ -9,9 +10,9 @@ export default function Updates() {
   return (
     <div className="wrap" style={{ padding: '30px 0 44px' }}>
       <div className="narrow stack">
-        <Breadcrumbs trail={[{ label: 'About' }, { label: 'Updates' }]} />
-        <h1>Updates</h1>
-        <p className="lead">What changed on the site, and which legal developments it reflects. Follow along with the <a href={`${BASE}updates.xml`}>RSS feed</a>.</p>
+        <Breadcrumbs trail={[{ label: 'About' }, { label: 'Site updates' }]} />
+        <h1>Site updates</h1>
+        <p className="lead">News about this site, and the legal developments it reflects. For changes to the rules themselves, see <Link to="/changes">What changed</Link>. Follow along with the <a href={`${BASE}updates.xml`}>RSS feed</a>.</p>
       </div>
       <ol className="upd">
         {UPDATES.map((u, i) => (
