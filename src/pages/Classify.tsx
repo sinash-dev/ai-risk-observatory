@@ -8,6 +8,8 @@ import { AREAS, BANNED, INTERACT, ROLE, SERVICES, WHERE, type Opt } from '../lib
 import { PyramidMini } from '../components/RiskPyramid';
 import { tierOfCategory } from '../data/euTiers';
 import { track } from '../lib/track';
+import { CtaCard } from '../components/Cta';
+import { CTA_EVENTS } from '../lib/ctaEvents';
 import { navigate, url } from '../lib/util';
 import { loadRegister, newSystem, saveRegister } from '../lib/register';
 import type { PageProps } from './registry';
@@ -166,6 +168,9 @@ export default function Classify({ query }: PageProps) {
                   <button className="btn" onClick={async () => { if (await copyText(location.href)) toast('Link copied'); }}>Copy link</button>
                   <button className="btn" onClick={() => window.print()}>Print result</button>
                   <button className="btn" onClick={() => { setA(EMPTY); setDir(-1); setI(0); }}>Start again</button>
+                </div>
+                <div className="no-print">
+                  <CtaCard title="Selling this to enterprises?" body="Buyers ask for proof. The pack gathers it in one place." to="/trust-kit" label="Get your due-diligence pack" event={CTA_EVENTS.classifier} />
                 </div>
               </motion.div>
             )}

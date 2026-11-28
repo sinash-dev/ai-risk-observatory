@@ -275,6 +275,8 @@ export function parseImport(text: string): { systems: RegSystem[]; skipped: numb
 
 const KEY = 'are-register-v1';
 export interface RegisterData { org: string; systems: RegSystem[] }
+/** The JSON backup text. The Trust Kit import file is the same content under another name. */
+export function registerJson(d: RegisterData): string { return JSON.stringify({ format: 'ai-risk-explorer-register', version: 1, ...d }, null, 2); }
 export function loadRegister(): RegisterData {
   try {
     const raw = localStorage.getItem(KEY);

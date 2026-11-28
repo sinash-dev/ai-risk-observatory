@@ -1,4 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { CtaCard } from '../components/Cta';
+import { CTA_EVENTS } from '../lib/ctaEvents';
 import { useCallback, useMemo, useState } from 'react';
 import { RiskPyramid } from '../components/RiskPyramid';
 import { WorldTimeline } from '../components/WorldTimeline';
@@ -211,6 +213,7 @@ export function Frameworks() {
         </div>
         <p className="dim small" style={{ marginTop: 12 }}>Laws and dates are summarised for training and change often. Check official sources before relying on them.</p>
       </section>
+      <CtaCard title="Need a cross-market view?" body="We compare your system against the rules in several markets at once." to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.guide} />
       <style>{'@media (max-width: 760px){.other-row{grid-template-columns:minmax(0,1fr) !important; gap:4px !important}}'}</style>
     </div>
   );

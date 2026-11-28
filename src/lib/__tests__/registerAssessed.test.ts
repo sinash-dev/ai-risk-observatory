@@ -2,7 +2,7 @@ import { Packer } from 'docx';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { EMPTY } from '../classify';
-import { actionsOf, categoryOf, deadlines, hash, newSystem, parseImport, progressOf, registerCsv, registerMarkdown, summary, summaryLines, untouched, type RegSystem } from '../register';
+import { actionsOf, categoryOf, deadlines, hash, newSystem, parseImport, progressOf, registerCsv, registerJson, registerMarkdown, summary, summaryLines, untouched, type RegSystem } from '../register';
 import { registerDocument } from '../registerDocx';
 
 const NOW = new Date(Date.UTC(2026, 10, 11, 12));
@@ -66,5 +66,20 @@ describe('importing registers saved before "assessed" existed', () => {
   it('keeps an explicit assessed value', () => {
     const text = JSON.stringify([{ id: 'a1', name: 'Old', answers: { ...EMPTY, where: ['eu'] }, assessed: true }]);
     expect(parseImport(text).systems[0].assessed).toBe(true);
+  });
+});
+
+describe('Trust Kit export', () => {
+  const data = { org: 'Example Ltd', systems: [credit(), fresh('New tool')] };
+
+  it('is the same text as the JSON backup', () => {
+    expect(registerJson(data)).toBe(JSON.stringify({ format: 'ai-risk-explorer-register', version: 1, ...data }, null, 2));
+  });
+
+  it('round-trips through the import parser and keeps assessed', () => {
+    const { systems, skipped } = parseImport(registerJson(data));
+    expect(skipped).toBe(0);
+    expect(systems.map((s) => s.assessed)).toEqual([true, false]);
+    expect(systems.map((s) => s.answers)).toEqual(data.systems.map((s) => s.answers));
   });
 });

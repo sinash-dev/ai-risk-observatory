@@ -9,13 +9,15 @@ import { copyText, toast } from '../components/Toast';
 import { LAB_BY_ID } from '../data/labs';
 import type { Answers } from '../lib/classify';
 import { AREAS, BANNED, INTERACT, ROLE, SERVICES, WHERE } from '../lib/classifyOptions';
-import { REG_LABEL, STATUS_LABEL, actionsOf, categoryOf, deadlines, euCell, loadRegister, newSystem, parseImport, progressOf, registerCsv, registerMarkdown, resultOf, saveRegister, systemMarkdown, type RegCat, type RegSystem, type RegisterData, type Status } from '../lib/register';
+import { REG_LABEL, STATUS_LABEL, actionsOf, categoryOf, deadlines, euCell, loadRegister, newSystem, parseImport, progressOf, registerCsv, registerJson, registerMarkdown, resultOf, saveRegister, systemMarkdown, type RegCat, type RegSystem, type RegisterData, type Status } from '../lib/register';
 import { CategoryBar, DeadlineChart } from '../components/RegisterCharts';
 import { PyramidMini } from '../components/RiskPyramid';
 import { tierOfCategory } from '../data/euTiers';
 import { track } from '../lib/track';
 import { url } from '../lib/util';
 import { exportFile, textBlob } from '../lib/exportFile';
+import { CtaCard } from '../components/Cta';
+import { CTA_EVENTS } from '../lib/ctaEvents';
 import { PremiumSlot } from '../components/Premium';
 import { hasFeature } from '../lib/entitlements';
 
@@ -173,7 +175,8 @@ export default function Register() {
     setBusy(false);
   };
   const exportCsv = () => { exportFile('csv', textBlob(registerCsv(systems), 'text/csv;charset=utf-8'), `ai-register-${stamp}.csv`); track('register-export-csv'); };
-  const exportJson = () => { exportFile('json', textBlob(JSON.stringify({ format: 'ai-risk-explorer-register', version: 1, ...data }, null, 2), 'application/json'), `ai-register-${stamp}.json`); track('register-export-json'); };
+  const exportJson = () => { exportFile('json', textBlob(registerJson(data), 'application/json'), `ai-register-${stamp}.json`); track('register-export-json'); };
+  const exportTrustKit = () => { exportFile('json', textBlob(registerJson(data), 'application/json'), 'trust-kit-import.json'); track('register-export-trust-kit'); };
   const onImport = async (f: File) => {
     try {
       const { systems: imp, skipped } = parseImport(await f.text());
@@ -209,6 +212,7 @@ export default function Register() {
             ]} />
             <ActionMenu label="Backup" items={[
               { label: 'Back up (JSON)', onSelect: exportJson },
+              { label: 'Export for AI Trust Kit', onSelect: exportTrustKit },
               { label: 'Import JSON', onSelect: () => fileRef.current?.click() },
             ]} />
           </div>
@@ -260,6 +264,9 @@ export default function Register() {
                 })}
               </tbody>
             </table>
+          </div>
+          <div className="no-print">
+            <CtaCard title="Turn this register into a trust page" body="Use the same list to answer buyers' security and AI questions." to="/trust-kit" label="Get the AI Trust Kit" event={CTA_EVENTS.register} />
           </div>
         </>
       )}
