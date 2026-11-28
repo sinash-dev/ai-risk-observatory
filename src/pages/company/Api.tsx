@@ -14,7 +14,7 @@ export default function Api() {
           <li><b>Obligations.</b> Each duty from a law, standard or guide is one item, with its source and the kind of system or role it applies to.</li>
           <li><b>Versions.</b> Every release has a version number, so a result can be traced to the data that produced it.</li>
           <li><b>Change events.</b> When a rule changes, the graph records what changed and when, so your own tools can react.</li>
-          <li><b>Review status.</b> Each item carries one. Items marked &quot;Draft – not yet reviewed&quot; were drafted with AI help and have not yet been checked by a person.</li>
+          <li><b>Review status.</b> Each item carries one. How reviews are marked is explained in the <Link to="/about#method">method section on the About page</Link>.</li>
         </ul>
       </section>
 

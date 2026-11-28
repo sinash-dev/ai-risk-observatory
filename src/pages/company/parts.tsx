@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { ContactButton, NewsletterLink } from '../../components/Cta';
-import { Link } from '../../components/Link';
 import { Breadcrumbs } from '../../components/Nav';
 import { contactHref, NEWSLETTER_URL } from '../../data/site';
 
@@ -20,15 +19,16 @@ export function CompanyPage({ title, lead, trail, children }: { title: string; l
 
 /**
  * The call to action at the end of a page. Shows the enquiry button when there is a form or an email.
- * Without either it says so in words and points to the updates page, so no empty button appears.
+ * Without either, the block is hidden (only the newsletter link remains if its URL is set).
  * `canContact` and `showNewsletter` can be passed in for tests.
  */
 export function Enquire({ subject, label, event, note, canContact = contactHref(subject) !== null, showNewsletter = !!NEWSLETTER_URL }: {
   subject: string; label: string; event: string; note?: string; canContact?: boolean; showNewsletter?: boolean;
 }) {
+  if (!canContact && !showNewsletter) return null;
   return (
     <section className="card card-pad raised stack" aria-labelledby={`${event}-h`}>
-      <h2 id={`${event}-h`}>{canContact ? 'Get in touch' : 'Enquiries open soon'}</h2>
+      <h2 id={`${event}-h`}>{canContact ? 'Get in touch' : 'Stay informed'}</h2>
       {note && <p>{note}</p>}
       {canContact ? (
         <div className="co-actions">
@@ -36,10 +36,7 @@ export function Enquire({ subject, label, event, note, canContact = contactHref(
           {showNewsletter && <NewsletterLink event={`${event}-newsletter`} />}
         </div>
       ) : (
-        <>
-          <p>There is no way to enquire from this page yet. Check the <Link to="/updates">updates page</Link> for news.</p>
-          {showNewsletter && <div className="co-actions"><NewsletterLink event={`${event}-newsletter`} /></div>}
-        </>
+        <div className="co-actions"><NewsletterLink event={`${event}-newsletter`} /></div>
       )}
     </section>
   );

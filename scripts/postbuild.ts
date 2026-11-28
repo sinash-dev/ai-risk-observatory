@@ -45,6 +45,7 @@ function preloadsFor(path: string) {
   const files = new Set<string>();
   const pf = PAGE_FILE_FULL[path.replace(/^\//, '')] ?? PAGE_FILE[page ?? ''];
   if (pf) chunksFor(`src/pages/${pf}.tsx`, files);
+  if (page === 'services') chunksFor('src/pages/company/Services.tsx', files);
   if (page === 'model' && param && VIZ_FILE[param]) chunksFor(VIZ_FILE[param], files);
   return [...files].filter((f) => f.endsWith('.js') && !entryChunks.has(f) && !/vendor-3d/.test(f)).map((f) => `<link rel="modulepreload" crossorigin href="${base}${f}" />`);
 }

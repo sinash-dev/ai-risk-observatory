@@ -34,5 +34,6 @@ export function siteConfig(domain: string, basePathEnv?: string): SiteConfig {
  */
 export function legacyRedirectScript(prefix = GH_PAGES_BASE): string {
   const p = JSON.stringify(prefix);
-  return `(function(){var p=${p},l=location;if(l.pathname.indexOf(p)===0){l.replace('/'+l.pathname.slice(p.length)+l.search+l.hash);}})();`;
+  // String.raw keeps the backslashes of the regular expression. Leading slashes and backslashes are dropped, so the result cannot become //host.
+  return String.raw`(function(){var p=${p},l=location;if(l.pathname.indexOf(p)===0){l.replace('/'+l.pathname.slice(p.length).replace(/^[\/\\]+/,'')+l.search+l.hash);}})();`;
 }

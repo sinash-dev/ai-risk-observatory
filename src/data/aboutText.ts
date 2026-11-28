@@ -6,13 +6,13 @@ import { BRAND_NAME, CONTACT_EMAIL, FORM_PROCESSOR, FORM_URL, NEWSLETTER_PROCESS
 export function whoRuns(brand: string = BRAND_NAME): string {
   return brand
     ? `${brand} runs this site and keeps it up to date.`
-    : 'A single operator runs this site and keeps it up to date. The operator is not named here yet.';
+    : 'The site’s author runs it and keeps it up to date.';
 }
 
 /** Where to send a correction: the enquiry route when there is one, otherwise the GitHub issues. */
 export function correctionLink(cfg: { form: string; email: string; repo: string } = { form: FORM_URL, email: CONTACT_EMAIL, repo: SITE.repo }): { href: string; label: string } {
   const c = contactHref('Correction', cfg);
-  return c ? { href: c, label: cfg.form ? 'Use the enquiry form' : 'Send an email' } : { href: `${cfg.repo}/issues`, label: 'Open an issue on GitHub' };
+  return c ? { href: c, label: cfg.form ? 'Use the enquiry form' : 'Send an email' } : { href: `${cfg.repo}/issues/new?template=content-error.md`, label: 'Open an issue on GitHub' };
 }
 
 export interface PrivacyCfg { form: string; email: string; newsletter: string; formProcessor: string; newsletterProcessor: string }

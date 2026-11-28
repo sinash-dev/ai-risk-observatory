@@ -9,7 +9,8 @@ describe('BrandBy', () => {
   });
   it('renders plain text without a link', () => {
     const html = renderToStaticMarkup(h(BrandBy, { name: 'Acme', href: '' }));
-    expect(html).toContain('by Acme');
+    expect(html).toContain('Acme');
+    expect(html).toMatch(/^<span class="brand-by">by /);
     expect(html).not.toContain('<a');
   });
   it('links to the brand site when set', () => {

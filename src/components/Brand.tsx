@@ -6,7 +6,7 @@ export function BrandBy({ name = BRAND_NAME, href = BRAND_URL, className = 'bran
   return (
     <span className={className}>
       by{' '}
-      {href ? <a href={href} target="_blank" rel="noopener noreferrer">{name}<span className="sr-only"> (opens in a new tab)</span></a> : name}
+      {href ? <a href={href} target="_blank" rel="noopener noreferrer"><span className="brand-name">{name}</span><span className="sr-only"> (opens in a new tab)</span></a> : <span className="brand-name">{name}</span>}
     </span>
   );
 }

@@ -31,6 +31,14 @@ describe('legacyRedirectScript', () => {
     expect(run('/ai-risk-observatory/rules/eu-ai-act/', '?lens=eu', '#timeline')).toBe('/rules/eu-ai-act/?lens=eu#timeline');
     expect(run('/ai-risk-observatory/')).toBe('/');
   });
+  it('cannot be turned into an open redirect', () => {
+    for (const p of ['/ai-risk-observatory//evil.com', '/ai-risk-observatory/\\evil.com', '/ai-risk-observatory/\\/evil.com', '/ai-risk-observatory////evil.com']) {
+      const to = run(p) as unknown as string;
+      expect(to.startsWith('/') && !to.startsWith('//') && !to.startsWith('/\\')).toBe(true);
+      expect(to).toBe('/evil.com');
+    }
+    expect(run('/ai-risk-observatory/%2F%2Fevil.com')).toBe('/%2F%2Fevil.com');
+  });
   it('leaves other paths alone', () => {
     expect(run('/nothing/here/')).toBeNull();
   });

@@ -19,7 +19,8 @@ describe('company pages', () => {
       expect(html.match(/<h1/g)).toHaveLength(1);
       expect(html).not.toMatch(/<a[^>]*>\s*<\/a>/);
       expect(html).not.toContain('btn-primary');
-      expect(html).toContain('Enquiries open soon');
+      expect(html).not.toContain('Enquiries');
+      expect(html).not.toContain('Get in touch');
       expect(html).not.toContain('!');
     });
   }
@@ -27,7 +28,8 @@ describe('company pages', () => {
     const html = renderToStaticMarkup(h(Assessment));
     expect(html).toContain('not legal advice');
     expect(html).toContain('qualified lawyer');
-    expect(html).not.toMatch(/guarantee|accredit|partner law firm/i);
+    expect(html).not.toMatch(/guarantee|accredit|partner law firm|we examine|gap list/i);
+    expect(html).toContain('not a legal opinion');
   });
   it('TrustKit says the kit is planned and mentions the import file', () => {
     const html = renderToStaticMarkup(h(TrustKit));
@@ -55,6 +57,9 @@ describe('Enquire', () => {
     const html = renderToStaticMarkup(h(Enquire, { subject: 's', label: 'Go', event: 'e', canContact: true }));
     expect(html).toContain('Get in touch');
   });
+  it('renders nothing when there is no contact route and no newsletter', () => {
+    expect(renderToStaticMarkup(h(Enquire, { subject: 's', label: 'Go', event: 'e', canContact: false, showNewsletter: false }))).toBe('');
+  });
   it('shows the newsletter link only when asked', () => {
     expect(renderToStaticMarkup(h(Enquire, { subject: 's', label: 'Go', event: 'e', canContact: false, showNewsletter: false }))).not.toContain('What changed');
   });
@@ -70,6 +75,15 @@ describe('company routes', () => {
       expect(r?.title).toBeTruthy();
       expect(r?.description.length).toBeGreaterThan(40);
     }
+  });
+});
+
+describe('Services dispatch', () => {
+  it('shows the assessment only for "assessment"', async () => {
+    const { servicePage } = await import('../Services');
+    expect(servicePage('assessment')).toBe('assessment');
+    expect(servicePage(undefined)).toBe('notfound');
+    expect(servicePage('other')).toBe('notfound');
   });
 });
 

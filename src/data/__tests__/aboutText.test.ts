@@ -5,7 +5,8 @@ describe('whoRuns', () => {
   it('names the brand when set', () => expect(whoRuns('Acme')).toContain('Acme'));
   it('stays neutral and invents no name when empty', () => {
     const t = whoRuns('');
-    expect(t).toContain('not named here yet');
+    expect(t).toContain('author');
+    expect(t).not.toContain('not named');
   });
 });
 
@@ -13,7 +14,7 @@ describe('correctionLink', () => {
   const repo = 'https://github.com/o/r';
   it('uses the form first', () => expect(correctionLink({ form: 'https://f.example', email: 'a@b.c', repo }).href).toBe('https://f.example'));
   it('then email', () => expect(correctionLink({ form: '', email: 'a@b.c', repo }).href).toMatch(/^mailto:a@b\.c/));
-  it('then GitHub issues', () => expect(correctionLink({ form: '', email: '', repo }).href).toBe(`${repo}/issues`));
+  it('then GitHub issues', () => expect(correctionLink({ form: '', email: '', repo }).href).toBe(`${repo}/issues/new?template=content-error.md`));
 });
 
 describe('contactPrivacy', () => {
