@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Breadcrumbs } from '../components/Nav';
+import { SITE } from '../data/site';
 import { SLIDES, WORKSHOP_SUB, WORKSHOP_TITLE, type Slide } from '../data/workshop';
 import { track } from '../lib/track';
 import { BASE, url } from '../lib/util';
@@ -115,13 +116,13 @@ export default function Workshop() {
 
       <section className="print-only ws-handout">
         <p className="ws-hand-title">{WORKSHOP_TITLE}</p>
-        <p>{WORKSHOP_SUB}. Facilitator handout from AI Risk Explorer (https://sinash-dev.github.io/ai-risk-observatory/), CC BY 4.0.</p>
+        <p>{WORKSHOP_SUB}. Facilitator handout from AI Risk Explorer ({SITE.url}), CC BY 4.0.</p>
         {SLIDES.map((x, k) => (
           <div key={x.id} className="ws-print-slide">
             <h2>{k + 1}. {x.title}{x.time ? ` (${x.time})` : ''}</h2>
             {x.points && <ul>{x.points.map((p) => <li key={p}>{p}</li>)}</ul>}
             {x.task && <p><b>Task:</b> {x.task}</p>}
-            {x.link && <p><b>Link:</b> https://sinash-dev.github.io/ai-risk-observatory{url(x.link.to).replace(BASE.replace(/\/$/, ''), '')}</p>}
+            {x.link && <p><b>Link:</b> {SITE.url.replace(/\/$/, '')}{url(x.link.to).replace(BASE.replace(/\/$/, ''), '')}</p>}
             <p><b>Notes:</b></p>
             <ul>{x.notes.map((n) => <li key={n}>{n}</li>)}</ul>
           </div>

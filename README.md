@@ -36,7 +36,6 @@ npm run dev
 | `npx tsx scripts/check-links.ts` | Checks every external URL in the data (run by hand, not in CI) |
 | `node scripts/lighthouse.mjs 4174` | Lighthouse (mobile, median of three runs) for ten pages against a running `vite preview --port 4174`; reports go to `docs/lighthouse/`. Needs `npm i --no-save lighthouse@12.2.1` first |
 | `node scripts/audit.mjs 4174` | Checks every route at 375 and 1366 px for console errors, overflow, headings, small targets and broken internal links |
-| `npx tsx scripts/crosswalk-seed.ts` | Prints candidate references per framework for curating the crosswalk |
 
 Every push to `main` runs `npm run check` and the Playwright suite, then deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 
@@ -62,7 +61,7 @@ Everything is free. `src/lib/entitlements.ts` lists the features that could beco
 
 ## Adding a framework
 
-Add it to `src/data/frameworks.ts` (or `frameworksMore.ts`), create `src/data/fw/<id>.ts` with an entry per example, add its guide content to `src/data/fwGuide.ts`, its cells to `src/data/compare.ts` and `src/data/crosswalk.ts`, a quiz to `src/data/quizzes.ts`, and a line to `src/data/fwList.ts`.
+Add it to `src/data/frameworks.ts` (or `frameworksMore.ts`), create `src/data/fw/<id>.ts` with an entry per example, add its guide content to `src/data/fwGuide.ts`, its cells to `src/data/compare.ts`, its graph instruments to `FW_INSTRUMENTS` in `src/lib/graphMap.ts` (or, if the Obligation Graph does not cover it yet, add it to `NOT_IN_GRAPH` and its crosswalk cells to `src/data/crosswalkLegacy.ts`), a quiz to `src/data/quizzes.ts`, and a line to `src/data/fwList.ts`.
 
 ## Licence
 

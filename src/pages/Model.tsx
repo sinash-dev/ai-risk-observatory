@@ -1,4 +1,6 @@
 import { alpha } from '../data/palette';
+import { CtaCard } from '../components/Cta';
+import { CTA_EVENTS } from '../lib/ctaEvents';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Checklist, Newsroom, RiskRadar, TradeOff, letterFor, tradeOff } from '../components/model/Panels';
@@ -420,6 +422,9 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
               </details>
             )}
           </div>
+        </div>
+        <div className="no-print">
+          <CtaCard title="Is your product like this?" body="We can map which rules may apply to a system like yours in each market where you sell it." to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.example} />
         </div>
         <nav className="prevnext" aria-label="Other examples">
           {prev ? (

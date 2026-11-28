@@ -3,7 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { UPDATES } from '../data/updates';
 import { fmtDate } from '../data/site';
 import { Ring } from '../components/model/Panels';
-import { TODAY, parseDate } from '../components/Timeline';
+import { ReviewBadge } from '../components/ReviewBadge';
+import { fwOfInstrument, nextDeadlinesLite } from '../lib/graphLite';
+import { dutiesText } from '../lib/graphText';
+import { todayUtc } from '../lib/graphCore';
 import { SceneShell, useOnScreen } from '../three/SceneShell';
 import type { UniverseNode } from '../three/Universe';
 import { prefersReducedMotion, useProgress } from '../lib/util';
@@ -178,7 +181,7 @@ export function Home() {
   const sceneProps = useMemo(() => ({ nodes, rings: TIERS.map((t) => (lens === 'all' ? solid(t.color) : '#8a919c')), onPick: pick }), [nodes, lens, pick]);
   const exploredN = LABS.filter((l) => progress.labs?.[l.id]).length;
   const cases = LABS.reduce((n, l) => n + l.incidents.length, 0);
-  const upcoming = FRAMEWORKS.flatMap((f) => f.timeline.map((e) => ({ f, e, y: parseDate(e.date) }))).filter((x) => x.y > TODAY).sort((a, b) => a.y - b.y);
+  const upcoming = useMemo(() => nextDeadlinesLite(4, todayUtc()), []);
   return (
     <div>
       <section className="hero">
@@ -244,11 +247,15 @@ export function Home() {
           <div className="ticker" role="region" aria-label="Upcoming deadlines">
             <span className="ticker-l">Coming up</span>
             <ul>
-              {upcoming.slice(0, 4).map(({ f, e }) => (
-                <li key={f.id + e.date + e.text}>
-                  <a href={url(`/rules/${f.id}`)}><span className="mono ticker-d">{e.date}</span> <b>{f.short}</b> <span className="muted">{e.text}</span></a>
-                </li>
-              ))}
+              {upcoming.map((d) => {
+                const fwId = fwOfInstrument(d.instrumentId);
+                const body = <><span className="mono ticker-d">{fmtDate(d.date)}</span> <b>{d.shortName}</b> <span className="muted">{dutiesText(d.count)}</span> <ReviewBadge status={d.reviewStatus} /></>;
+                return (
+                  <li key={d.instrumentId + d.date}>
+                    {fwId ? <a href={url(`/rules/${fwId}`)}>{body}</a> : <span className="ticker-plain">{body}</span>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
@@ -271,7 +278,7 @@ export function Home() {
       )}
 
       <section className="wrap news-strip" aria-label="What’s new">
-        <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All updates →</a></div>
+        <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All site updates →</a></div>
         <div className="grid2">
           {UPDATES.slice(0, 2).map((u) => (
             <a key={u.title} className="card card-pad lift" href={url(u.links?.[0]?.to ?? '/updates')} style={{ color: 'inherit' }}>

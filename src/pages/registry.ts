@@ -10,6 +10,7 @@ const L = (f: () => Promise<{ default: ComponentType<PageProps> }>) => lazy(f);
 
 export const REGISTRY: Record<string, ComponentType<PageProps>> = {
   glossary: L(() => import('./Glossary')),
+  changes: L(() => import('./Changes')),
   updates: L(() => import('./Updates')),
   about: L(() => import('./About')),
   cases: L(() => import('./Cases')),
@@ -24,4 +25,8 @@ export const REGISTRY: Record<string, ComponentType<PageProps>> = {
   sectors: L(() => import('./Sectors')),
   team: L(() => import('./Team')),
   workshop: L(() => import('./Workshop')),
+  services: L(() => import('./company/Services')),
+  'trust-kit': L(() => import('./company/TrustKit')),
+  api: L(() => import('./company/Api')),
+  pricing: L(() => import('./company/Pricing')),
 };

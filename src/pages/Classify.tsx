@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Breadcrumbs } from '../components/Nav';
 import { copyText, toast } from '../components/Toast';
 import { LAB_BY_ID, fwEntry } from '../data/labs';
@@ -8,10 +8,15 @@ import { AREAS, BANNED, INTERACT, ROLE, SERVICES, WHERE, type Opt } from '../lib
 import { PyramidMini } from '../components/RiskPyramid';
 import { tierOfCategory } from '../data/euTiers';
 import { track } from '../lib/track';
+import { CtaCard } from '../components/Cta';
+import { CTA_EVENTS } from '../lib/ctaEvents';
 import { navigate, url } from '../lib/util';
 import { loadRegister, newSystem, saveRegister } from '../lib/register';
 import type { PageProps } from './registry';
 import { Multi, Radio } from '../components/Choice';
+import { LazyBoundary } from '../components/LazyBoundary';
+
+const GraphObligations = lazy(() => import('../components/GraphObligations'));
 
 function encode(a: Answers) { try { return btoa(JSON.stringify(a)).replace(/=+$/, ''); } catch { return ''; } }
 function decode(s: string | null | undefined): Answers | null {
@@ -166,6 +171,14 @@ export default function Classify({ query }: PageProps) {
                   <button className="btn" onClick={async () => { if (await copyText(location.href)) toast('Link copied'); }}>Copy link</button>
                   <button className="btn" onClick={() => window.print()}>Print result</button>
                   <button className="btn" onClick={() => { setA(EMPTY); setDir(-1); setI(0); }}>Start again</button>
+                </div>
+                <LazyBoundary>
+                  <Suspense fallback={<p className="small muted" role="status">Loading obligations and dates…</p>}>
+                    <GraphObligations answers={a} />
+                  </Suspense>
+                </LazyBoundary>
+                <div className="no-print">
+                  <CtaCard title="Selling this to enterprises?" body="Enterprise buyers ask for evidence about your AI. The AI Trust Kit is being built to gather it in one place." to="/trust-kit" label="Get your due-diligence pack" event={CTA_EVENTS.classifier} />
                 </div>
               </motion.div>
             )}

@@ -2,6 +2,64 @@
 
 Notes from implementing the "AI Risk Explorer: Implementation Spec" (workstreams WS1–WS11), November 2026. They list where the build differs from the spec, what needs the owner's decision, and what was left out.
 
+## Obligation Graph data and the "For companies" front door (November 2026)
+
+The site is now the free front door of the operator's AI-compliance services. Rules data comes from the operator's AI Obligation Graph, and visitors can move from learning to asking for help. Branch `feature/graph-and-funnel`.
+
+**What changed**
+- **Owner settings** in `src/data/site.ts`: `BRAND_NAME`, `BRAND_URL`, `CONTACT_EMAIL`, `FORM_URL`, `NEWSLETTER_URL`, `CUSTOM_DOMAIN`, `FORM_PROCESSOR`, `NEWSLETTER_PROCESSOR` and `PRICING`. All are empty for now, and the site degrades cleanly:
+  - no "by …" line while the brand is empty;
+  - calls to action use the form, then `mailto:`, and are hidden when both are empty;
+  - the newsletter link shows only when its URL is set;
+  - no `CNAME` is written while the domain is empty.
+- **Brand and About.** "by BRAND_NAME" appears in the header and footer (`src/components/Brand.tsx`). About gains four sections: who runs the site, method, corrections policy, and not legal advice. The privacy text says the site stays cookieless and that form and newsletter processors are chosen by the operator.
+- **For companies** (new nav group): `/services/assessment`, `/trust-kit`, `/api` and `/pricing` (`src/pages/company/`).
+  - The assessment page is framed as a structured self-assessment mapped against published graph data, not legal advice. The code carries `TODO(owner)` for a lawyer's review of the copy and terms before selling (RDG; see `docs/STRATEGY.md` §6).
+  - Pricing makes no VAT statement (`TODO(owner)` in `Pricing.tsx`).
+- **Contextual calls to action** (`src/components/Cta.tsx`, event names in `src/lib/ctaEvents.ts`): under classifier results, on example pages, under the register table and at the end of every framework guide. Clicks are counted as cookieless GoatCounter events `cta-<name>`.
+- **Register.** The Backup menu has "Export for AI Trust Kit", which downloads the backup JSON as `trust-kit-import.json` through `exportFile()`.
+- **Custom domain.** `src/lib/siteConfig.ts` decides the base, origin and CNAME for `vite.config.ts`, `scripts/postbuild.ts` and `SITE.url`. When a domain is set, `404.html` redirects old `/ai-risk-observatory/...` paths and keeps the query and hash. Leading slashes and backslashes are stripped, so the redirect stays on the same origin.
+- **Graph snapshot and adapters.**
+  - The snapshot `src/data/graph/graph-bundle.json` is the v0.1.0 public bundle, byte-identical to the release (`graph-manifest.json` holds its sha256 and a test checks it; `.gitattributes` marks it `-text`).
+  - `src/lib/graph.ts` is the only module that imports the full bundle (an import guard test enforces this).
+  - `src/lib/graphLite.ts` reads the generated `graph-lite.json` (about 6 KB) so the home page, the guides, the register and the header do not load the full bundle, which is about 43 KB gzipped. A test fails if the lite file is stale.
+  - The full bundle loads only on `/crosswalk`, `/changes` and in the lazy classifier section.
+- **Dates.**
+  - The home ticker, the next date on each guide's summary card and the register's Colorado date come from the graph.
+  - Each guide's summary card lists its graph instruments with "Last verified" and a review badge.
+  - `classify.ts` was not changed, so its EU dates are checked against the graph by a parity test (`graphDates.test.ts`).
+  - The guides' narrative timelines stay as they were, because they include events the graph does not model (guidelines, court rulings, standards, Korea's grace period). On 28 November 2026, every timeline and classifier date the graph does model matched the graph.
+- **Crosswalk.** `/crosswalk` is built from the graph's 48 controls and their mappings (`src/lib/crosswalkGraph.ts`). Strength per instrument:
+  - 3: at least one full mapping to a binding obligation;
+  - 2: only partial mappings to binding obligations;
+  - 1: mappings to voluntary instruments only;
+  - 0: none.
+  - A framework column takes the highest strength of its instruments.
+- **Classifier.** Below the result, a lazy section "Obligations and dates (from the Obligation Graph)" (`src/components/GraphObligations.tsx`, logic in `src/lib/graphApplicability.ts`) maps the answers as the graph engine's `fromObservatoryAnswers` does. It evaluates `appliesWhen` with `json-logic-js` 2.0.5, the version the engine pins. A review script compared it with an independent copy of the engine logic over 54,000 runs and found no difference. ISO/IEC 42001 and the NIST AI RMF are voluntary and global in the graph, so, as in the engine, they apply only when opted in and do not appear here.
+- **What changed** (`/changes`): a timeline of graph change events, filterable by jurisdiction. Each event has a "What this means" line built only from the data. Feeds `changes.xml` (RSS 2.0) and `changes.json` (JSON Feed 1.1) sit next to `updates.xml`. A "Changed since your last visit" badge compares `graphVersion` with `localStorage` key `are-graph-seen`. `/updates` is now labelled "Site updates".
+
+**Where this differs from the brief, and why**
+- **OWASP, Singapore and the UK** have no instrument in graph v0.1.0. At the owner's decision (28 November 2026) they are listed in `NOT_IN_GRAPH` (`src/lib/graphMap.ts`), and their guides keep this site's reviewed data. The integrity test fails for any framework that is neither mapped nor listed.
+- **Crosswalk.** `src/data/crosswalk.ts` is deleted, as is `scripts/crosswalk-seed.ts`, which only seeded it. At the owner's decision, the OWASP, Singapore and UK cells and the "Least privilege for agents and tools" row (no graph control yet) are kept in `src/data/crosswalkLegacy.ts` and marked "site" on the page. `crosswalkParity.test.ts` proves every old control is represented. Old control `change` maps to `ctl.qms`, because `risk` already uses `ctl.risk-management-process`.
+- **The brief and its status log** are kept in the git-ignored `private/` folder, not in `docs/`, at the owner's request.
+- **"What changed"** sits in the Tools menu, because the About group only shows in the footer and mobile menu, and the badge needs to be visible in the header.
+- **Lite adapter.** `nextDeadlinesLite` exists alongside the brief's `nextDeadlines` for page weight, and a test keeps the two in step.
+- **Workstream worktrees** were created by hand under the session scratchpad, because the tool's automatic worktrees failed on this long Windows path.
+
+**Needs the owner**
+- Fill in `BRAND_NAME`, `CONTACT_EMAIL` or `FORM_URL`, `NEWSLETTER_URL`, the two processor names and, when ready, `CUSTOM_DOMAIN`.
+- A commercial site run from Germany needs an imprint (Impressum) with a postal address. It is not added, because no address may be invented.
+- Have a lawyer review the service pages and terms before selling (RDG). Decide how VAT is stated on prices.
+- Review the graph's draft items. All 202 obligations, 48 controls and 14 changes are `machine_draft`. One modelling point to check: Colorado SB 24-205 is `in_force` with obligations from 30 June 2026 until 1 January 2027, although it is marked as superseded by SB 26-189, whose change event is dated 14 May 2026.
+
+**Refreshing the data**
+- `npm run graph:sync v0.x.y` (needs `gh` signed in). It downloads the release bundle and manifest, checks the sha256, `schemaVersion` "1.0" and `public: true`, then rewrites `graph-bundle.json`, `graph-lite.json` and `graph-manifest.json` together, or nothing.
+- Then run `npm run check`. Tests that pin exact counts run only for graph version 2026.11.0.
+
+**Header.** The new For companies menu needs more room. The header row is now up to 1360px wide (the page column stays 1200px). The full nav shows from 1301px (it was 1241px), and below 1600px the search shortcut hint is hidden and nav items are a little tighter. `e2e/header-fit.spec.ts` checks 1280 to 1920px. Known limit: in the unpublished language preview mode, at 1600px and wider, the extra language picker makes the header row about 80px wider than its box; it stays inside the window.
+
+**CI.** `deploy.yml` runs only on pushes to `main`, so the pull request has no CI run. `npm run check`, the Playwright suite and `scripts/audit.mjs` were run locally before it was opened.
+
 ## E5: verification and release (November 2026)
 
 From `docs/ENHANCEMENT_PLAN.md`.

@@ -95,7 +95,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Header page={page === 'lab' ? 'model' : page} />
+      <Header page={page === 'lab' ? 'model' : page === 'services' && param !== 'assessment' ? '' : page} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.main id="main" tabIndex={-1} key={hash} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
           <Suspense fallback={<PageSkeleton />}>{view}</Suspense>

@@ -7,7 +7,7 @@ import { TIER_BY_ID } from './risks';
 const COUNT_WORD: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve' };
 /** home headline and lead; also used by scripts/postbuild.ts for the static first paint */
 export const HOME_H1 = 'Find out which AI rules apply to you, and what to do about them.';
-export const HOME_LEAD = `Made for whoever has just been handed AI compliance. List your AI tools, see how the EU AI Act and ${COUNT_WORD[FRAMEWORKS.length - 1] ?? FRAMEWORKS.length - 1} other frameworks treat each one, and leave with a report you can give your manager.`;
+export const HOME_LEAD = `Made for whoever has just been handed AI compliance. List your AI tools, see how the EU AI Act and ${COUNT_WORD[FRAMEWORKS.length - 1] ?? FRAMEWORKS.length - 1} other frameworks treat each one, and leave with a report you can give your manager. Then see your obligations across markets and stay current as the rules change.`;
 
 export interface RouteMeta {
   /** site path without base, leading slash, no trailing slash ("/" for home) */
@@ -33,14 +33,19 @@ export const STATIC_PAGES: RouteMeta[] = [
   { path: '/workshop', title: 'Workshop slides', description: 'Presenter slides for a 60-minute AI risk workshop, with learning objectives, timings, facilitator notes, discussion questions and follow-up.', og: 'default' },
   { path: '/classify', title: 'Classify your system', description: 'Answer a few questions about one AI system to see where it falls under the EU AI Act, which other rules apply where you operate, and what to do next.', og: 'default' },
   { path: '/cases', title: 'Case library', description: 'Real AI incidents, rulings and reports, filterable by harm, model family, sector, jurisdiction, year and outcome.', og: 'default' },
-  { path: '/crosswalk', title: 'Controls crosswalk', description: 'Twenty common AI governance controls mapped to the clauses of ten frameworks, with a CSV export.', og: 'default' },
+  { path: '/crosswalk', title: 'Controls crosswalk', description: 'Common AI governance controls from the AI Obligation Graph, mapped to the clauses of ten frameworks, with a CSV export.', og: 'default' },
   { path: '/toolkit', title: 'Toolkit', description: 'Free templates for AI governance, from intake forms and risk assessments to EU AI Act packs (Annex IV, Art. 17, Art. 26, Art. 50, Art. 72), an ISO/IEC 42001 Statement of Applicability and an evidence checklist.', og: 'default' },
   { path: '/tracks', title: 'Learning tracks', description: 'Routes through the site for executives, legal, data science, security, product, procurement and internal audit.', og: 'default' },
   { path: '/quiz', title: 'Quizzes', description: 'Short scenario quizzes on each framework and each type of model, with explanations for every answer.', og: 'default' },
   { path: '/certificate', title: 'Certificate', description: 'A printable record of the AI Risk Explorer modules you have completed. Nothing leaves your browser.', og: 'default' },
   { path: '/glossary', title: 'Glossary', description: 'Plain definitions of the terms used in AI governance, from conformity assessment to prompt injection.', og: 'default' },
+  { path: '/services/assessment', title: 'Cross-market applicability assessment', description: 'A structured self-assessment: answer a questionnaire and see which AI rules and controls the published Obligation Graph data links to your answers. Not legal advice.', og: 'default' },
+  { path: '/trust-kit', title: 'AI Trust Kit: early access', description: 'Planned help for AI vendors to answer enterprise due-diligence questions and keep a trust page current. Join early access.', og: 'default' },
+  { path: '/api', title: 'Obligation Graph API: early access', description: 'A versioned, machine-readable map of AI obligations across jurisdictions, with change events. Join early access.', og: 'default' },
+  { path: '/pricing', title: 'Pricing', description: 'Founding prices for the cross-market assessment, the AI Trust Kit and the Obligation Graph API.', og: 'default' },
   { path: '/about', title: 'About', description: 'Who made AI Risk Explorer, how it works, how it is kept accurate, and how to cite it.', og: 'default' },
-  { path: '/updates', title: 'Updates', description: 'Changes to the site and the legal developments they reflect, also available as an RSS feed.', og: 'default' },
+  { path: '/changes', title: 'What changed', description: 'Changes to AI rules in the EU, the US, China, Korea and elsewhere, newest first, from the Obligation Graph. Also available as RSS and JSON feeds.', og: 'default' },
+  { path: '/updates', title: 'Site updates', description: 'News about this site and the legal developments it reflects, also available as an RSS feed.', og: 'default' },
 ];
 
 export function allRoutes(): RouteMeta[] {

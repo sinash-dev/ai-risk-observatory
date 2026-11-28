@@ -7,18 +7,22 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { HOME_H1, HOME_LEAD, allRoutes, type RouteMeta } from '../src/data/routes';
-import { SITE } from '../src/data/site';
+import { CUSTOM_DOMAIN, SITE } from '../src/data/site';
+import { legacyRedirectScript, siteConfig } from '../src/lib/siteConfig';
 import { LOCALES, localePrefix, type LocaleInfo } from '../src/i18n/locales';
 import { renderOgImages } from './og';
+import { feedItems, jsonFeed, rssFeed } from '../src/lib/changeFeed';
+import { changes } from '../src/lib/graph';
 
 const DIST = 'dist';
-const SITE_URL = SITE.url; // ends with '/'
+const CONFIG = siteConfig(CUSTOM_DOMAIN, process.env.BASE_PATH);
+const SITE_URL = CONFIG.origin; // ends with '/'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const assets = readdirSync(join(DIST, 'assets'));
 const manrope = assets.find((f) => /^manrope-latin-wght-normal-.*\.woff2$/.test(f));
-const base = template.match(/src="([^"]*)assets\//)?.[1] ?? '/ai-risk-observatory/';
+const base = template.match(/src="([^"]*)assets\//)?.[1] ?? CONFIG.base;
 
 /* ---- per-route modulepreload of the page chunk (and the model's simulation chunk) ---- */
 type ManifestEntry = { file: string; imports?: string[]; isDynamicEntry?: boolean };
@@ -27,7 +31,9 @@ const manifest: Record<string, ManifestEntry> = existsSync(manifestPath) ? JSON.
 const vizSrc = readFileSync(join('src', 'labs', 'viz.ts'), 'utf8');
 const VIZ_FILE: Record<string, string> = {};
 for (const m of vizSrc.matchAll(/'([\w-]+)':\s*lazy\(\(\) => import\('\.\/(\w+)'\)/g)) VIZ_FILE[m[1]] = `src/labs/${m[2]}.tsx`;
-const PAGE_FILE: Record<string, string> = { '': 'Home', model: 'Model', rules: 'Frameworks', compare: 'Compare', basics: 'Basics', glossary: 'Glossary', updates: 'Updates', about: 'About', cases: 'Cases', classify: 'Classify', crosswalk: 'Crosswalk', toolkit: 'Toolkit', tracks: 'Tracks', quiz: 'Quiz', certificate: 'Certificate', start: 'Start', register: 'Register', sectors: 'Sectors', team: 'Team', workshop: 'Workshop' };
+const PAGE_FILE: Record<string, string> = { '': 'Home', model: 'Model', rules: 'Frameworks', compare: 'Compare', basics: 'Basics', glossary: 'Glossary', changes: 'Changes', updates: 'Updates', about: 'About', cases: 'Cases', classify: 'Classify', crosswalk: 'Crosswalk', toolkit: 'Toolkit', tracks: 'Tracks', quiz: 'Quiz', certificate: 'Certificate', start: 'Start', register: 'Register', sectors: 'Sectors', team: 'Team', workshop: 'Workshop', 'trust-kit': 'company/TrustKit', api: 'company/Api', pricing: 'company/Pricing' };
+/** Two-segment pages: the first segment is a dispatcher, so preload the page itself. */
+const PAGE_FILE_FULL: Record<string, string> = { 'services/assessment': 'company/Assessment' };
 const entryChunks = new Set<string>(Object.values(manifest).filter((e) => (e as { isEntry?: boolean }).isEntry).flatMap((e) => [e.file, ...(e.imports ?? []).map((k) => manifest[k]?.file)]));
 function chunksFor(src: string, out = new Set<string>()) {
   const e = manifest[src];
@@ -39,8 +45,9 @@ function chunksFor(src: string, out = new Set<string>()) {
 function preloadsFor(path: string) {
   const [page, param] = path.replace(/^\//, '').split('/');
   const files = new Set<string>();
-  const pf = PAGE_FILE[page ?? ''];
+  const pf = PAGE_FILE_FULL[path.replace(/^\//, '')] ?? PAGE_FILE[page ?? ''];
   if (pf) chunksFor(`src/pages/${pf}.tsx`, files);
+  if (page === 'services') chunksFor('src/pages/company/Services.tsx', files);
   if (page === 'model' && param && VIZ_FILE[param]) chunksFor(VIZ_FILE[param], files);
   return [...files].filter((f) => f.endsWith('.js') && !entryChunks.has(f) && !/vendor-3d/.test(f)).map((f) => `<link rel="modulepreload" crossorigin href="${base}${f}" />`);
 }
@@ -75,6 +82,8 @@ function page(r: RouteMeta, opts: { noindex?: boolean } = {}, l: LocaleInfo = EN
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="theme-color" content="#0c0e11" />`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: updates" href="${base}updates.xml" />`,
+    `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: what changed" href="${base}changes.xml" />`,
+    `<link rel="alternate" type="application/feed+json" title="${SITE.name}: what changed" href="${base}changes.json" />`,
     manrope ? `<link rel="preload" href="${base}assets/${manrope}" as="font" type="font/woff2" crossorigin />` : '',
     opts.noindex ? `<meta name="robots" content="noindex" />` : '',
     ...preloadsFor(r.path),
@@ -97,7 +106,11 @@ for (const l of PUB) {
     writeFileSync(file, page(r, {}, l));
   }
 }
-writeFileSync(join(DIST, '404.html'), page({ path: '/404', title: 'Page not found', description: 'This page does not exist. Search the site or start from the overview.', og: 'default' }, { noindex: true }));
+// With a custom domain, old github.io links arrive as /ai-risk-observatory/<path>; 404.html sends them to /<path>.
+const notFound = page({ path: '/404', title: 'Page not found', description: 'This page does not exist. Search the site or start from the overview.', og: 'default' }, { noindex: true });
+writeFileSync(join(DIST, '404.html'), CONFIG.cname ? notFound.replace('<head>', `<head>
+    <script>${legacyRedirectScript()}</script>`) : notFound);
+if (CONFIG.cname) writeFileSync(join(DIST, 'CNAME'), CONFIG.cname + '\n');
 
 writeFileSync(join(DIST, 'route-manifest.json'), JSON.stringify(routes.map((r) => ({ path: r.path === '/' ? '/' : r.path + '/', title: fullTitle(r) })), null, 2));
 
@@ -123,6 +136,14 @@ ${items}
   </channel>
 </rss>
 `);
+}
+
+// Feeds of Obligation Graph change events (RSS 2.0 and JSON Feed 1.1)
+{
+  const items = feedItems(changes(), SITE_URL);
+  const base = { title: `${SITE.name}: what changed`, description: `Changes to AI rules, from the Obligation Graph used by ${SITE.name}. Drafts are labelled.` };
+  writeFileSync(join(DIST, 'changes.xml'), rssFeed(items, { ...base, siteUrl: SITE_URL, feedUrl: `${SITE_URL}changes.xml` }));
+  writeFileSync(join(DIST, 'changes.json'), JSON.stringify(jsonFeed(items, { ...base, siteUrl: SITE_URL, feedUrl: `${SITE_URL}changes.json` }), null, 2) + '\n');
 }
 
 const n = await renderOgImages(routes, join(DIST, 'og'));

@@ -7,8 +7,10 @@ import { FW_LIST, FW_LIST_BY_ID } from '../data/fwList';
 import { fwColor } from '../data/fwKind';
 import { liveNav, type NavItem } from '../data/nav';
 import { setLens, useLens } from '../lib/lens';
+import { useGraphChanged } from '../lib/useGraphSeen';
 import { isMac, openSearch } from '../lib/searchStore';
 import { url, useRoute } from '../lib/util';
+import { BrandBy } from './Brand';
 import { Link } from './Link';
 import { Logo } from './ui';
 
@@ -18,8 +20,11 @@ const preload = () => { void import('./Search'); };
 export const LENS_PAGES = ['', 'model', 'lab', 'rules'];
 const LENS_HELP = 'Show how one framework classifies everything';
 
+const NEW_TEXT = 'Changed since your last visit';
+const CHANGES_PATH = '/changes';
+
 const isActive = (path: string, page: string) =>
-  path === '/' ? page === '' || page === 'model' : page === path.slice(1);
+  path === '/' ? page === '' || page === 'model' : page === path.split('/')[1];
 
 /** language switch; hidden until a second language is published (or preview mode is on) */
 function LanguageSwitch() {
@@ -70,7 +75,8 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const on = items.some((i) => isActive(i.path, page));
-  const id = `menu-${label.toLowerCase()}`;
+  const id = `menu-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const changed = useGraphChanged(page === 'changes') && items.some((i) => i.path === CHANGES_PATH);
 
   useEffect(() => { setOpen(false); }, [page]);
   useEffect(() => {
@@ -97,6 +103,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
     <div className="menu" ref={box} onKeyDown={onKey}>
       <button ref={btn} className={`nav-btn ${on ? 'active' : ''}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         {label} <span className={`caret ${open ? 'up' : ''}`} aria-hidden>▾</span>
+        {changed && <><span className="nav-dot" aria-hidden /><span className="sr-only">. {NEW_TEXT} in What changed</span></>}
         {on && <motion.span layoutId="nav-underline" className="nav-underline" />}
       </button>
       <AnimatePresence>
@@ -106,7 +113,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
               {items.map((i) => (
                 <li key={i.path}>
                   <Link to={i.path} aria-current={isActive(i.path, page) ? 'page' : undefined} onClick={() => setOpen(false)}>
-                    <span className="menu-t">{i.label}</span>
+                    <span className="menu-t">{i.label}{i.path === CHANGES_PATH && changed && <span className="pill nav-new">{NEW_TEXT}</span>}</span>
                     <span className="menu-d">{i.desc}</span>
                   </Link>
                 </li>
@@ -122,6 +129,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
 /** Full-height sheet for small screens. Focus is trapped while open. */
 function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; page: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const changed = useGraphChanged(page === 'changes');
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -140,7 +148,7 @@ function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; pa
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
   };
-  const groups: [string, NavItem[]][] = [['Explore', [...liveNav('main'), ...liveNav('more')]], ['Learn', liveNav('learn')], ['Tools', liveNav('tools')], ['About', liveNav('about')]];
+  const groups: [string, NavItem[]][] = [['Explore', [...liveNav('main'), ...liveNav('more')]], ['Learn', liveNav('learn')], ['Tools', liveNav('tools')], ['For companies', liveNav('companies')], ['About', liveNav('about')]];
 
   return (
     <AnimatePresence>
@@ -172,6 +180,7 @@ function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; pa
                 {items.map((i) => (
                   <Link key={i.path} to={i.path} className={`sheet-link ${isActive(i.path, page) ? 'active' : ''}`} aria-current={isActive(i.path, page) ? 'page' : undefined}>
                     {i.label}
+                    {i.path === CHANGES_PATH && changed && <span className="pill nav-new">{NEW_TEXT}</span>}
                   </Link>
                 ))}
               </nav>
@@ -212,7 +221,10 @@ export function Header({ page }: { page: string }) {
       <a className="skip" href="#main">Skip to content</a>
       <header className="header">
         <div className="wrap header-in">
-          <a href={url('/')} className="brand"><Logo /> AI Risk Explorer</a>
+          <div className="brand-wrap">
+            <a href={url('/')} className="brand"><Logo /> AI Risk Explorer</a>
+            <BrandBy className="brand-by header-by" />
+          </div>
           <nav className="nav" aria-label="Main">
             {liveNav('main').map((x) => {
               const on = isActive(x.path, page);
@@ -225,6 +237,7 @@ export function Header({ page }: { page: string }) {
             })}
             <Menu label="Learn" items={liveNav('learn')} page={page} />
             <Menu label="Tools" items={liveNav('tools')} page={page} />
+            <Menu label="For companies" items={liveNav('companies')} page={page} />
           </nav>
           <div className="header-right">
             <button className="search-btn" onClick={openSearch} onPointerEnter={preload} onFocus={preload} data-tour="search" aria-keyshortcuts="Control+K Meta+K /">

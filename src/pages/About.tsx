@@ -2,7 +2,8 @@ import { Breadcrumbs } from '../components/Nav';
 import { copyText, toast } from '../components/Toast';
 import { FRAMEWORKS } from '../data/frameworks';
 import { LABS } from '../data/labs';
-import { SITE, fmtDate } from '../data/site';
+import { contactPrivacy, correctionLink, whoRuns } from '../data/aboutText';
+import { BRAND_NAME, BRAND_URL, SITE, fmtDate } from '../data/site';
 import { url } from '../lib/util';
 
 const CITATION = `Shafaei, S. (2026). AI Risk Explorer. ${SITE.url}`;
@@ -21,6 +22,7 @@ export function resetProgress() {
 }
 
 export default function About() {
+  const fix = correctionLink();
   return (
     <div className="wrap" style={{ padding: '30px 0 44px' }}>
       <div className="narrow stack about">
@@ -31,12 +33,9 @@ export default function About() {
         <h2>Purpose</h2>
         <p>Most AI governance training is either abstract or legal. This site starts from the system instead: {LABS.length} realistic uses of AI, from a spam filter to a team of purchasing agents, each with problems you can switch on and safeguards you can test. The rules are then mapped onto the same examples, so the link between a legal duty and a practical control is visible.</p>
 
-        <h2>Who built it</h2>
-        {/* TODO(owner): replace with the author's name, role, short bio and link. Do not invent details. */}
-        <div className="card card-pad placeholder">
-          <p><b>[Author name]</b>, [role]</p>
-          <p className="muted small">[Short bio, two or three sentences.] [Link]</p>
-        </div>
+        <h2>Who runs this site</h2>
+        <p>{whoRuns()}{BRAND_NAME && BRAND_URL && <> <a href={BRAND_URL} target="_blank" rel="noopener noreferrer">Visit {BRAND_NAME} ↗<span className="sr-only"> (opens in a new tab)</span></a></>}</p>
+        {/* TODO(owner): add the author's name, role and a short bio when you want them shown. Do not invent details. */}
 
         <h2>How it works</h2>
         <ul>
@@ -46,14 +45,17 @@ export default function About() {
           <li>Risk scores, the trade-off gauges and the Compare strength scores are indicative and meant for teaching.</li>
         </ul>
 
-        <h2>Methodology</h2>
-        <p>Each example is classified under each framework from the framework’s own categories, with the requirements that apply and the safeguards in the simulation that meet them. Compare scores follow a published <a href={url('/compare')}>four-level rubric</a>. Real cases are chosen because they are well documented in public reporting, court decisions or regulators’ publications, and show the failure the example teaches; they are summarised, not quoted.</p>
+        <h2 id="method">Method</h2>
+        <p>Each example is classified under each framework from the framework’s own categories, with the requirements that apply and the safeguards in the simulation that meet them. Compare scores follow a published <a href={url('/compare')}>four-level rubric</a>. Real cases are chosen because they are well documented in public reporting, court decisions or regulators’ publications, and show the failure the example teaches. They are summarised, not quoted.</p>
+        <p>The facts about the rules come from official sources, and every guide lists them. The rules data will come from the operator’s AI Obligation Graph. Every item in it carries a review status. Items marked “Draft – not yet reviewed” were drafted with AI help and have not yet been checked by a person.</p>
+        <p>The content was last reviewed on {fmtDate(SITE.reviewed)}. It is reviewed at least quarterly and after major legal changes. Changes are listed on the <a href={url('/updates')}>site updates page</a>.</p>
 
-        <h2>Sources and review</h2>
-        <p>Every guide lists its official sources. The content was last reviewed on {fmtDate(SITE.reviewed)} and is reviewed at least quarterly and after major legal changes. Changes are listed on the <a href={url('/updates')}>updates page</a>. Legal summaries are simplified and are not legal advice.</p>
+        <h2>Corrections policy</h2>
+        <p>Spotted something wrong or out of date? Tell us which page, what is wrong and, if you can, a source. <a href={fix.href} {...(fix.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{fix.label}{fix.href.startsWith('mailto:') ? '' : <> ↗<span className="sr-only"> (opens in a new tab)</span></>}</a>.</p>
+        <p>After a report, we check it against the official source. If it is right, we correct the page and add a line to the site updates page. If we disagree, we say why where we can. We do not promise a response time.</p>
 
-        <h2>Report an error</h2>
-        <p>Spotted something wrong or out of date? <a href={`${SITE.repo}/issues/new?template=content-error.md`} target="_blank" rel="noopener noreferrer">Open an issue on GitHub ↗</a> with the page, what is wrong and a source.</p>
+        <h2>Not legal advice</h2>
+        <p>This site is a training resource. The legal summaries are simplified and may be out of date, and they do not take your facts into account. They are not legal advice, and no lawyer–client relationship comes from using the site. Check the official sources, and ask a qualified lawyer where a decision depends on it.</p>
 
         <h2>Licence</h2>
         <p>Content is licensed under <a href={`${SITE.repo}/blob/main/CONTENT_LICENSE.md`} target="_blank" rel="noopener noreferrer">CC BY 4.0</a> and code under the <a href={`${SITE.repo}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT licence</a>. The templates in the toolkit are free to adapt.</p>
@@ -69,6 +71,7 @@ export default function About() {
           <li>No cookies, no advertising and no tracking of individuals.</li>
           <li>A cookieless visit counter (GoatCounter) records page views without personal data, to show how often the site is used. It also counts, anonymously, when a feature is used (for example a template download, a finished quiz or an export from the AI register). Only the name of the feature is sent, never anything you type.</li>
           <li>Fonts are served from this site; no other third-party requests are made.</li>
+          {contactPrivacy().map((t) => <li key={t}>{t}</li>)}
           <li>Your progress, checklists, quiz results, certificate name, AI register and team training records are kept in your browser’s local storage only. Nothing is sent anywhere.</li>
         </ul>
         <div>
