@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { FW_LIST } from '../data/fwList';
 import { liveNav } from '../data/nav';
-import { SITE, fmtDate } from '../data/site';
+import { NEWSLETTER_URL, SITE, fmtDate } from '../data/site';
+import { BrandBy } from './Brand';
+import { NewsletterLink } from './Cta';
 import { Link } from './Link';
 import { startTour } from './Tour';
 import { Logo } from './ui';
@@ -20,6 +22,7 @@ function VisitCount() {
 export function Footer() {
   const cols: [string, { to: string; label: string; ext?: boolean }[]][] = [
     ['Explore', [...liveNav('main'), ...liveNav('more')].map((n) => ({ to: n.path, label: n.label })).concat(liveNav('tools').map((n) => ({ to: n.path, label: n.label })))],
+    ['For companies', liveNav('companies').map((n) => ({ to: n.path, label: n.label }))],
     ['Learn', liveNav('learn').map((n) => ({ to: n.path, label: n.label }))],
     [
       'About',
@@ -36,8 +39,10 @@ export function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <div className="brand"><Logo /> AI Risk Explorer</div>
+            <BrandBy />
             <p className="muted small">Working simulations of how AI systems fail, and what {FW_LIST.length} governance frameworks say about them.</p>
             <p className="small"><button className="link-btn" onClick={startTour}>Take the 60-second tour</button></p>
+            {NEWSLETTER_URL && <p className="small"><NewsletterLink event="footer-newsletter" /></p>}
           </div>
           {cols.filter(([, l]) => l.length).map(([h, links]) => (
             <nav key={h} aria-label={h}>
