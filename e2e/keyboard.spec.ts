@@ -48,6 +48,8 @@ test('register Backup menu works with the keyboard', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('button', { name: 'Back up (JSON)' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('button', { name: 'Export for AI Trust Kit' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('button', { name: 'Import JSON' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
