@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildLite, deadlineGroups, pickDeadlines, reviewLabel, supersededOn, todayUtc } from '../graphCore';
 import type { GraphBundle, GraphChange, GraphInstrument, GraphObligation } from '../graphCore';
-import { BUNDLE_FILE, sha256Hex, validateRelease } from '../graphSync';
+import { BUNDLE_FILE, sha256Hex, validateRelease } from '../../../scripts/lib/graphSync';
 
 const inst = (id: string, extra: Partial<GraphInstrument> = {}): GraphInstrument => ({
   id,
@@ -40,7 +40,7 @@ const replaced: GraphChange = {
   title: '',
   summary: '',
   sourceUrl: '',
-  affects: [],
+  affects: ['b.sec.x'],
   review: { status: 'machine_draft' },
 };
 
@@ -79,11 +79,28 @@ describe('graphCore', () => {
     expect(g.map((x) => x.date)).toEqual(['2026-06-30']);
   });
 
-  it('finds the supersession date, with a fallback', () => {
+  it('finds the supersession date: change date, effective date and fallback all differ', () => {
     const b = inst('b', { supersededBy: 'c' });
-    expect(supersededOn(b, bundle.changes, bundle.obligations)).toBe('2027-01-01');
-    expect(supersededOn(b, [], bundle.obligations)).toBe('2027-01-01');
-    expect(supersededOn(inst('a'), bundle.changes, bundle.obligations)).toBeUndefined();
+    const obls = [obl('c1', 'c', '2027-02-01'), obl('c2', 'c', '2027-09-01'), obl('b1', 'b', '2026-01-01')];
+    const change: GraphChange = { ...replaced, instrumentId: 'c', date: '2026-05-14', effectiveDate: '2027-03-01', affects: ['b.sec.x', 'c.sec.y'] };
+    expect(supersededOn(b, [change], obls)).toBe('2027-03-01');
+    expect(supersededOn(b, [], obls)).toBe('2027-02-01');
+    expect(supersededOn(b, [{ ...change, affects: ['c.sec.y'] }], obls)).toBe('2027-02-01');
+    expect(supersededOn(b, [{ ...change, kind: 'amended' }], obls)).toBe('2027-02-01');
+    expect(supersededOn(inst('a'), [change], obls)).toBeUndefined();
+    expect(supersededOn(b, [], [])).toBeUndefined();
+  });
+
+  it('uses that date to cut deadline groups', () => {
+    const obls = [
+      obl('b1', 'b', '2027-02-15'),
+      obl('b2', 'b', '2027-03-01'),
+      obl('b3', 'b', '2027-01-10'),
+      obl('c1', 'c', '2027-02-01'),
+    ];
+    const change: GraphChange = { ...replaced, instrumentId: 'c', date: '2026-05-14', effectiveDate: '2027-03-01', affects: ['b.sec.x'] };
+    const g = deadlineGroups({ instruments: [inst('b', { supersededBy: 'c' }), inst('c')], obligations: obls, changes: [change] });
+    expect(g.filter((x) => x.instrumentId === 'b').map((x) => x.date).sort()).toEqual(['2027-01-10', '2027-02-15']);
   });
 
   it('picks upcoming dates in order, first n, ties by short name', () => {
@@ -102,8 +119,17 @@ describe('graphCore', () => {
     expect(lite.graphVersion).toBe('v');
   });
 
-  it('formats today and labels', () => {
-    expect(todayUtc()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  afterEach(() => vi.useRealTimers());
+
+  it('returns the UTC date near midnight', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T23:30:00-05:00'));
+    expect(todayUtc()).toBe('2026-12-02');
+    vi.setSystemTime(new Date('2026-12-01T23:30:00Z'));
+    expect(todayUtc()).toBe('2026-12-01');
+  });
+
+  it('labels drafts', () => {
     expect(reviewLabel('whatever')).toBe('Draft – not yet reviewed');
   });
 });

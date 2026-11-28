@@ -31,6 +31,6 @@ export function validateRelease(bundleBytes: Uint8Array, manifest: ReleaseManife
   if (b.schemaVersion !== '1.0') problems.push(`schemaVersion is ${JSON.stringify(b.schemaVersion)}, expected "1.0"`);
   if (b.public !== true) problems.push('public is not true');
   if (typeof b.graphVersion !== 'string' || !b.graphVersion) problems.push('graphVersion is missing');
-  if (typeof b.asOf !== 'string' || !b.asOf) problems.push('asOf is missing');
+  if (typeof b.asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.asOf)) problems.push('asOf is missing or not an ISO date');
   return problems;
 }

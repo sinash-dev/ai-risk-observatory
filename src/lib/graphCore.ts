@@ -107,19 +107,26 @@ export function todayUtc(): string {
 
 /**
  * The date a superseded instrument stops applying: the effective date of the
- * `replaced` change on the instrument that replaces it, else the first date the
+ * `replaced` change that touches it (on either instrument), else the first date the
  * replacement's obligations apply. Undefined if neither is known.
  */
 export function supersededOn(
-  instrument: Pick<GraphInstrument, 'supersededBy'>,
+  instrument: Pick<GraphInstrument, 'id' | 'supersededBy'>,
   changes: readonly GraphChange[],
   obligations: readonly GraphObligation[],
 ): string | undefined {
   const by = instrument.supersededBy;
   if (!by) return undefined;
-  const ch = changes.find((c) => c.instrumentId === by && c.kind === 'replaced' && c.effectiveDate);
+  const touchesOld = (c: GraphChange) => c.affects.some((a) => a.startsWith(`${instrument.id}.`));
+  const ch = changes.find(
+    (c) =>
+      c.kind === 'replaced' &&
+      c.effectiveDate &&
+      (c.instrumentId === by || c.instrumentId === instrument.id) &&
+      touchesOld(c),
+  );
   if (ch?.effectiveDate) return ch.effectiveDate;
-  const dates = obligations.filter((o) => o.instrumentId === by).map((o) => o.effectiveFrom).sort();
+  const dates = obligations.filter((o) => o.instrumentId === by).map((o) => o.effectiveFrom).sort(cmp);
   return dates[0];
 }
 
@@ -165,11 +172,13 @@ export function deadlineGroups(
   }));
 }
 
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function byDateThenName<T extends { date: string; shortName: string; instrumentId: string }>(a: T, b: T): number {
   return (
-    a.date.localeCompare(b.date) ||
-    a.shortName.localeCompare(b.shortName) ||
-    a.instrumentId.localeCompare(b.instrumentId)
+    cmp(a.date, b.date) || cmp(a.shortName, b.shortName) || cmp(a.instrumentId, b.instrumentId)
   );
 }
 
@@ -201,6 +210,6 @@ export function buildLite(bundle: GraphBundle): GraphLite {
   });
   const deadlines: DeadlineGroupLite[] = deadlineGroups(bundle)
     .map(({ instrumentId, date, count, reviewStatus }) => ({ instrumentId, date, count, reviewStatus }))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.instrumentId.localeCompare(b.instrumentId));
+    .sort((a, b) => cmp(a.date, b.date) || cmp(a.instrumentId, b.instrumentId));
   return { graphVersion: bundle.graphVersion, asOf: bundle.asOf, instruments, deadlines };
 }

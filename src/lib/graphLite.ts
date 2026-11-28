@@ -5,6 +5,7 @@ import type { DeadlineLite, GraphLite, InstrumentLite } from './graphCore';
 
 const data = lite as unknown as GraphLite;
 
+export { FW_INSTRUMENTS, NOT_IN_GRAPH } from './graphMap';
 export type { DeadlineLite, InstrumentLite };
 
 export function liteMeta(): { graphVersion: string; asOf: string } {

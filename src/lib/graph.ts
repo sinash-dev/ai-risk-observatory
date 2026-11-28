@@ -5,7 +5,6 @@
  * out of the home page and the framework guides.
  */
 import bundleJson from '../data/graph/graph-bundle.json';
-import type { FwId } from '../data/frameworks';
 import { deadlineGroups, pickDeadlines, todayUtc } from './graphCore';
 import type {
   Deadline,
@@ -18,32 +17,10 @@ import type {
 } from './graphCore';
 
 export { REVIEWED, reviewLabel } from './graphCore';
+export { FW_INSTRUMENTS, NOT_IN_GRAPH } from './graphMap';
 export type { Deadline, GraphBundle, GraphChange, GraphControl, GraphInstrument, GraphMapping, GraphObligation };
 
 const bundle = bundleJson as unknown as GraphBundle;
-
-/**
- * Which graph instruments back each framework guide on this site.
- * A guide with an empty list has no graph data and keeps the site's own checked data.
- */
-export const FW_INSTRUMENTS: Record<FwId, readonly string[]> = {
-  eu: ['eu-ai-act'],
-  gdpr: ['eu-gdpr'],
-  us: ['us-ca-sb53', 'us-co-sb24-205', 'us-co-sb26-189', 'us-nyc-ll144', 'us-tx-traiga'],
-  nist: ['nist-ai-rmf'],
-  iso: ['iso-42001'],
-  cn: ['cn-ai-labelling', 'cn-genai-measures'],
-  kr: ['kr-ai-basic-act'],
-  owasp: [],
-  sg: [],
-  uk: [],
-};
-
-/**
- * Not in graph v0.1.0. The owner decided on 2026-11-28 that these three stay out
- * until the graph covers them. Their guides keep the site's own checked data.
- */
-export const NOT_IN_GRAPH: readonly FwId[] = ['owasp', 'sg', 'uk'];
 
 export function graphMeta(): { graphVersion: string; asOf: string } {
   return { graphVersion: bundle.graphVersion, asOf: bundle.asOf };
@@ -67,7 +44,7 @@ export function mappingsFor(controlId: string): GraphMapping[] {
 
 /** Newest first, by date then id. */
 export function changes(): GraphChange[] {
-  return [...bundle.changes].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return [...bundle.changes].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 export function nextDeadlines(n: number, today: string = todayUtc()): Deadline[] {

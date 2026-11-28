@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FRAMEWORKS } from '../../data/frameworks';
 import {
@@ -16,27 +17,58 @@ import {
   obligationsFor,
   reviewLabel,
 } from '../graph';
-import { buildLite } from '../graphCore';
+import { buildLite, deadlineGroups } from '../graphCore';
 import type { GraphBundle } from '../graphCore';
 import { instrumentLite, instrumentsLite, liteMeta, nextDeadlinesLite } from '../graphLite';
 
 const dir = resolve(__dirname, '../../data/graph');
 const bundlePath = resolve(dir, 'graph-bundle.json');
 const litePath = resolve(dir, 'graph-lite.json');
+const manifestPath = resolve(dir, 'graph-manifest.json');
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+const bundle = JSON.parse(readFileSync(bundlePath, 'utf8')) as GraphBundle;
 
 describe('graph snapshot integrity', () => {
   it('has the snapshot files', () => {
     expect(existsSync(bundlePath), 'graph-bundle.json is missing; run npm run graph:sync <tag>').toBe(true);
     expect(existsSync(litePath), 'graph-lite.json is missing; run npm run graph:sync <tag>').toBe(true);
+    expect(existsSync(manifestPath), 'graph-manifest.json is missing; run npm run graph:sync <tag>').toBe(true);
   });
 
-  const bundle = JSON.parse(readFileSync(bundlePath, 'utf8')) as GraphBundle;
+  it('keeps the bundle byte for byte as released', () => {
+    const m = JSON.parse(readFileSync(manifestPath, 'utf8')) as { tag: string; graphVersion: string; sha256: string };
+    const sha = createHash('sha256').update(readFileSync(bundlePath)).digest('hex');
+    expect(sha, 'graph-bundle.json differs from the release: run npm run graph:sync <tag>').toBe(m.sha256);
+    expect(m.graphVersion).toBe(bundle.graphVersion);
+    expect(m.tag).toBeTruthy();
+  });
 
   it('uses schema 1.0 and is public', () => {
     expect(bundle.schemaVersion).toBe('1.0');
     expect(bundle.public).toBe(true);
     expect(bundle.graphVersion).toBeTruthy();
-    expect(bundle.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(bundle.asOf).toMatch(ISO);
+  });
+
+  it('uses ISO dates and unique ids', () => {
+    const bad: string[] = [];
+    const chk = (what: string, v: string | undefined, optional = false) => {
+      if (v === undefined && optional) return;
+      if (typeof v !== 'string' || !ISO.test(v)) bad.push(`${what}=${String(v)}`);
+    };
+    for (const o of bundle.obligations) {
+      chk(`${o.id}.effectiveFrom`, o.effectiveFrom);
+      chk(`${o.id}.effectiveUntil`, o.effectiveUntil, true);
+    }
+    for (const c of bundle.changes) {
+      chk(`${c.id}.date`, c.date);
+      chk(`${c.id}.effectiveDate`, c.effectiveDate, true);
+    }
+    expect(bad).toEqual([]);
+    const all = [...bundle.instruments, ...bundle.obligations, ...bundle.controls, ...bundle.changes].map((x) => x.id);
+    const dup = all.filter((id, i) => all.indexOf(id) !== i);
+    expect(dup, `duplicate ids: ${dup.join(', ')}`).toEqual([]);
   });
 
   const ids = new Set(bundle.instruments.map((i) => i.id));
@@ -79,13 +111,14 @@ describe('graph snapshot integrity', () => {
 
 describe('adapter', () => {
   it('reports the graph version', () => {
-    expect(graphMeta().graphVersion).toBe('2026.11.0');
+    expect(graphMeta()).toEqual({ graphVersion: bundle.graphVersion, asOf: bundle.asOf });
     expect(liteMeta()).toEqual(graphMeta());
   });
 
   it('lists obligations, controls and mappings', () => {
-    expect(instruments()).toHaveLength(12);
-    expect(obligationsFor('eu-ai-act').length).toBeGreaterThan(0);
+    expect(instruments()).toHaveLength(bundle.instruments.length);
+    const first = bundle.instruments[0].id;
+    expect(obligationsFor(first)).toEqual(bundle.obligations.filter((o) => o.instrumentId === first));
     expect(obligationsFor('nope')).toEqual([]);
     const c = controls()[0];
     for (const m of mappingsFor(c.id)) expect(m.controlId).toBe(c.id);
@@ -117,12 +150,20 @@ describe('adapter', () => {
 });
 
 describe('deadlines', () => {
-  it('starts with the EU AI Act on 2026-12-02', () => {
+  it('starts with the earliest upcoming group in the data', () => {
+    const today = '2026-11-28';
+    const upcoming = deadlineGroups(bundle).filter((g) => g.date > today);
+    const first = [...new Set(upcoming.map((g) => g.date))].sort()[0];
+    const d = nextDeadlines(4, today);
+    expect(d.length).toBe(Math.min(4, upcoming.length));
+    expect(d[0].date).toBe(first);
+    expect(d[0].count).toBe(d[0].obligationIds.length);
+  });
+
+  it.runIf(graphMeta().graphVersion === '2026.11.0')('graph 2026.11.0: EU AI Act is first on 2026-12-02', () => {
     const d = nextDeadlines(4, '2026-11-28');
-    expect(d).toHaveLength(4);
     expect(d[0].instrumentId).toBe('eu-ai-act');
     expect(d[0].date).toBe('2026-12-02');
-    expect(d[0].count).toBe(d[0].obligationIds.length);
   });
 
   it('only returns dates after today and sorts them', () => {
@@ -133,8 +174,12 @@ describe('deadlines', () => {
   });
 
   it('drops groups of a superseded instrument on or after its supersession', () => {
-    const d = nextDeadlines(500, '2000-01-01').filter((x) => x.instrumentId === 'us-co-sb24-205');
-    expect(d.every((x) => x.date < '2027-01-01')).toBe(true);
+    const all = deadlineGroups(bundle);
+    for (const i of bundle.instruments.filter((x) => x.supersededBy)) {
+      const starts = all.filter((g) => g.instrumentId === i.supersededBy).map((g) => g.date).sort();
+      const mine = all.filter((g) => g.instrumentId === i.id).map((g) => g.date);
+      if (starts.length) expect(mine.every((d) => d < starts[starts.length - 1])).toBe(true);
+    }
   });
 
   it.each(['2025-01-01', '2026-11-28', '2027-06-01', '2030-01-01'])(
@@ -147,10 +192,39 @@ describe('deadlines', () => {
   );
 
   it('lite adapter exposes instruments without markets', () => {
-    expect(instrumentsLite()).toHaveLength(12);
-    const i = instrumentLite('eu-ai-act');
-    expect(i?.shortName).toBe('EU AI Act');
+    expect(instrumentsLite()).toHaveLength(bundle.instruments.length);
+    const src = bundle.instruments[0];
+    const i = instrumentLite(src.id);
+    expect(i?.shortName).toBe(src.shortName);
     expect(i).not.toHaveProperty('markets');
     expect(instrumentLite('nope')).toBeUndefined();
+  });
+});
+
+describe('import guard', () => {
+  const src = resolve(__dirname, '../..');
+  const files = (readdirSync(src, { recursive: true }) as string[])
+    .filter((f) => /\.(ts|tsx|js|jsx|mjs)$/.test(f) && !/(^|[\\/])__tests__[\\/]/.test(f))
+    .map((f) => join(src, f));
+  const rel = (f: string) => relative(src, f).replace(/\\/g, '/');
+
+  it('lets only lib/graph.ts load the full bundle', () => {
+    const offenders = files
+      .filter((f) => rel(f) !== 'lib/graph.ts')
+      .filter((f) => {
+        const t = readFileSync(f, 'utf8');
+        return /graph-bundle/.test(t) || /import\.meta\.glob[^;]*graph\//.test(t);
+      })
+      .map(rel);
+    expect(offenders).toEqual([]);
+    expect(readFileSync(join(src, 'lib/graph.ts'), 'utf8')).toMatch(/graph-bundle\.json/);
+  });
+
+  it('keeps the lite modules free of the full adapter', () => {
+    for (const name of ['lib/graphLite.ts', 'lib/graphCore.ts', 'lib/graphMap.ts']) {
+      const t = readFileSync(join(src, name), 'utf8');
+      expect(t, name).not.toMatch(/from\s+['"]\.\/graph['"]/);
+      expect(t, name).not.toMatch(/graph-bundle/);
+    }
   });
 });
