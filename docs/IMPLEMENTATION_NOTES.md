@@ -56,6 +56,8 @@ The site is now the free front door of the operator's AI-compliance services. Ru
 - `npm run graph:sync v0.x.y` (needs `gh` signed in). It downloads the release bundle and manifest, checks the sha256, `schemaVersion` "1.0" and `public: true`, then rewrites `graph-bundle.json`, `graph-lite.json` and `graph-manifest.json` together, or nothing.
 - Then run `npm run check`. Tests that pin exact counts run only for graph version 2026.11.0.
 
+**Header.** The new For companies menu needs more room. The header row is now up to 1360px wide (the page column stays 1200px). The full nav shows from 1301px (it was 1241px), and below 1600px the search shortcut hint is hidden and nav items are a little tighter. `e2e/header-fit.spec.ts` checks 1280 to 1920px. Known limit: in the unpublished language preview mode, at 1600px and wider, the extra language picker makes the header row about 80px wider than its box; it stays inside the window.
+
 **CI.** `deploy.yml` runs only on pushes to `main`, so the pull request has no CI run. `npm run check`, the Playwright suite and `scripts/audit.mjs` were run locally before it was opened.
 
 ## E5: verification and release (November 2026)
