@@ -10,7 +10,7 @@ import { Link } from './Link';
 /** A quiet card that points to one of the "For companies" pages. */
 export function CtaCard({ title, body, to, label, event }: { title: string; body?: string; to: string; label: string; event: string }) {
   return (
-    <aside className="card quiet cta-card" aria-label={title}>
+    <aside className="card quiet cta-aside" aria-label={title}>
       <p className="cta-title"><strong>{title}</strong></p>
       {body && <p className="cta-body">{body}</p>}
       <Link to={to} className="btn btn-sm" onClick={() => track(`cta-${event}`)}>{label}</Link>
