@@ -16,7 +16,7 @@ export const NAV: NavItem[] = [
   { path: '/glossary', label: 'Glossary', desc: 'Plain definitions of the terms used here', group: 'learn' },
   { path: '/quiz', label: 'Quizzes', desc: 'Check what you have learned', group: 'learn' },
   { path: '/classify', label: 'Classify your system', desc: 'A short wizard across all frameworks', group: 'tools' },
-  { path: '/crosswalk', label: 'Controls crosswalk', desc: 'One control, ten frameworks', group: 'tools' },
+  { path: '/crosswalk', label: 'Controls crosswalk', desc: 'Controls mapped across ten frameworks', group: 'tools' },
   { path: '/toolkit', label: 'Toolkit', desc: 'Templates you can download and adapt', group: 'tools' },
   { path: '/cases', label: 'Case library', desc: 'Real incidents behind the examples', group: 'tools' },
   { path: '/services/assessment', label: 'Cross-market assessment', desc: 'Which rules may apply to your AI, and which controls meet them', group: 'companies' },

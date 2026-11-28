@@ -5,6 +5,12 @@ export interface Update { date: string; title: string; body: string; fw?: FwId[]
 /** Newest first. Also published as an RSS feed (updates.xml) by scripts/postbuild.ts. */
 export const UPDATES: Update[] = [
   {
+    date: '2026-11-28',
+    title: 'Rules data from one source, and a page of what changed',
+    body: 'Dates and duties now come from the AI Obligation Graph, a versioned map of AI obligations kept by the operator of this site. The home page, the framework guides and the register take their dates from it, and the controls crosswalk is built from it. When you finish the classification, the result now also lists the obligations and dates that may apply in the markets you chose. A new What changed page lists changes to the rules, with RSS and JSON feeds. Graph items that a person has not yet checked carry the label "Draft – not yet reviewed"; for now that is every item. OWASP, Singapore and the UK are not in the graph yet, so their guides keep this site’s own reviewed data. A new For companies section describes paid help for organisations. Everything on this site stays free. Updates is now called Site updates.',
+    links: [{ label: 'What changed', to: '/changes' }, { label: 'Classify your system', to: '/classify' }, { label: 'Controls crosswalk', to: '/crosswalk' }],
+  },
+  {
     date: '2026-11-11',
     title: 'From one answer to your register in one step',
     body: 'When you finish the classification, "Add to my register" now saves the system with your answers and opens it in the register, ready to name. A system you add to the register without answering the questions is shown as "Not yet assessed" until you do. Before, it showed as "Minimal risk", and the management summary in the reports counted it that way. Reports now list such systems separately, with no category, actions or dates.',

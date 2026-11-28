@@ -278,7 +278,7 @@ export function Home() {
       )}
 
       <section className="wrap news-strip" aria-label="What’s new">
-        <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All updates →</a></div>
+        <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All site updates →</a></div>
         <div className="grid2">
           {UPDATES.slice(0, 2).map((u) => (
             <a key={u.title} className="card card-pad lift" href={url(u.links?.[0]?.to ?? '/updates')} style={{ color: 'inherit' }}>

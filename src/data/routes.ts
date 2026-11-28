@@ -33,7 +33,7 @@ export const STATIC_PAGES: RouteMeta[] = [
   { path: '/workshop', title: 'Workshop slides', description: 'Presenter slides for a 60-minute AI risk workshop, with learning objectives, timings, facilitator notes, discussion questions and follow-up.', og: 'default' },
   { path: '/classify', title: 'Classify your system', description: 'Answer a few questions about one AI system to see where it falls under the EU AI Act, which other rules apply where you operate, and what to do next.', og: 'default' },
   { path: '/cases', title: 'Case library', description: 'Real AI incidents, rulings and reports, filterable by harm, model family, sector, jurisdiction, year and outcome.', og: 'default' },
-  { path: '/crosswalk', title: 'Controls crosswalk', description: 'Twenty common AI governance controls mapped to the clauses of ten frameworks, with a CSV export.', og: 'default' },
+  { path: '/crosswalk', title: 'Controls crosswalk', description: 'Common AI governance controls from the AI Obligation Graph, mapped to the clauses of ten frameworks, with a CSV export.', og: 'default' },
   { path: '/toolkit', title: 'Toolkit', description: 'Free templates for AI governance, from intake forms and risk assessments to EU AI Act packs (Annex IV, Art. 17, Art. 26, Art. 50, Art. 72), an ISO/IEC 42001 Statement of Applicability and an evidence checklist.', og: 'default' },
   { path: '/tracks', title: 'Learning tracks', description: 'Routes through the site for executives, legal, data science, security, product, procurement and internal audit.', og: 'default' },
   { path: '/quiz', title: 'Quizzes', description: 'Short scenario quizzes on each framework and each type of model, with explanations for every answer.', og: 'default' },
