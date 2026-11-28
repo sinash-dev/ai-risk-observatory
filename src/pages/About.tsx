@@ -48,11 +48,11 @@ export default function About() {
         <h2 id="method">Method</h2>
         <p>Each example is classified under each framework from the framework’s own categories, with the requirements that apply and the safeguards in the simulation that meet them. Compare scores follow a published <a href={url('/compare')}>four-level rubric</a>. Real cases are chosen because they are well documented in public reporting, court decisions or regulators’ publications, and show the failure the example teaches. They are summarised, not quoted.</p>
         <p>The facts about the rules come from official sources, and every guide lists them. The rules data will come from the operator’s AI Obligation Graph. Every item in it carries a review status. Items marked “Draft – not yet reviewed” were drafted with AI help and have not yet been checked by a person.</p>
-        <p>The content was last reviewed on {fmtDate(SITE.reviewed)}. It is reviewed at least quarterly and after major legal changes. Changes are listed on the <a href={url('/updates')}>updates page</a>.</p>
+        <p>The content was last reviewed on {fmtDate(SITE.reviewed)}. It is reviewed at least quarterly and after major legal changes. Changes are listed on the <a href={url('/updates')}>site updates page</a>.</p>
 
         <h2>Corrections policy</h2>
         <p>Spotted something wrong or out of date? Tell us which page, what is wrong and, if you can, a source. <a href={fix.href} {...(fix.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{fix.label}{fix.href.startsWith('mailto:') ? '' : <> ↗<span className="sr-only"> (opens in a new tab)</span></>}</a>.</p>
-        <p>After a report, we check it against the official source. If it is right, we correct the page and add a line to the updates page. If we disagree, we say why where we can. We do not promise a response time.</p>
+        <p>After a report, we check it against the official source. If it is right, we correct the page and add a line to the site updates page. If we disagree, we say why where we can. We do not promise a response time.</p>
 
         <h2>Not legal advice</h2>
         <p>This site is a training resource. The legal summaries are simplified and may be out of date, and they do not take your facts into account. They are not legal advice, and no lawyer–client relationship comes from using the site. Check the official sources, and ask a qualified lawyer where a decision depends on it.</p>

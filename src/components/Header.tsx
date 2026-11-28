@@ -7,6 +7,7 @@ import { FW_LIST, FW_LIST_BY_ID } from '../data/fwList';
 import { fwColor } from '../data/fwKind';
 import { liveNav, type NavItem } from '../data/nav';
 import { setLens, useLens } from '../lib/lens';
+import { useGraphChanged } from '../lib/useGraphSeen';
 import { isMac, openSearch } from '../lib/searchStore';
 import { url, useRoute } from '../lib/util';
 import { BrandBy } from './Brand';
@@ -18,6 +19,9 @@ const preload = () => { void import('./Search'); };
 /** Pages that react to the "View through" lens (the only ones that use useLens): the examples map, example pages and framework guides. */
 export const LENS_PAGES = ['', 'model', 'lab', 'rules'];
 const LENS_HELP = 'Show how one framework classifies everything';
+
+const NEW_TEXT = 'Changed since your last visit';
+const CHANGES_PATH = '/changes';
 
 const isActive = (path: string, page: string) =>
   path === '/' ? page === '' || page === 'model' : page === path.split('/')[1];
@@ -72,6 +76,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
   const box = useRef<HTMLDivElement>(null);
   const on = items.some((i) => isActive(i.path, page));
   const id = `menu-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const changed = useGraphChanged(page === 'changes') && items.some((i) => i.path === CHANGES_PATH);
 
   useEffect(() => { setOpen(false); }, [page]);
   useEffect(() => {
@@ -98,6 +103,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
     <div className="menu" ref={box} onKeyDown={onKey}>
       <button ref={btn} className={`nav-btn ${on ? 'active' : ''}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         {label} <span className={`caret ${open ? 'up' : ''}`} aria-hidden>▾</span>
+        {changed && <><span className="nav-dot" aria-hidden /><span className="sr-only">. {NEW_TEXT} in What changed</span></>}
         {on && <motion.span layoutId="nav-underline" className="nav-underline" />}
       </button>
       <AnimatePresence>
@@ -107,7 +113,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
               {items.map((i) => (
                 <li key={i.path}>
                   <Link to={i.path} aria-current={isActive(i.path, page) ? 'page' : undefined} onClick={() => setOpen(false)}>
-                    <span className="menu-t">{i.label}</span>
+                    <span className="menu-t">{i.label}{i.path === CHANGES_PATH && changed && <span className="pill nav-new">{NEW_TEXT}</span>}</span>
                     <span className="menu-d">{i.desc}</span>
                   </Link>
                 </li>
@@ -123,6 +129,7 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
 /** Full-height sheet for small screens. Focus is trapped while open. */
 function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; page: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const changed = useGraphChanged(page === 'changes');
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -173,6 +180,7 @@ function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; pa
                 {items.map((i) => (
                   <Link key={i.path} to={i.path} className={`sheet-link ${isActive(i.path, page) ? 'active' : ''}`} aria-current={isActive(i.path, page) ? 'page' : undefined}>
                     {i.label}
+                    {i.path === CHANGES_PATH && changed && <span className="pill nav-new">{NEW_TEXT}</span>}
                   </Link>
                 ))}
               </nav>

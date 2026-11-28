@@ -11,6 +11,8 @@ import { CUSTOM_DOMAIN, SITE } from '../src/data/site';
 import { legacyRedirectScript, siteConfig } from '../src/lib/siteConfig';
 import { LOCALES, localePrefix, type LocaleInfo } from '../src/i18n/locales';
 import { renderOgImages } from './og';
+import { feedItems, jsonFeed, rssFeed } from '../src/lib/changeFeed';
+import { changes } from '../src/lib/graph';
 
 const DIST = 'dist';
 const CONFIG = siteConfig(CUSTOM_DOMAIN, process.env.BASE_PATH);
@@ -29,7 +31,7 @@ const manifest: Record<string, ManifestEntry> = existsSync(manifestPath) ? JSON.
 const vizSrc = readFileSync(join('src', 'labs', 'viz.ts'), 'utf8');
 const VIZ_FILE: Record<string, string> = {};
 for (const m of vizSrc.matchAll(/'([\w-]+)':\s*lazy\(\(\) => import\('\.\/(\w+)'\)/g)) VIZ_FILE[m[1]] = `src/labs/${m[2]}.tsx`;
-const PAGE_FILE: Record<string, string> = { '': 'Home', model: 'Model', rules: 'Frameworks', compare: 'Compare', basics: 'Basics', glossary: 'Glossary', updates: 'Updates', about: 'About', cases: 'Cases', classify: 'Classify', crosswalk: 'Crosswalk', toolkit: 'Toolkit', tracks: 'Tracks', quiz: 'Quiz', certificate: 'Certificate', start: 'Start', register: 'Register', sectors: 'Sectors', team: 'Team', workshop: 'Workshop', 'trust-kit': 'company/TrustKit', api: 'company/Api', pricing: 'company/Pricing' };
+const PAGE_FILE: Record<string, string> = { '': 'Home', model: 'Model', rules: 'Frameworks', compare: 'Compare', basics: 'Basics', glossary: 'Glossary', changes: 'Changes', updates: 'Updates', about: 'About', cases: 'Cases', classify: 'Classify', crosswalk: 'Crosswalk', toolkit: 'Toolkit', tracks: 'Tracks', quiz: 'Quiz', certificate: 'Certificate', start: 'Start', register: 'Register', sectors: 'Sectors', team: 'Team', workshop: 'Workshop', 'trust-kit': 'company/TrustKit', api: 'company/Api', pricing: 'company/Pricing' };
 /** Two-segment pages: the first segment is a dispatcher, so preload the page itself. */
 const PAGE_FILE_FULL: Record<string, string> = { 'services/assessment': 'company/Assessment' };
 const entryChunks = new Set<string>(Object.values(manifest).filter((e) => (e as { isEntry?: boolean }).isEntry).flatMap((e) => [e.file, ...(e.imports ?? []).map((k) => manifest[k]?.file)]));
@@ -80,6 +82,8 @@ function page(r: RouteMeta, opts: { noindex?: boolean } = {}, l: LocaleInfo = EN
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="theme-color" content="#0c0e11" />`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: updates" href="${base}updates.xml" />`,
+    `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: what changed" href="${base}changes.xml" />`,
+    `<link rel="alternate" type="application/feed+json" title="${SITE.name}: what changed" href="${base}changes.json" />`,
     manrope ? `<link rel="preload" href="${base}assets/${manrope}" as="font" type="font/woff2" crossorigin />` : '',
     opts.noindex ? `<meta name="robots" content="noindex" />` : '',
     ...preloadsFor(r.path),
@@ -132,6 +136,14 @@ ${items}
   </channel>
 </rss>
 `);
+}
+
+// Feeds of Obligation Graph change events (RSS 2.0 and JSON Feed 1.1)
+{
+  const items = feedItems(changes(), SITE_URL);
+  const base = { title: `${SITE.name}: what changed`, description: `Changes to AI rules, from the Obligation Graph used by ${SITE.name}. Drafts are labelled.` };
+  writeFileSync(join(DIST, 'changes.xml'), rssFeed(items, { ...base, siteUrl: SITE_URL, feedUrl: `${SITE_URL}changes.xml` }));
+  writeFileSync(join(DIST, 'changes.json'), JSON.stringify(jsonFeed(items, { ...base, siteUrl: SITE_URL, feedUrl: `${SITE_URL}changes.json` }), null, 2) + '\n');
 }
 
 const n = await renderOgImages(routes, join(DIST, 'og'));
