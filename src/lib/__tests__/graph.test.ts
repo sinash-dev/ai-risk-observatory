@@ -227,4 +227,19 @@ describe('import guard', () => {
       expect(t, name).not.toMatch(/graph-bundle/);
     }
   });
+
+  it('loads the classifier section only through a dynamic import', () => {
+    const classify = readFileSync(join(src, 'pages/Classify.tsx'), 'utf8');
+    expect(classify).not.toMatch(/^\s*import[^;]*from\s+['"][^'"]*components\/GraphObligations['"]/m);
+    expect(classify).not.toMatch(/^\s*import[^;]*from\s+['"][^'"]*lib\/graph['"]/m);
+    expect(classify).toMatch(/import\(\s*['"]\.\.\/components\/GraphObligations['"]\s*\)/);
+    const statics = files.filter((f) => rel(f) !== 'components/GraphObligations.tsx').filter((f) => /^\s*import[^;]*from\s+['"][^'"]*GraphObligations['"]/m.test(readFileSync(f, 'utf8')));
+    expect(statics.map(rel)).toEqual([]);
+  });
+
+  it('keeps graphApplicability.ts free of the full adapter', () => {
+    const t = readFileSync(join(src, 'lib/graphApplicability.ts'), 'utf8');
+    expect(t).not.toMatch(/from\s+['"]\.\/graph['"]/);
+    expect(t).not.toMatch(/graph-bundle/);
+  });
 });

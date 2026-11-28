@@ -107,7 +107,7 @@ export function applicableObligations(profile: SystemProfile, today: string, sou
   for (const o of source.obligations) {
     if (o.effectiveUntil !== undefined && o.effectiveUntil <= today) continue;
     const instrument = instruments.get(o.instrumentId);
-    if (!instrument) continue;
+    if (!instrument) throw new Error(`obligation "${o.id}" references unknown instrument "${o.instrumentId}"`);
     const contexts: Applicable['contexts'] = [];
     for (const market of profile.markets) {
       if (!marketMatches(instrument, market)) continue;
@@ -135,4 +135,22 @@ export function groupByInstrument(items: Applicable[]): InstrumentGroup[] {
     else g.upcoming++;
   }
   return groups;
+}
+
+const MARKET_NAME: Record<string, string> = { EU: 'the EU', UK: 'the UK', 'US-other': 'the US', CN: 'China', KR: 'South Korea', SG: 'Singapore', other: 'other places' };
+
+/** Markets that at least one binding instrument names. `*` (voluntary frameworks) is not a market. */
+export function coveredMarkets(instruments: readonly GraphInstrument[]): Set<string> {
+  return new Set(instruments.flatMap((i) => i.markets).filter((m) => m !== '*'));
+}
+
+/** Plain-English names of chosen markets the graph has no instruments for. The US is left to its own note. */
+export function uncoveredMarketNames(markets: readonly Market[], instruments: readonly GraphInstrument[]): string[] {
+  const covered = coveredMarkets(instruments);
+  return markets.filter((m) => m !== 'US-other' && !covered.has(m)).map((m) => MARKET_NAME[m] ?? m);
+}
+
+/** Short names of the US state and city laws in the graph, from instruments whose markets start with `US-`. */
+export function usStateLaws(instruments: readonly GraphInstrument[]): string[] {
+  return instruments.filter((i) => i.markets.some((m) => m.startsWith('US-') && m !== 'US-other')).map((i) => i.shortName);
 }

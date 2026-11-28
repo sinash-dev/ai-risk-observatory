@@ -1,11 +1,12 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { LazyBoundary } from '../../components/LazyBoundary';
 import GraphObligations from '../../components/GraphObligations';
 import { EMPTY, type Answers } from '../classify';
-import { graphBundle } from '../graph';
+import { graphBundle, graphMeta, instruments } from '../graph';
 import type { GraphInstrument, GraphObligation } from '../graphCore';
-import { applicableObligations, fromAnswers, groupByInstrument, warningText } from '../graphApplicability';
+import { applicableObligations, fromAnswers, groupByInstrument, uncoveredMarketNames, usStateLaws, warningText } from '../graphApplicability';
 
 const TODAY = '2026-11-28';
 const base = (o: Partial<Answers> = {}): Answers => ({ ...EMPTY, where: ['eu'], role: 'provider', area: 'employment', interact: ['chat'], personal: 'yes', ...o });
@@ -60,7 +61,8 @@ describe('fromAnswers', () => {
 });
 
 describe('applicableObligations on the bundle', () => {
-  it('(a) EU deployer of an employment screening tool', () => {
+  const exact = it.runIf(graphMeta().graphVersion === '2026.11.0');
+  exact('(a) EU deployer of an employment screening tool', () => {
     const r = run(base({ role: 'deployer', narrow: 'no', interact: [] }));
     expect(r).toHaveLength(17);
     expect(status(r, 'eu-ai-act.art-26.use-per-instructions')).toBe('upcoming');
@@ -71,7 +73,7 @@ describe('applicableObligations on the bundle', () => {
     expect(r.filter((x) => x.instrument.id === 'eu-gdpr')).toHaveLength(3);
     expect(ids(r)).not.toContain('eu-ai-act.art-53-1-c.copyright-policy');
   });
-  it('(b) EU provider of a general-purpose model with systemic risk, chat and generate', () => {
+  exact('(b) EU provider of a general-purpose model with systemic risk, chat and generate', () => {
     const r = run(base({ gpai: 'systemic', interact: ['chat', 'generate'], area: 'none' }));
     expect(r).toHaveLength(15);
     expect(status(r, 'eu-ai-act.art-55-1-a.systemic-risk-model-evaluation')).toBe('in_effect');
@@ -80,11 +82,11 @@ describe('applicableObligations on the bundle', () => {
     expect(status(r, 'eu-ai-act.art-50-2.mark-synthetic-content')).toBe('in_effect');
     expect(r.filter((x) => x.status === 'upcoming')).toHaveLength(0);
   });
-  it('(b) shows art. 50 as upcoming before 2026-08-02', () => {
+  exact('(b) shows art. 50 as upcoming before 2026-08-02', () => {
     const r = run(base({ gpai: 'systemic', interact: ['chat', 'generate'], area: 'none' }), '2026-07-01');
     expect(status(r, 'eu-ai-act.art-50-1.disclose-ai-interaction')).toBe('upcoming');
   });
-  it('(c) US and China, a chatbot that generates content', () => {
+  exact('(c) US and China, a chatbot that generates content', () => {
     const a = base({ where: ['us', 'cn'], interact: ['chat', 'generate'], area: 'none', personal: 'no' });
     const r = run(a);
     expect(r).toHaveLength(9);
@@ -152,7 +154,7 @@ describe('applicableObligations on fixtures', () => {
 
 describe('GraphObligations section', () => {
   const html = (a: Answers) => renderToStaticMarkup(createElement(GraphObligations, { answers: a, today: TODAY }));
-  it('groups, dates, links and counts', () => {
+  it.runIf(graphMeta().graphVersion === '2026.11.0')('groups, dates, links and counts', () => {
     const h = html(base({ role: 'deployer', narrow: 'no', interact: [] }));
     expect(h).toContain('Obligations and dates (from the Obligation Graph)');
     expect(h).toContain('<details');
@@ -169,9 +171,33 @@ describe('GraphObligations section', () => {
     expect(html(base({ where: ['us', 'cn'], interact: ['chat', 'generate'], area: 'none', personal: 'no' }))).toContain('US: refine the state for state laws');
     const none = html(base({ where: ['us'] }));
     expect(none).toContain('No obligations in the graph apply');
-    expect(none).toContain('California, Colorado, Texas and New York City');
+    expect(none).toContain('California SB 53');
   });
   it('explains an empty market list', () => {
     expect(html(base({ where: [] }))).toContain('No place of use was chosen');
+  });
+  it('always shows the indicative line, and names markets the graph does not cover', () => {
+    const h = html(base({ where: ['uk', 'sg'] }));
+    expect(h).toContain('indicative');
+    expect(h).toContain('not legal advice');
+    expect(h).toContain('does not cover the UK or Singapore yet');
+    expect(h).not.toContain('<details');
+    expect(html(base({ where: ['uk', 'eu'] }))).toContain('does not cover the UK yet');
+  });
+  it('derives coverage and the US state list from the instruments', () => {
+    expect(uncoveredMarketNames(['UK', 'SG', 'other', 'EU', 'US-other'], instruments())).toEqual(['the UK', 'Singapore', 'other places']);
+    expect(usStateLaws(instruments()).length).toBeGreaterThan(0);
+    expect(usStateLaws(instruments()).every((n) => instruments().find((i) => i.shortName === n)?.markets.some((m) => m.startsWith('US-')))).toBe(true);
+    expect(html(base({ where: ['us'] }))).toContain(usStateLaws(instruments())[0]);
+  });
+  it('throws on an obligation whose instrument is missing', () => {
+    const o = graphBundle().obligations[0];
+    expect(() => applicableObligations(fromAnswers(base()).profile, TODAY, { instruments: [], obligations: [o] })).toThrow(/unknown instrument/);
+  });
+  it('shows a reload line when the lazy chunk fails', () => {
+    const b = new LazyBoundary({ children: null });
+    expect(LazyBoundary.getDerivedStateFromError()).toEqual({ failed: true });
+    b.state = { failed: true };
+    expect(renderToStaticMarkup(b.render() as never)).toContain('Reload the page');
   });
 });
