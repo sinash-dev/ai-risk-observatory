@@ -1,3 +1,8 @@
+import { siteConfig } from '../lib/siteConfig';
+
+/** Custom domain without protocol, for example "example.com". Empty keeps GitHub Pages. */
+export const CUSTOM_DOMAIN: string = '';
+
 export const SITE = {
   name: 'AI Risk Explorer',
   /** content review date, shown in footer and guides */
@@ -28,8 +33,10 @@ export const CONTACT_EMAIL: string = '';
 export const FORM_URL: string = '';
 /** Sign-up page for the monthly "What changed" digest (https://…). */
 export const NEWSLETTER_URL: string = '';
-/** Custom domain without protocol, for example "example.com". Empty keeps GitHub Pages. */
-export const CUSTOM_DOMAIN: string = '';
+/** Name of the form service chosen by the operator. Shown on the privacy text when set; never invent one. */
+export const FORM_PROCESSOR: string = '';
+/** Name of the newsletter service chosen by the operator. Shown on the privacy text when set. */
+export const NEWSLETTER_PROCESSOR: string = '';
 
 /** Founding prices in euro, shown on /pricing. null means "on request". */
 export const PRICING = {
