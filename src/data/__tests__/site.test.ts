@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contactHref, fmtEur, PRICING } from '../site';
+import { siteConfig } from '../../lib/siteConfig';
+import { contactHref, CUSTOM_DOMAIN, fmtEur, PRICING, SITE } from '../site';
 
 describe('contactHref', () => {
   it('prefers the form', () => {
@@ -10,6 +11,17 @@ describe('contactHref', () => {
   });
   it('returns null when nothing is set', () => {
     expect(contactHref('x', { form: '', email: '' })).toBeNull();
+  });
+});
+
+describe('SITE.url', () => {
+  it('stays the GitHub Pages address while CUSTOM_DOMAIN is empty', () => {
+    expect(CUSTOM_DOMAIN).toBe('');
+    expect(SITE.url).toBe('https://sinash-dev.github.io/ai-risk-observatory/');
+    expect(SITE.url).toBe(siteConfig(CUSTOM_DOMAIN).origin);
+  });
+  it('follows a custom domain', () => {
+    expect(siteConfig('example.org').origin).toBe('https://example.org/');
   });
 });
 

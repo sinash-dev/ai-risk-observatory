@@ -1,10 +1,12 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { CUSTOM_DOMAIN } from './src/data/site';
+import { siteConfig } from './src/lib/siteConfig';
 
 export default defineConfig({
   plugins: [react()],
-  // GitHub Pages serves the site under /ai-risk-observatory/; override with BASE_PATH for other hosts.
-  base: process.env.BASE_PATH ?? '/ai-risk-observatory/',
+  // GitHub Pages serves the site under /ai-risk-observatory/. With CUSTOM_DOMAIN set the base is /. BASE_PATH always wins.
+  base: siteConfig(CUSTOM_DOMAIN, process.env.BASE_PATH).base,
   build: {
     // manifest lets postbuild preload each route's page and simulation chunks
     manifest: true,
