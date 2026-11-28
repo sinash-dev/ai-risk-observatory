@@ -213,7 +213,6 @@ export function Frameworks() {
         </div>
         <p className="dim small" style={{ marginTop: 12 }}>Laws and dates are summarised for training and change often. Check official sources before relying on them.</p>
       </section>
-      <CtaCard title="Need a cross-market view?" body="We compare your system against the rules in several markets at once." to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.guide} />
       <style>{'@media (max-width: 760px){.other-row{grid-template-columns:minmax(0,1fr) !important; gap:4px !important}}'}</style>
     </div>
   );
@@ -419,6 +418,9 @@ export function FrameworkPage({ id }: { id: string }) {
           {hasQuiz ? <a className="btn btn-primary" href={url(`/quiz/${f.id}`)}>Start the quiz</a> : <a className="btn" href={url(`/compare/${f.id}`)}>Compare it with the others</a>}
         </div>
       </section>
+      <div className="no-print">
+        <CtaCard title="Need a cross-market view?" body={`If you sell in more than one market, we can map which rules may apply alongside ${fwName(f.id)} and which controls cover them.`} to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.guide} />
+      </div>
       <style>{'@media (max-width: 760px){.other-row{grid-template-columns:minmax(0,1fr) !important; gap:4px !important}}'}</style>
     </div>
     </div>

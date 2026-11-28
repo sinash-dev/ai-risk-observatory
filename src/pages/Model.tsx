@@ -424,7 +424,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           </div>
         </div>
         <div className="no-print">
-          <CtaCard title="Is your product like this?" body="We compare how your system is treated in the EU, the UK, the US and other markets." to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.example} />
+          <CtaCard title="Is your product like this?" body="We can map which rules may apply to a system like yours in each market where you sell it." to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.example} />
         </div>
         <nav className="prevnext" aria-label="Other examples">
           {prev ? (

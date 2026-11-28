@@ -170,7 +170,7 @@ export default function Classify({ query }: PageProps) {
                   <button className="btn" onClick={() => { setA(EMPTY); setDir(-1); setI(0); }}>Start again</button>
                 </div>
                 <div className="no-print">
-                  <CtaCard title="Selling this to enterprises?" body="Buyers ask for proof. The pack gathers it in one place." to="/trust-kit" label="Get your due-diligence pack" event={CTA_EVENTS.classifier} />
+                  <CtaCard title="Selling this to enterprises?" body="Enterprise buyers ask for evidence about your AI. The AI Trust Kit is being built to gather it in one place." to="/trust-kit" label="Get your due-diligence pack" event={CTA_EVENTS.classifier} />
                 </div>
               </motion.div>
             )}
