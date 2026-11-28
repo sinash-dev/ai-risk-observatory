@@ -1089,3 +1089,22 @@ section[id], [id^="m"] { scroll-margin-top: 120px; }
 .co-table th, .co-table td { text-align: start; padding: 12px 14px; border-block-end: 1px solid var(--line); vertical-align: top; }
 .co-table thead th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .co-price { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+/* ---------- what changed ---------- */
+.chg-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; }
+.chg-filter label { font-weight: 700; }
+.chg-filter select { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--paper2); color: var(--ink); font-weight: 600; max-width: 100%; }
+.chg-filter p { margin: 0; flex-basis: 100%; }
+.chg { max-width: 780px; }
+.chg > li { scroll-margin-top: 90px; min-width: 0; }
+.chg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.chg-meta .pill { margin: 0; }
+.chg-mean { margin: 8px 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--accent-tint); }
+.chg-det { margin: 10px 0; }
+.chg-det > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.chg-h3 { font-size: 15px; margin: 0 0 4px; }
+.chg-ob { margin: 6px 0 0; padding-inline-start: 18px; display: grid; gap: 8px; font-size: 14.5px; overflow-wrap: anywhere; }
+.chg-ob li { scroll-margin-top: 90px; }
+.new-badge, .nav-new { color: var(--on-accent); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.nav-new { font-size: 11px; margin-inline: 8px 0; padding: 0 7px; white-space: nowrap; }
+.nav-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }

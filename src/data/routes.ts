@@ -44,7 +44,8 @@ export const STATIC_PAGES: RouteMeta[] = [
   { path: '/api', title: 'Obligation Graph API: early access', description: 'A versioned, machine-readable map of AI obligations across jurisdictions, with change events. Join early access.', og: 'default' },
   { path: '/pricing', title: 'Pricing', description: 'Founding prices for the cross-market assessment, the AI Trust Kit and the Obligation Graph API.', og: 'default' },
   { path: '/about', title: 'About', description: 'Who made AI Risk Explorer, how it works, how it is kept accurate, and how to cite it.', og: 'default' },
-  { path: '/updates', title: 'Updates', description: 'Changes to the site and the legal developments they reflect, also available as an RSS feed.', og: 'default' },
+  { path: '/changes', title: 'What changed', description: 'Changes to AI rules in the EU, the US, China, Korea and elsewhere, newest first, from the Obligation Graph. Also available as RSS and JSON feeds.', og: 'default' },
+  { path: '/updates', title: 'Site updates', description: 'News about this site and the legal developments it reflects, also available as an RSS feed.', og: 'default' },
 ];
 
 export function allRoutes(): RouteMeta[] {
