@@ -74,3 +74,8 @@ export function byId(id: string): ById | undefined {
   if (change) return { type: 'change', item: change };
   return undefined;
 }
+
+/** The whole bundle, for the applicability section. Import this module lazily. */
+export function graphBundle(): GraphBundle {
+  return bundle;
+}
