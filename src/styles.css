@@ -333,6 +333,8 @@ table { color: var(--ink2); }
 }
 /* the "View through" label is hidden visually (not from screen readers) where the header is tight; the select keeps its name and a tooltip */
 .lens-wide .lens > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+/* Header with the "For companies" menu: tighten below 1440px so it still fits at 1241px (see e2e/header-fit.spec.ts). */
+@media (max-width: 1439px) { .search-btn kbd { display: none; } .nav > a, .nav-btn { padding-inline: 9px; } }
 @media (max-width: 1240px) {
   .nav, .lens-wide { display: none; }
   .burger { display: inline-grid; }
@@ -1086,7 +1088,7 @@ section[id], [id^="m"] { scroll-margin-top: 120px; }
 /* Brand line ("by Name") and company pages */
 .brand-by { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .brand-by a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.brand-wrap { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1.2; }
+.brand-wrap { display: flex; flex-direction: column; justify-content: center; flex: none; line-height: 1.2; }
 .header-by { margin-inline-start: 38px; margin-block-start: -2px; font-size: 12px; max-width: 200px; }
 .header-by .brand-name { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .footer-brand .brand-by { display: block; margin-block-start: 4px; }
