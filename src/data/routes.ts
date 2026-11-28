@@ -7,7 +7,7 @@ import { TIER_BY_ID } from './risks';
 const COUNT_WORD: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve' };
 /** home headline and lead; also used by scripts/postbuild.ts for the static first paint */
 export const HOME_H1 = 'Find out which AI rules apply to you, and what to do about them.';
-export const HOME_LEAD = `Made for whoever has just been handed AI compliance. List your AI tools, see how the EU AI Act and ${COUNT_WORD[FRAMEWORKS.length - 1] ?? FRAMEWORKS.length - 1} other frameworks treat each one, and leave with a report you can give your manager.`;
+export const HOME_LEAD = `Made for whoever has just been handed AI compliance. List your AI tools, see how the EU AI Act and ${COUNT_WORD[FRAMEWORKS.length - 1] ?? FRAMEWORKS.length - 1} other frameworks treat each one, and leave with a report you can give your manager. Then see your obligations across markets and stay current as the rules change.`;
 
 export interface RouteMeta {
   /** site path without base, leading slash, no trailing slash ("/" for home) */
@@ -39,6 +39,10 @@ export const STATIC_PAGES: RouteMeta[] = [
   { path: '/quiz', title: 'Quizzes', description: 'Short scenario quizzes on each framework and each type of model, with explanations for every answer.', og: 'default' },
   { path: '/certificate', title: 'Certificate', description: 'A printable record of the AI Risk Explorer modules you have completed. Nothing leaves your browser.', og: 'default' },
   { path: '/glossary', title: 'Glossary', description: 'Plain definitions of the terms used in AI governance, from conformity assessment to prompt injection.', og: 'default' },
+  { path: '/services/assessment', title: 'Cross-market applicability assessment', description: 'A structured assessment, based on what you tell us, of which AI rules may apply to your system in each market and which controls meet them. Not legal advice.', og: 'default' },
+  { path: '/trust-kit', title: 'AI Trust Kit: early access', description: 'Planned help for AI vendors to answer enterprise due-diligence questions and keep a trust page current. Join early access.', og: 'default' },
+  { path: '/api', title: 'Obligation Graph API: early access', description: 'A versioned, machine-readable map of AI obligations across jurisdictions, with change events. Join early access.', og: 'default' },
+  { path: '/pricing', title: 'Pricing', description: 'Founding prices for the cross-market assessment, the AI Trust Kit and the Obligation Graph API.', og: 'default' },
   { path: '/about', title: 'About', description: 'Who made AI Risk Explorer, how it works, how it is kept accurate, and how to cite it.', og: 'default' },
   { path: '/updates', title: 'Updates', description: 'Changes to the site and the legal developments they reflect, also available as an RSS feed.', og: 'default' },
 ];
