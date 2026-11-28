@@ -21,7 +21,11 @@ import { LABS, LAB_BY_ID, fwEntry } from '../data/labs';
 import { setLens, useLens } from '../lib/lens';
 import { go, splitOpening, url } from '../lib/util';
 import { SHORT_NAME } from '../data/shortNames';
-import { fmtDate } from '../data/site';
+import { SITE, fmtDate } from '../data/site';
+import { ReviewBadge } from '../components/ReviewBadge';
+import { FW_INSTRUMENTS, instrumentLite, nextDeadlineForFw } from '../lib/graphLite';
+import { dutiesText } from '../lib/graphText';
+import { todayUtc } from '../lib/graphCore';
 
 const SORTS: Record<FwId, string> = {
   eu: 'By risk of the use: banned, high-risk, transparency, minimal',
@@ -240,7 +244,11 @@ export function FrameworkPage({ id }: { id: string }) {
   // "In one minute": what it is, who it covers and the next dated event, all from the guide's own data
   const [whatItIs, introRest] = splitOpening(f.intro);
   const [whoShort] = splitOpening(f.who);
-  const nextEvent = f.timeline.map((e) => ({ ...e, y: parseDate(e.date) })).filter((e) => e.y > TODAY).sort((a, b) => a.y - b.y)[0];
+  const inGraph = FW_INSTRUMENTS[f.id].length > 0;
+  // Mapped guides take the next date from the Obligation Graph; the others keep their own timeline.
+  const nextGraph = inGraph ? nextDeadlineForFw(f.id, todayUtc()) : undefined;
+  const nextEvent = inGraph ? undefined : f.timeline.map((e) => ({ ...e, y: parseDate(e.date) })).filter((e) => e.y > TODAY).sort((a, b) => a.y - b.y)[0];
+  const graphInstruments = FW_INSTRUMENTS[f.id].map((id) => instrumentLite(id)).filter((i): i is NonNullable<typeof i> => !!i);
   const hasQuiz = allRoutes().some((r) => r.path === `/quiz/${f.id}`);
   return (
     <div className="with-rail">
@@ -262,6 +270,21 @@ export function FrameworkPage({ id }: { id: string }) {
             <div><dt>What it is</dt><dd>{whatItIs}</dd></div>
             <div><dt>Who it covers</dt><dd>{whoShort} <a href="#overview">Full scope</a></dd></div>
             {nextEvent && <div><dt>Next date</dt><dd><b>{nextEvent.date}:</b> {nextEvent.text} <a href="#timeline">Full timeline</a></dd></div>}
+            {nextGraph && <div><dt>Next date</dt><dd><b>{fmtDate(nextGraph.date)}:</b> {nextGraph.shortName}, {dutiesText(nextGraph.count)} <ReviewBadge status={nextGraph.reviewStatus} /> <a href="#timeline">Full timeline</a></dd></div>}
+            {graphInstruments.length > 0 ? (
+              <div><dt>Sources</dt><dd>
+                <ul className="one-min-list">
+                  {graphInstruments.map((i) => (
+                    <li key={i.id}>
+                      <a href={i.officialUrl} target="_blank" rel="noopener noreferrer">{i.shortName}<span className="sr-only"> (opens in a new tab)</span></a>
+                      {' '}<span className="muted">Last verified {fmtDate(i.lastVerified)}</span> <ReviewBadge status={i.review.status} />
+                    </li>
+                  ))}
+                </ul>
+              </dd></div>
+            ) : (
+              <div><dt>Review</dt><dd>Not yet in the Obligation Graph. This guide was last reviewed on {fmtDate(f.reviewed ?? SITE.reviewed)}.</dd></div>
+            )}
           </dl>
         </section>
         {introRest && <p className="lead">{introRest}</p>}

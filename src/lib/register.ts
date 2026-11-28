@@ -2,6 +2,7 @@
  * "My AI register": a list of the organisation's AI systems, kept only in this browser.
  * Pure functions here (classification, actions, reports, import); storage helpers at the end.
  */
+import { firstDateLite } from './graphLite';
 import { EMPTY, classify, type Answers, type EuCat, type Result } from './classify';
 
 export type Status = 'idea' | 'pilot' | 'live' | 'retired';
@@ -72,6 +73,15 @@ export function parseLongDate(d: string): Date | null {
 
 const DUE: Record<EuCat, string> = { banned: 'the ban applies', high: 'high-risk rules apply', 'gpai-systemic': 'duties for GPAI models with systemic risk apply', gpai: 'duties for GPAI models apply', limited: 'transparency duties apply', minimal: 'no specific duties', outside: '' };
 
+/** "2027-01-01" -> "1 January 2027" */
+export function longDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** The Colorado SB 26-189 date from the Obligation Graph (earliest deadline group, so it survives the date passing). */
+export function coloradoDate(): string | undefined { return firstDateLite('us-co-sb26-189'); }
+
 export interface Deadline { system: string; date: Date; label: string }
 /** EU AI Act dates for the registered systems that are still in the future */
 export function deadlines(list: RegSystem[], today = new Date()): Deadline[] {
@@ -81,9 +91,10 @@ export function deadlines(list: RegSystem[], today = new Date()): Deadline[] {
     const r = resultOf(s);
     const d = r.euFrom ? parseLongDate(r.euFrom) : null;
     if (d && d > today) out.push({ system: s.name, date: d, label: `EU AI Act: ${DUE[r.eu]} from ${r.euFrom}` });
-    if (s.answers.where.includes('us') && ['education', 'employment', 'services'].includes(s.answers.area)) {
-      const co = new Date(Date.UTC(2027, 0, 1, 12));
-      if (co > today) out.push({ system: s.name, date: co, label: 'Colorado SB 26-189 applies from 1 January 2027 if it influences consequential decisions about Colorado residents' });
+    const coIso = coloradoDate();
+    if (coIso && s.answers.where.includes('us') && ['education', 'employment', 'services'].includes(s.answers.area)) {
+      const co = parseLongDate(longDate(coIso));
+      if (co && co > today) out.push({ system: s.name, date: co, label: `Colorado SB 26-189 applies from ${longDate(coIso)} if it influences consequential decisions about Colorado residents` });
     }
   }
   return out.sort((a, b) => a.date.getTime() - b.date.getTime());
