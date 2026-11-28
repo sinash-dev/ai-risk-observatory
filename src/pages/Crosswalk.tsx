@@ -6,7 +6,7 @@ import { ReviewBadge } from '../components/ReviewBadge';
 import { FRAMEWORKS, FW_BY_ID, type FwId } from '../data/frameworks';
 import { LAB_BY_ID } from '../data/labs';
 import { FW_INSTRUMENTS, controls, graphMeta, instruments, mappingsFor, obligationsFor } from '../lib/graph';
-import { SITE_MARK, STRENGTH_LABEL, buildCrosswalk, cellSummary, cellText, crosswalkCsv, filterGroups, refsByInstrument, type XCell, type XRow } from '../lib/crosswalkGraph';
+import { SITE_MARK, STRENGTH_LABEL, buildCrosswalk, cellSummary, crosswalkCsv, filterGroups, refsByInstrument, type XCell, type XRow } from '../lib/crosswalkGraph';
 import { url } from '../lib/util';
 import { exportFile, textBlob } from '../lib/exportFile';
 
@@ -143,14 +143,15 @@ export default function Crosswalk() {
 function Td({ row, fw, short, onOpen }: { row: XRow; fw: FwId; short: string; onOpen: () => void }) {
   const x = row.cells[fw];
   if (!x) return <td><span className="xw-none" role="img" aria-label={`${row.name} under ${short}: no mapping`}>—</span></td>;
-  const label = `${row.name} under ${short}: ${cellText(x)}${x.kind === 'graph' ? `, ${STRENGTH_LABEL[x.strength]}` : ''}`;
+  // The accessible name starts with the visible text (WCAG 2.5.3); context goes in sr-only text.
   return (
     <td>
-      <button className="xw-cell" onClick={onOpen} aria-label={label}>
+      <button className="xw-cell" onClick={onOpen}>
         {x.kind === 'graph'
           ? <span className="xw-lvl" style={{ borderColor: DOT[x.strength] }} aria-hidden>{x.strength}</span>
           : <span className="xw-tag" aria-hidden>{SITE_MARK}</span>}
         <span className="xw-ref">{cellSummary(x)}</span>
+        <span className="sr-only">{`, ${row.name} under ${short}${x.kind === 'graph' ? `, ${STRENGTH_LABEL[x.strength]}` : ', from this site'}. Show details`}</span>
       </button>
     </td>
   );
