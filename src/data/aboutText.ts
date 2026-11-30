@@ -1,4 +1,4 @@
-import { BRAND_NAME, CONTACT_EMAIL, FORM_PROCESSOR, FORM_URL, NEWSLETTER_PROCESSOR, NEWSLETTER_URL, SITE, contactHref } from './site';
+import { BRAND_NAME, CONTACT_EMAIL, isPlaceholderEmail, FORM_PROCESSOR, FORM_URL, NEWSLETTER_PROCESSOR, NEWSLETTER_URL, SITE, contactHref } from './site';
 
 /** Text for the About page that depends on the owner settings in site.ts. Pure, so it can be tested. */
 
@@ -24,7 +24,7 @@ export function contactPrivacy(c: PrivacyCfg = DEFAULT_PRIVACY): string[] {
   if (c.form) {
     out.push(`The enquiry form is run by ${c.formProcessor || 'a service chosen by the operator, to be named before it goes live'}. What you type into it goes to that service and to the operator, not to this site.`);
   }
-  if (c.email) out.push('If you write by email, your address and message reach the operator’s mailbox.');
+  if (c.email && !isPlaceholderEmail(c.email)) out.push('If you write by email, your address and message reach the operator’s mailbox.');
   if (c.newsletter) {
     out.push(`The monthly “What changed” email is run by ${c.newsletterProcessor || 'a service chosen by the operator, to be named before it goes live'}. You give your email address to that service only if you sign up, and you can leave at any time.`);
   }

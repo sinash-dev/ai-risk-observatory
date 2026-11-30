@@ -2,6 +2,20 @@
 
 Notes from implementing the "AI Risk Explorer: Implementation Spec" (workstreams WS1–WS11), November 2026. They list where the build differs from the spec, what needs the owner's decision, and what was left out.
 
+## For companies, version 2 (November 2026)
+
+Branch `feature/for-companies-v2`. Five pages: `/for-companies` (new hub with a chooser) and the rebuilt `/services/assessment`, `/trust-kit`, `/api` and `/pricing`.
+
+- **Where things are.** All text is in `src/data/companies/<page>.ts`. Prices and operational statements are constants in `src/data/site.ts`. Shared components are in `src/components/companies/` (see its README), figures in `src/components/companies/viz/`, and the demo data in `src/lib/companiesDemo.ts`, which runs the existing `applicableObligations` engine on a fictional profile and takes the bundle as a parameter. Without a snapshot the samples show a placeholder note and no dates.
+- **Contact.** `FORM_URL` and `CONTACT_EMAIL` are empty, so contact buttons are hidden and the closing band shows links to the other pages. `ContactButton` takes an optional `contact` so tests can check the form and mail links.
+- **New York City.** All four duties in the graph fall on the deployer. The sample therefore shows "needs check" for the provider and lists the customer's duties separately, from a second run of the same engine.
+- **Date shifts.** The snapshot holds one version without patches, so the samples show change events that moved a date. No earlier value is invented.
+- **Readiness** in the sample is covered controls over all controls, as in the Trust Kit. Partial counts as not covered.
+- **Types widened** in `graphApplicability.ts` (markets `US-NYC` and `US-CO`, `gpai: 'uses'`) and `graphCore.ts` (evidence types). Rule logic is unchanged.
+- **Existing tests.** Only the menu lists and counts changed (four links to five, in `company.test.ts` and `e2e/funnel.spec.ts`), because the new menu item requires it. The wording guard on the assessment page (no "gap list", "we examine", "accredit") is unchanged and the new copy follows it.
+- **Needs the owner:** confirm the constants; set a form or an email; have a lawyer review the service copy and terms (RDG, `docs/STRATEGY.md` section 6), because the assessment now describes a written report with a person's check; decide whether the assessment price is per system (kept from the earlier page); decide the scope of the Readiness Pack and Keep Current. The line that all data is a machine draft appears in several texts: edit them when items are reviewed.
+- **Brief and status log** are local files in `docs/`, kept out of git because the repository is public.
+
 ## Obligation Graph data and the "For companies" front door (November 2026)
 
 The site is now the free front door of the operator's AI-compliance services. Rules data comes from the operator's AI Obligation Graph, and visitors can move from learning to asking for help. Branch `feature/graph-and-funnel`.

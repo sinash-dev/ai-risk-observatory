@@ -7,7 +7,7 @@ import jsonLogic from 'json-logic-js';
 import type { Answers, Banned } from './classify';
 import type { GraphBundle, GraphInstrument, GraphObligation } from './graphCore';
 
-export type Market = 'EU' | 'UK' | 'US-other' | 'CN' | 'KR' | 'SG' | 'other';
+export type Market = 'EU' | 'UK' | 'US-other' | 'CN' | 'KR' | 'SG' | 'other' | 'US-NYC' | 'US-CO';
 export type GraphRole = 'provider' | 'deployer' | 'distributor';
 
 export interface SystemProfile {
@@ -18,7 +18,7 @@ export interface SystemProfile {
   annexIIIArea: Answers['area'];
   essentialService?: NonNullable<Answers['service']>;
   narrowProceduralTask?: boolean;
-  gpai: 'none' | 'provides' | 'provides_systemic';
+  gpai: 'none' | 'uses' | 'provides' | 'provides_systemic';
   interactions: Answers['interact'];
   processesPersonalData: boolean;
   solelyAutomatedDecisions: boolean;

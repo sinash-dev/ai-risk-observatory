@@ -14,6 +14,17 @@ describe('contactHref', () => {
   });
 });
 
+describe('placeholder email', () => {
+  it('counts as not set, so no dead address goes live', () => {
+    expect(contactHref('x', { form: '', email: 'contact@your-domain.example' })).toBeNull();
+    expect(contactHref('x', { form: '', email: 'Contact@Your-Domain.EXAMPLE ' })).toBeNull();
+  });
+  it('does not block real addresses or the form', () => {
+    expect(contactHref('x', { form: '', email: 'a@example.org' })).toBe('mailto:a@example.org?subject=x');
+    expect(contactHref('x', { form: 'https://f.org/x', email: 'contact@your-domain.example' })).toBe('https://f.org/x');
+  });
+});
+
 describe('SITE.url', () => {
   it('stays the GitHub Pages address while CUSTOM_DOMAIN is empty', () => {
     expect(CUSTOM_DOMAIN).toBe('');
