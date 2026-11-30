@@ -11,7 +11,7 @@ for (const pg of COMPANY_PAGES) {
   test(`CTAs on /${pg.path}: no mailto, no primary button, valid hrefs, internal links resolve`, async ({ page }) => {
     await gotoPage(page, pg.path);
     const site = readFileSync('src/data/site.ts', 'utf8');
-    const noContact = /FORM_URL: string = ''/.test(site) && /CONTACT_EMAIL: string = ''/.test(site);
+    const noContact = /FORM_URL: string = ''/.test(site) && /CONTACT_EMAIL: string = '([^']*\.example)?'/.test(site);
     const primary = await page.locator('main .btn-primary').count();
     if (noContact) {
       expect(await page.locator('a[href^="mailto:"]').count(), 'mailto links in fallback state').toBe(0);

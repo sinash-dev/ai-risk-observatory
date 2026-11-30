@@ -19,7 +19,7 @@ export const fmtDate = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDat
  * Owner settings. Every value may be empty; the site then degrades cleanly:
  * - BRAND_NAME empty: no "by …" line anywhere.
  * - FORM_URL empty: calls to action use mailto:CONTACT_EMAIL.
- * - FORM_URL and CONTACT_EMAIL both empty: calls to action are not shown.
+ * - FORM_URL empty and CONTACT_EMAIL empty or a placeholder (ending in .example): calls to action are not shown.
  * - NEWSLETTER_URL empty: no newsletter sign-up is shown.
  * - CUSTOM_DOMAIN empty: no CNAME file, the GitHub Pages URL stays canonical.
  */
@@ -29,7 +29,10 @@ export const BRAND_NAME: string = '';
 /** Brand website (https://…). Optional; the brand name links to it when set. */
 export const BRAND_URL: string = '';
 /** Address for enquiries. Used when FORM_URL is empty. */
-export const CONTACT_EMAIL: string = '';
+// TODO(owner): placeholder. Replace it once the business is registered and the domain and mailbox exist.
+export const CONTACT_EMAIL: string = 'contact@your-domain.example';
+/** Addresses under the reserved .example ending can never receive mail, so they count as not set. */
+export const isPlaceholderEmail = (email: string) => /\.example$/i.test(email.trim());
 /** Enquiry form at an EU-hosted form service chosen by the operator (https://…). */
 export const FORM_URL: string = '';
 /** Sign-up page for the monthly "What changed" digest (https://…). */
@@ -75,6 +78,6 @@ export const fmtEur = (n: number) => CURRENCY + n.toLocaleString('en-GB');
  */
 export function contactHref(subject: string, cfg: { form: string; email: string } = { form: FORM_URL, email: CONTACT_EMAIL }): string | null {
   if (cfg.form) return cfg.form;
-  if (cfg.email) return `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}`;
+  if (cfg.email && !isPlaceholderEmail(cfg.email)) return `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}`;
   return null;
 }
