@@ -5,7 +5,7 @@ import { BRAND_NAME, CONTACT_EMAIL, isPlaceholderEmail, FORM_PROCESSOR, FORM_URL
 /** "Who runs this site": names the brand when set, never invents one. */
 export function whoRuns(brand: string = BRAND_NAME): string {
   return brand
-    ? `${brand} runs this site and keeps it up to date.`
+    ? `${brand} runs this site and keeps it up to date. It also offers the services described under For companies.`
     : 'The site’s author runs it and keeps it up to date.';
 }
 

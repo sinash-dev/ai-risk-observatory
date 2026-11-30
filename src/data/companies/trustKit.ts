@@ -6,7 +6,7 @@
  * the graph at run time and are never typed here. The questionnaire answers, the AI-BOM and the trust
  * page below are fictional samples about a made-up company.
  */
-import { DATA_HOSTING_NOTE, FOUNDING_PRICE_NOTE, NDA_NOTE, PAYMENT_NOTE, RESPONSE_TIME_NOTE, TRUSTKIT_MONTHLY_PRICE, TRUSTKIT_PACK_PRICE, VAT_NOTE, fmtEur } from '../site';
+import { BRAND_NAME, DATA_HOSTING_NOTE, FOUNDING_PRICE_NOTE, NDA_NOTE, PAYMENT_NOTE, RESPONSE_TIME_NOTE, TRUSTKIT_MONTHLY_PRICE, TRUSTKIT_PACK_PRICE, VAT_NOTE, fmtEur } from '../site';
 import type { DeliverableItem, FaqItem, HeroContent, PriceCardContent, ProcessStep, SituationItem, StoryContent, TocItem } from '../../components/companies/types';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -29,7 +29,7 @@ export const TOC: TocItem[] = [
 export const HERO: HeroContent = {
   title: 'AI Trust Kit',
   promise: 'Answer your customers\' AI due-diligence questionnaires from your own evidence, and keep a trust page that shows what you do today.',
-  subline: 'The kit is a working early-access version. We set it up with each company personally, so there is no self-serve sign-up yet.',
+  subline: `By ${BRAND_NAME}. The kit is a working early-access version. We set it up with each company personally, so there is no self-serve sign-up yet.`,
   availability: 'early',
   primary: { subject: SUBJECT, label: 'Join early access', event: 'trust-kit-hero' },
   secondary: { label: 'See how it works', to: '#process' },
@@ -403,7 +403,7 @@ export const FAQ: FaqItem[] = [
   // Team and access
   { id: 'team', category: 'Team and access', q: 'Can my team collaborate, and with which roles?',
     a: 'Yes. There are four roles: owner, admin, editor and viewer. Only an owner or admin approves and publishes. There is no single sign-on and no multi-factor sign-in yet. Each request re-checks your membership and role, and organisations are kept separate.' },
-  { id: 'import-register', category: 'Team and access', q: 'How does importing from the Observatory register work?',
+  { id: 'import-register', category: 'Team and access', q: 'How does importing from My AI register work?',
     a: 'In [My AI register](/register), open the Backup menu and choose "Export for AI Trust Kit". The Backup menu appears once you have added at least one system. The browser downloads `trust-kit-import.json`. Import that file in the kit, and the systems you listed become product profiles. The import reports warnings and any systems it skipped, so you know what to fix by hand.' },
 
   // Early access and pricing

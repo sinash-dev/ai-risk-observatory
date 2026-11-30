@@ -25,7 +25,7 @@ export const fmtDate = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDat
  */
 
 /** Company or brand that runs the site, shown as "by BRAND_NAME". */
-export const BRAND_NAME: string = '';
+export const BRAND_NAME: string = 'Tarpud';
 /** Brand website (https://…). Optional; the brand name links to it when set. */
 export const BRAND_URL: string = '';
 /** Address for enquiries. Used when FORM_URL is empty. */

@@ -6,7 +6,7 @@
  * Rule facts (dates, article numbers, law names, counts of laws) never appear here. They come from the
  * Obligation Graph at run time, through the demo object. Prices and operational statements come from site.ts.
  */
-import {
+import { BRAND_NAME,
   ASSESSMENT_PRICE_FROM, ASSESSMENT_TYPICAL_DURATION, DATA_HOSTING_NOTE, FOUNDING_PRICE_NOTE, NDA_NOTE, PAYMENT_NOTE,
   RESPONSE_TIME_NOTE, VAT_NOTE, fmtEur,
 } from '../site';
@@ -20,7 +20,7 @@ export const ASSESSMENT_CTA_LABEL = 'Request an assessment';
 export const HERO: HeroContent = {
   title: 'Cross-market Applicability Assessment',
   promise: 'Find out which AI rules apply to each of your AI systems in each market, with the duties, their dates and a single control plan to work from.',
-  subline: 'We run your answers through the Obligation Graph, a person checks the result, and you receive a written report and a walkthrough call. The report is structured information to prepare decisions. Your lawyer gives the legal opinion.',
+  subline: `A service by ${BRAND_NAME}. We run your answers through the Obligation Graph, a person checks the result, and you receive a written report and a walkthrough call. The report is structured information to prepare decisions. Your lawyer gives the legal opinion.`,
   availability: 'now',
   primary: { subject: ASSESSMENT_SUBJECT, label: ASSESSMENT_CTA_LABEL, event: 'assessment-hero' },
   secondary: { label: 'See a sample report', to: '#sample' },

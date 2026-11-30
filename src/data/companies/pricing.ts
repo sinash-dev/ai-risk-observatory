@@ -8,7 +8,7 @@
  * TODO(owner): confirm what moves each "from" price (sections "moves" below) and which functions belong
  * to the Readiness Pack and which to Keep Current.
  */
-import {
+import { BRAND_NAME,
   API_ANNUAL_RANGE, API_PILOT_PRICE_FROM, ASSESSMENT_PRICE_FROM, ASSESSMENT_TYPICAL_DURATION, CURRENCY,
   DATA_HOSTING_NOTE, FOUNDING_PRICE_NOTE, NDA_NOTE, PAYMENT_NOTE, RESPONSE_TIME_NOTE, TRUSTKIT_MONTHLY_PRICE,
   TRUSTKIT_PACK_PRICE, VAT_NOTE, fmtEur,
@@ -42,7 +42,7 @@ export const TOC: TocItem[] = [
 
 export const HERO: HeroContent = {
   title: 'Pricing',
-  promise: 'Founding prices for the assessment, the AI Trust Kit and the Obligation Graph API, in euro, with what each one includes and what moves it.',
+  promise: `${BRAND_NAME}'s founding prices for the assessment, the AI Trust Kit and the Obligation Graph API, in euro, with what each one includes and what moves it.`,
   subline: `${FOUNDING} ${VAT}`,
   primary: { subject: 'Pricing question', label: 'Ask about pricing', event: 'pricing-hero' },
   secondary: { label: 'Compare the prices', to: '#compare', event: 'pricing-hero-compare' },

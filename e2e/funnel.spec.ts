@@ -28,15 +28,16 @@ const cookieCheck = async (page: Page) => expect(await page.context().cookies())
 
 test.describe('For companies pages', () => {
   for (const p of COMPANY) {
-    test(`${p} has an h1, no empty CTA, no brand line, no placeholder text`, async ({ page }) => {
+    test(`${p} has an h1, no empty CTA, the brand line, no placeholder text`, async ({ page }) => {
       await page.goto(BASE + p);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toBeVisible();
-      // all owner constants are empty: no enquiry button (a button without text), no "by <brand>" line
+      // no contact is set: no enquiry button (a button without text). The brand line names the operator.
       for (const el of await page.locator('main a.btn, main button.btn').all()) {
         expect(((await el.innerText()).trim()).length, 'a button with no text').toBeGreaterThan(0);
       }
-      await expect(page.locator('.brand-by')).toHaveCount(0);
+      await expect(page.locator('.brand-by')).toHaveCount(2);
+      for (const b of await page.locator('.brand-by').all()) await expect(b).toHaveText('by Tarpud');
       await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
       await expect(page.locator('body')).not.toContainText('Enquiries open soon');
       await expect(page.getByRole('heading', { name: 'Get in touch' })).toHaveCount(0);
