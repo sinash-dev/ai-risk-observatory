@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { useHashTarget, useScrollTo } from './useDeepLink';
 import { Icon } from './icons';
-import { ALL_CATEGORIES, allOpen, faqAnchor, faqCategories, faqCountLabel, faqFromHash, filterFaq, toggleAll, toggleId } from './logic';
+import { ALL_CATEGORIES, allOpen, applyFaqDeepLink, faqAnchor, faqCategories, faqCountLabel, filterFaq, idsKey, resolveAnchor, toggleAll, toggleId } from './logic';
 import { RichText } from './RichText';
 import type { FaqItem } from './types';
 
@@ -20,30 +21,15 @@ export function FaqAccordion({ items, label = 'Frequently asked questions' }: { 
   const shownIds = shown.map((i) => i.id);
   const everyOpen = allOpen(open, shownIds);
 
-  useEffect(() => {
-    const fromHash = () => {
-      const item = faqFromHash(location.hash, items);
-      if (!item) return;
-      setQuery('');
-      setCategory(ALL_CATEGORIES);
-      setOpen((o) => new Set(o).add(item.id));
-      setJump(item.id);
-    };
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
-  }, [items]);
-
-  useEffect(() => {
-    if (!jump) return;
-    const el = document.getElementById(faqAnchor(jump));
-    if (el) {
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      el.querySelector<HTMLElement>('button.fc-faq-btn')?.focus({ preventScroll: true });
-    }
-    setJump(null);
-  }, [jump]);
+  useHashTarget(
+    (hash) => resolveAnchor(hash, items.map((i) => ({ id: i.id, anchor: faqAnchor(i.id) }))),
+    idsKey(items.map((i) => i.id)),
+    (id) => {
+      const next = applyFaqDeepLink({ query, category, open }, id);
+      setQuery(next.query); setCategory(next.category); setOpen(new Set(next.open)); setJump(id);
+    },
+  );
+  useScrollTo(jump, () => setJump(null), faqAnchor, 'button.fc-faq-btn');
 
   const filtering = query.trim() !== '' || category !== ALL_CATEGORIES;
   const clear = () => { setQuery(''); setCategory(ALL_CATEGORIES); };

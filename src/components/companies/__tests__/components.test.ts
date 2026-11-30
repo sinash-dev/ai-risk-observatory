@@ -74,6 +74,22 @@ describe('OfferHero', () => {
   });
 });
 
+describe('contact route in hero and price card', () => {
+  const primary = { subject: 'Assessment request', label: 'Request', event: 'x-hero' };
+  it('hero primary uses the form, or mailto, or disappears', () => {
+    expect(r(h(OfferHero, { title: 'T', promise: 'P', primary, contact: { form: 'https://f.example.org', email: '' } }))).toContain('href="https://f.example.org"');
+    expect(r(h(OfferHero, { title: 'T', promise: 'P', primary, contact: { form: '', email: 'a@b.org' } }))).toContain('mailto:a@b.org?subject=Assessment%20request');
+    const none = r(h(OfferHero, { title: 'T', promise: 'P', primary, contact: { form: '', email: '' } }));
+    expect(none).not.toContain('btn-primary');
+    expect(none).not.toContain('mailto');
+  });
+  it('price card CTA follows the same rule', () => {
+    const card = { id: 'a', name: 'A', includes: ['x'], cta: { subject: 'S', label: 'Go', event: 'p-a' } };
+    expect(r(h(PriceCard, { card, contact: { form: '', email: 'a@b.org' } }))).toContain('href="mailto:a@b.org?subject=S"');
+    expect(r(h(PriceCard, { card, contact: { form: '', email: '' } }))).not.toContain('>Go<');
+  });
+});
+
 describe('SoundsLikeYou and DeliverablesList', () => {
   it('renders each item with an aria-hidden icon', () => {
     const html = r(h(SoundsLikeYou, { items: [{ id: '1', title: 'Selling in many countries', body: 'Body one.' }, { id: '2', title: 'A customer asked', body: 'Body two.' }] }));
@@ -164,8 +180,20 @@ describe('ComparisonTable', () => {
     expect(html.match(/Teams selling AI/g)).toHaveLength(1);
     expect(html).toContain('data-label="Trust Kit"');
     expect(html).toContain('role="region"');
-    expect(html).toContain('tabindex="0"');
+    expect(html).not.toContain('tabindex');
     expect(html).toContain('class="hi"');
+  });
+});
+
+describe('ComparisonTable guards', () => {
+  const ragged: ComparisonContent = { caption: 'C', columns: ['A', 'B'], rows: [{ label: 'Short', cells: ['only a'] }, { label: 'Long', cells: ['a', 'b', 'extra'] }] };
+  it('always renders one cell per column, never undefined', () => {
+    const html = r(h(ComparisonTable, { table: ragged }));
+    expect(html.match(/<td /g)).toHaveLength(4);
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('extra');
+    expect(html).toContain('data-label="B"');
+    expect(html.match(/scope="col"/g)).toHaveLength(3);
   });
 });
 
@@ -233,10 +261,22 @@ describe('CtaBand', () => {
     expect(html).not.toContain('Get in touch');
     expect(html).toContain('<h2 id="cta-h">Request an assessment</h2>');
   });
-  it('with a contact route (forced) hides the fallbacks', () => {
-    const html = r(h(CtaBand, { ...base, fallback, canContact: true }));
+  it('with a form, shows a real primary link to the form and hides the fallbacks', () => {
+    const html = r(h(CtaBand, { ...base, fallback, contact: { form: 'https://forms.example.org/x', email: '' } }));
     expect(html).toContain('data-contact="yes"');
+    expect(html).toContain('href="https://forms.example.org/x"');
+    expect(html).toContain('btn btn-primary');
     expect(html).not.toContain('See pricing');
+  });
+  it('with only an email, links to mailto with the encoded subject', () => {
+    const html = r(h(CtaBand, { ...base, fallback, contact: { form: '', email: 'hi@example.org' } }));
+    expect(html).toContain('href="mailto:hi@example.org?subject=Assessment%20request"');
+  });
+  it('with an explicit empty contact, shows fallbacks and no mailto or primary button', () => {
+    const html = r(h(CtaBand, { ...base, fallback, contact: { form: '', email: '' } }));
+    expect(html).toContain('See pricing');
+    expect(html).not.toContain('mailto:');
+    expect(html).not.toContain('btn-primary');
   });
   it('renders no empty action row when there is nothing to show', () => {
     const html = r(h(CtaBand, { ...base, as: 'h3' }));

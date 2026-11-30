@@ -3,7 +3,7 @@ import { Icon } from './icons';
 import { AvailabilityBadge, IllustrativeBadge } from './Notes';
 import { ContactCta, LinkButton, canContactFor } from './parts';
 import { RichText } from './RichText';
-import type { DeliverableItem, IconName, PriceCardContent, SituationItem, StoryContent } from './types';
+import type { ContactConfig, DeliverableItem, IconName, PriceCardContent, SituationItem, StoryContent } from './types';
 
 const SITUATION_ICONS: IconName[] = ['chat', 'question', 'globe', 'layers'];
 
@@ -73,8 +73,8 @@ export function DeliverablesList({ items }: { items: DeliverableItem[] }) {
 }
 
 /** One offer: name, price, what is included, and its call to action. */
-export function PriceCard({ card, canContact }: { card: PriceCardContent; canContact?: boolean }) {
-  const showCta = !!card.cta && canContactFor(card.cta.subject, canContact);
+export function PriceCard({ card, contact }: { card: PriceCardContent; contact?: ContactConfig }) {
+  const showCta = !!card.cta && canContactFor(card.cta.subject, contact);
   return (
     <article className={`card card-pad fc-price${card.featured ? ' raised featured' : ''}`} aria-labelledby={`price-${card.id}-h`}>
       <div className="fc-price-top">
@@ -105,7 +105,7 @@ export function PriceCard({ card, canContact }: { card: PriceCardContent; canCon
       )}
       {(showCta || card.secondary) && (
         <div className="co-actions fc-price-actions">
-          {showCta && card.cta && <ContactCta cta={card.cta} canContact={canContact} />}
+          {showCta && card.cta && <ContactCta cta={card.cta} contact={contact} />}
           {card.secondary && <LinkButton spec={card.secondary} />}
         </div>
       )}

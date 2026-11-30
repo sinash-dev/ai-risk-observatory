@@ -18,6 +18,9 @@ export type IconName =
   | 'shield' | 'search' | 'check' | 'chevron' | 'link' | 'alert' | 'globe' | 'layers' | 'mail' | 'calendar'
   | 'route' | 'flag' | 'key' | 'chat' | 'question' | 'box' | 'book' | 'refresh' | 'lock' | 'window' | 'info';
 
+/** Where contact CTAs go: the form if set, else mailto. Defaults to the site settings; pass it only in tests. */
+export interface ContactConfig { form: string; email: string }
+
 export interface TocItem { id: string; label: string }
 
 /** A contact call to action. `subject` is the per-offer mail subject; `event` is `<page>-<purpose>` (the `cta-` prefix is added for you). */

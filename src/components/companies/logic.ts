@@ -65,3 +65,38 @@ export const allOpen = (open: ReadonlySet<string>, ids: string[]): boolean => id
 
 /** Fragment of a process step, "<prefix>-<id>". */
 export const stepAnchor = (prefix: string, id: string): string => `${prefix}-${slugify(id)}`;
+
+/* ---------- deep links ---------- */
+
+/** Stable key for an effect dependency: ids joined, so a new array with the same ids does not re-run it. */
+export const idsKey = (ids: readonly string[]): string => ids.join('\u0001');
+
+/** The id whose anchor equals the URL fragment, or undefined. Works for any list of {id, anchor}. */
+export function resolveAnchor(hash: string, entries: { id: string; anchor: string }[]): string | undefined {
+  const h = hash.replace(/^#/, '');
+  if (!h) return undefined;
+  let decoded = h;
+  try { decoded = decodeURIComponent(h); } catch { /* keep raw */ }
+  return entries.find((e) => e.anchor === decoded)?.id;
+}
+
+export interface FaqViewState { query: string; category: string; open: ReadonlySet<string> }
+
+/** State after following a deep link: filters cleared (so the item is listed) and the item open. */
+export function applyFaqDeepLink(state: FaqViewState, id: string): FaqViewState {
+  return { query: '', category: ALL_CATEGORIES, open: new Set(state.open).add(id) };
+}
+
+/** Smooth scrolling unless the visitor prefers reduced motion. Same choice for every scroll we trigger. */
+export const scrollBehaviorFor = (reducedMotion: boolean): 'auto' | 'smooth' => (reducedMotion ? 'auto' : 'smooth');
+
+/** Exactly `columns` cells: extra cells dropped, missing ones become an en dash. Never undefined. */
+export function normaliseCells(cells: readonly string[], columns: number): string[] {
+  return Array.from({ length: columns }, (_, n) => {
+    const c = cells[n];
+    return c === undefined || c.trim() === '' ? '–' : c;
+  });
+}
+
+/** True when content is wider than its box, so the box needs a keyboard stop. */
+export const needsScrollStop = (scrollWidth: number, clientWidth: number): boolean => scrollWidth > clientWidth + 1;

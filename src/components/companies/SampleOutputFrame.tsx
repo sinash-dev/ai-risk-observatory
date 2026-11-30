@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { Icon } from './icons';
+import { useScrollable } from './useDeepLink';
 import { DraftBadge, IllustrativeBadge } from './Notes';
 import type { IconName } from './types';
 
@@ -12,6 +13,7 @@ export function SampleOutputFrame({ title, icon = 'window', draft = false, note,
   title: string; icon?: IconName; draft?: boolean; note?: ReactNode; noteTitle?: string; children: ReactNode;
 }) {
   const id = useId();
+  const { ref, tabIndex } = useScrollable<HTMLDivElement>();
   return (
     <div className="fc-sample">
       <div className={`fc-sample-in${note ? ' has-note' : ''}`}>
@@ -25,7 +27,7 @@ export function SampleOutputFrame({ title, icon = 'window', draft = false, note,
             {draft && <DraftBadge />}
           </span>
         </figcaption>
-        <div className="fc-frame-body" role="region" aria-labelledby={`${id}-t`} tabIndex={0}>{children}</div>
+        <div className="fc-frame-body" role="region" aria-labelledby={`${id}-t`} ref={ref} tabIndex={tabIndex}>{children}</div>
       </figure>
       {note && (
         <aside className="fc-howto" aria-label={`${noteTitle}: ${title}`}>

@@ -1,4 +1,6 @@
+import { normaliseCells } from './logic';
 import { RichText } from './RichText';
+import { useScrollable } from './useDeepLink';
 import type { ComparisonContent } from './types';
 
 /**
@@ -7,9 +9,10 @@ import type { ComparisonContent } from './types';
  */
 export function ComparisonTable({ table }: { table: ComparisonContent }) {
   const hi = table.highlightColumn;
+  const { ref, tabIndex } = useScrollable<HTMLDivElement>();
   return (
     <div className="fc-cmp-box">
-    <div className="fc-cmp-wrap" role="region" aria-label={table.caption} tabIndex={0}>
+    <div className="fc-cmp-wrap" role="region" aria-label={table.caption} ref={ref} tabIndex={tabIndex}>
       <table className="fc-cmp" role="table">
         <caption>{table.caption}</caption>
         <thead role="rowgroup">
@@ -24,7 +27,7 @@ export function ComparisonTable({ table }: { table: ComparisonContent }) {
           {table.rows.map((r) => (
             <tr key={r.id ?? r.label} role="row">
               <th scope="row" role="rowheader">{r.label}</th>
-              {r.cells.map((cell, n) => (
+              {normaliseCells(r.cells, table.columns.length).map((cell, n) => (
                 <td key={n} role="cell" data-label={table.columns[n]} className={n === hi ? 'hi' : undefined}><RichText text={cell} inline /></td>
               ))}
             </tr>

@@ -13,4 +13,4 @@ export { ComparisonTable } from './ComparisonTable';
 export { FaqAccordion } from './FaqAccordion';
 export { CtaBand } from './CtaBand';
 export { NotLegalAdvice, IllustrativeBadge, GraphMissingNote, AvailabilityBadge, DraftBadge, ILLUSTRATIVE_TEXT, GRAPH_MISSING_TEXT } from './Notes';
-export { ALL_CATEGORIES, faqAnchor, faqCategories, filterFaq, faqFromHash, faqCountLabel, slugify } from './logic';
+export { ALL_CATEGORIES, faqAnchor, faqCategories, filterFaq, faqFromHash, faqCountLabel, slugify, resolveAnchor, applyFaqDeepLink, scrollBehaviorFor, normaliseCells, idsKey } from './logic';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyHref, parseRich, stripRich } from '../rich';
-import { ALL_CATEGORIES, allOpen, faqAnchor, faqCategories, faqCountLabel, faqFromHash, filterFaq, slugify, stepAnchor, toggleAll, toggleId } from '../logic';
+import { applyFaqDeepLink, idsKey, needsScrollStop, normaliseCells, resolveAnchor, scrollBehaviorFor, ALL_CATEGORIES, allOpen, faqAnchor, faqCategories, faqCountLabel, faqFromHash, filterFaq, slugify, stepAnchor, toggleAll, toggleId } from '../logic';
 import type { FaqItem } from '../types';
 
 const items: FaqItem[] = [
@@ -104,5 +104,55 @@ describe('open-state helpers', () => {
   });
   it('builds step anchors', () => {
     expect(stepAnchor('step', 'Intro Call')).toBe('step-intro-call');
+  });
+});
+
+describe('rich edge cases', () => {
+  it('drops unsafe or empty link targets but keeps the label', () => {
+    expect(stripRich('[a](javascript:x)')).toBe('a');
+    expect(stripRich('[a](//e.com)')).toBe('a');
+    expect(parseRich('[a](javascript:x)')[0]).toMatchObject({ inlines: [{ k: 'text', v: 'a' }] });
+  });
+  it('leaves an empty target and an unclosed bold literal', () => {
+    expect(stripRich('[a]()')).toBe('[a]()');
+    expect(stripRich('x **open')).toBe('x **open');
+    expect(stripRich('x `open')).toBe('x `open');
+  });
+});
+
+describe('deep link logic', () => {
+  const entries = [{ id: 'a', anchor: 'faq-a' }, { id: 'b', anchor: 'faq-b' }];
+  it('resolves hashes to ids', () => {
+    expect(resolveAnchor('#faq-b', entries)).toBe('b');
+    expect(resolveAnchor('faq-a', entries)).toBe('a');
+    expect(resolveAnchor('', entries)).toBeUndefined();
+    expect(resolveAnchor('#nope', entries)).toBeUndefined();
+  });
+  it('clears filters, keeps other open items and opens the target', () => {
+    const next = applyFaqDeepLink({ query: 'zzz', category: 'Price', open: new Set(['x']) }, 'a');
+    expect(next.query).toBe('');
+    expect(next.category).toBe(ALL_CATEGORIES);
+    expect([...next.open].sort()).toEqual(['a', 'x']);
+  });
+  it('the target is listed once filters are cleared', () => {
+    const next = applyFaqDeepLink({ query: 'zzz', category: 'Price', open: new Set() }, 'nda');
+    expect(filterFaq(items, { query: next.query, category: next.category }).some((i) => i.id === 'nda')).toBe(true);
+  });
+  it('picks scroll behaviour from reduced motion', () => {
+    expect(scrollBehaviorFor(true)).toBe('auto');
+    expect(scrollBehaviorFor(false)).toBe('smooth');
+  });
+  it('keys by ids, not array identity', () => {
+    expect(idsKey(['a', 'b'])).toBe(idsKey(['a', 'b']));
+    expect(idsKey(['a', 'b'])).not.toBe(idsKey(['ab']));
+  });
+  it('normalises ragged cell lists', () => {
+    expect(normaliseCells(['x'], 3)).toEqual(['x', '–', '–']);
+    expect(normaliseCells(['x', 'y', 'z'], 2)).toEqual(['x', 'y']);
+    expect(normaliseCells(['', 'y'], 2)).toEqual(['–', 'y']);
+  });
+  it('needs a scroll stop only when wider', () => {
+    expect(needsScrollStop(500, 400)).toBe(true);
+    expect(needsScrollStop(400, 400)).toBe(false);
   });
 });

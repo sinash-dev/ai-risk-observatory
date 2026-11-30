@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
+import { useHashTarget, useScrollTo } from './useDeepLink';
 import { Icon, WHO_ICON, WHO_LABEL } from './icons';
-import { allOpen, stepAnchor, toggleAll, toggleId } from './logic';
+import { allOpen, idsKey, resolveAnchor, stepAnchor, toggleAll, toggleId } from './logic';
 import { RichText } from './RichText';
 import type { ProcessStep, Who } from './types';
 
@@ -26,35 +27,17 @@ export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = fa
   const [open, setOpen] = useState<Set<string>>(() => new Set(defaultExpanded ? ids : []));
   const [jump, setJump] = useState<string | null>(null);
   const uid = useId();
-  const root = useRef<HTMLDivElement>(null);
   const everyOpen = allOpen(open, ids);
 
-  // Open a step when the page loads with its fragment, or the fragment changes.
-  useEffect(() => {
-    const fromHash = () => {
-      const h = decodeURIComponent(location.hash.replace(/^#/, ''));
-      const step = steps.find((s) => stepAnchor(idPrefix, s.id) === h);
-      if (step) { setOpen((o) => new Set(o).add(step.id)); setJump(step.id); }
-    };
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idPrefix, ids.join(',')]);
-
-  useEffect(() => {
-    if (!jump) return;
-    const el = document.getElementById(stepAnchor(idPrefix, jump));
-    if (el) {
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      el.querySelector<HTMLElement>('button.fc-step-btn')?.focus({ preventScroll: true });
-    }
-    setJump(null);
-  }, [jump, idPrefix]);
+  useHashTarget(
+    (hash) => resolveAnchor(hash, steps.map((x) => ({ id: x.id, anchor: stepAnchor(idPrefix, x.id) }))),
+    idPrefix + idsKey(ids),
+    (id) => { setOpen((o) => new Set(o).add(id)); setJump(id); },
+  );
+  useScrollTo(jump, () => setJump(null), (id) => stepAnchor(idPrefix, id), 'button.fc-step-btn');
 
   return (
-    <div className="fc-timeline" ref={root}>
+    <div className="fc-timeline">
       <nav className="fc-overview" aria-label={`${label}, overview`}>
         <ol>
           {steps.map((s, n) => (

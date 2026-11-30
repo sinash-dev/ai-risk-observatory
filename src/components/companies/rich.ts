@@ -1,4 +1,9 @@
-/** Parser for the small safe inline format used by `Rich` text fields. Pure, no React. */
+/**
+ * Parser for the small safe inline format used by `Rich` text fields. Pure, no React.
+ * Link limits: the URL cannot contain spaces or ")" and the label cannot contain "]". Allowed targets are
+ * "/site/path", "#anchor" and http(s) URLs; any other target (mailto:, javascript:, "//host", empty) leaves
+ * just the label as plain text. Unclosed "**" or "`" stay literal. Bold cannot nest; links may sit inside bold.
+ */
 
 export type Inline =
   | { k: 'text'; v: string }
