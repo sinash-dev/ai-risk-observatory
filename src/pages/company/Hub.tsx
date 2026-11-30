@@ -60,10 +60,10 @@ function Group<K extends keyof Answers>({ q, value, set }: { q: Question<K>; val
   );
 }
 
-function Chooser() {
-  const [a, setA] = useState<Partial<Answers>>({});
-  const done = isComplete(a);
-  const count = Object.keys(a).length;
+/** The three questions and the live result. `initial` is for tests and screenshots only. */
+export function Chooser({ initial = {} }: { initial?: Partial<Answers> }) {
+  const [a, setA] = useState<Partial<Answers>>(initial);
+  const count = [a.need, a.sellsB2B, a.multi].filter(Boolean).length;
   return (
     <div className="fp-hub-chooser" role="group" aria-label={CHOOSER.formLabel}>
       <div className="fp-hub-qs">
@@ -71,9 +71,8 @@ function Chooser() {
         <Group q={Q_B2B} value={a.sellsB2B} set={(sellsB2B) => setA((p) => ({ ...p, sellsB2B }))} />
         <Group q={Q_MULTI} value={a.multi} set={(multi) => setA((p) => ({ ...p, multi }))} />
       </div>
-      <div className="fp-hub-out">
-        <p className="fp-hub-ph muted" hidden={done}>{CHOOSER.placeholder} <span className="small">({CHOOSER.answered(count)})</span></p>
-        <div className="fp-hub-live" aria-live="polite" aria-atomic="true">{done && <ChooserResult answers={a} />}</div>
+      <div className="fp-hub-live" aria-live="polite" aria-atomic="true">
+        {isComplete(a) ? <ChooserResult answers={a} /> : <p className="small muted fp-hub-quiet">{CHOOSER.quiet} {CHOOSER.answered(count)}.</p>}
       </div>
     </div>
   );

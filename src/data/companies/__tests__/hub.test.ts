@@ -2,7 +2,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { STATIC_PAGES } from '../../routes';
-import Hub, { ChooserResult } from '../../../pages/company/Hub';
+import Hub, { Chooser, ChooserResult } from '../../../pages/company/Hub';
 import { stripRich } from '../../../components/companies';
 import * as C from '../hub';
 import { ALL_ANSWERS, COMPARISON, FAQ, HERO, HOW_ITEMS, JOURNEY_STAGES, OFFERS, PROBLEM, TOC, decide, isComplete } from '../hub';
@@ -53,6 +53,15 @@ describe('decide: every answer combination', () => {
   });
   it('gives different reasons for different answers', () => {
     expect(new Set(ALL_ANSWERS.map((a) => decide(a).reason)).size).toBe(12);
+  });
+});
+
+describe('flipping one answer', () => {
+  it('always changes the reason', () => {
+    for (const a of ALL_ANSWERS) {
+      const flips = [{ ...a, need: a.need === 'rules' ? 'prove' : 'rules' }, { ...a, sellsB2B: a.sellsB2B === 'yes' ? 'no' : 'yes' }, { ...a, multi: a.multi === 'yes' ? 'no' : 'yes' }] as typeof ALL_ANSWERS;
+      for (const f of flips) expect(decide(f).reason).not.toBe(decide(a).reason);
+    }
   });
 });
 
@@ -156,7 +165,7 @@ describe('Hub page', () => {
     expect(html.match(/type="radio"/g)).toHaveLength(7);
     expect(html).toContain('aria-live="polite"');
     // nothing is answered at first, so no result yet
-    expect(html).not.toContain('fp-hub-res');
+    expect(html).not.toContain('fp-hub-res ');
   });
   it('shows the three offers with availability, the journey figure, the faq and the not-legal-advice note', () => {
     expect(html).toContain('Available now');
@@ -169,6 +178,18 @@ describe('Hub page', () => {
   it('without a contact route shows fallback links and no contact button', () => {
     expect(html).toContain('Cross-market assessment');
     expect(html).not.toContain('cta-hub-');
+  });
+});
+
+describe('Chooser states', () => {
+  it('shows one quiet line with the count before completion, and the result after', () => {
+    const h0 = renderToStaticMarkup(h(Chooser, { initial: { need: 'rules' } }));
+    expect(h0).toContain('1 of 3 questions answered');
+    expect(h0).not.toContain('fp-hub-res');
+    expect(h0).toContain('checked');
+    const h1 = renderToStaticMarkup(h(Chooser, { initial: { need: 'rules', sellsB2B: 'yes', multi: 'yes' } }));
+    expect(h1).toContain('fp-hub-res');
+    expect(h1).not.toContain('questions answered');
   });
 });
 

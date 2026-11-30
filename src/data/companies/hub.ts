@@ -48,14 +48,14 @@ export const PROBLEM: SituationItem[] = [
     title: 'Rules that keep changing',
     icon: 'refresh',
     body:
-      'Dates move, texts are amended and new guidance appears. A plan that was right when you wrote it can be out of date a few months later, and nobody tells you.\n\nThe [Obligation Graph API](/api) carries every change as a dated event, and the [AI Trust Kit](/trust-kit) uses the same data to flag documents that are out of date.',
+      'Dates move, texts are amended and new guidance appears. A plan that was right when you wrote it can be out of date a few months later, and nobody tells you.\n\nThe [Obligation Graph API](/api) records changes as dated events, and the [AI Trust Kit](/trust-kit) uses the same data to flag documents that are out of date.',
   },
   {
     id: 'proof',
     title: 'Customers asking for proof',
     icon: 'clipboard',
     body:
-      'Enterprise buyers send long questionnaires about your AI before they sign. The answers sit in many documents, the same questions come back from every buyer, and each questionnaire costs days of work.\n\nThe [AI Trust Kit](/trust-kit) drafts the answers from your own evidence and leaves approval to you.',
+      'Enterprise buyers send long questionnaires about your AI before they sign. The answers sit in many documents, the same questions come back from every buyer, and each questionnaire takes real time.\n\nThe [AI Trust Kit](/trust-kit) drafts the answers from your own evidence and leaves approval to you.',
   },
 ];
 
@@ -85,14 +85,14 @@ export const JOURNEY_STAGES: DeliverableItem[] = [
     title: 'Prove: answer customers from your evidence',
     icon: 'shield',
     body:
-      'You collect evidence once, tag it to controls, and the [AI Trust Kit](/trust-kit) drafts answers to customer questionnaires that cite only that evidence. You approve every answer before it leaves, and you can publish a self-assessed trust page. The Trust Kit is in early access.',
+      'You collect evidence once, tag it to controls, and the [AI Trust Kit](/trust-kit) drafts answers to customer questionnaires that cite only that evidence. You approve every answer before it leaves, and you can publish a self-assessed trust page. The Trust Kit is in early access. The Readiness Pack is the one-off package: workspace set-up, classification, the evidence library, gaps to close, questionnaire answers, documents and a first trust page for a product.',
   },
   {
     id: 'stay',
     title: 'Stay current: hear when a rule moves',
     icon: 'calendar',
     body:
-      'When the graph is updated, the Trust Kit shows what changed for each of your products and marks documents that need a second look. The [changes page](/changes) shows the same events for everyone. A Keep Current plan for this stage is planned during early access.',
+      'When the graph is updated, the Trust Kit shows what changed for each of your products and marks documents that need a second look. The [changes page](/changes) shows the same events for everyone. Keep Current, the monthly plan, covers this stage: alerts when rules change, re-checks, and a trust page kept current. Email alerts are planned during early access.',
   },
 ];
 
@@ -188,6 +188,7 @@ export const CHOOSER = {
   resultHeading: 'Our suggestion',
   secondaryHeading: 'Also worth a look',
   answered: (n: number) => `${n} of 3 questions answered`,
+  quiet: 'Your suggestion appears here once you answer all three questions.',
 };
 
 const NEED_CLAUSE: Record<Need, string> = {
@@ -208,7 +209,7 @@ const CONCLUSION: Record<Need, Record<YesNo, Record<YesNo, string>>> = {
   rules: {
     yes: {
       yes: 'The assessment compares the rules of your countries in one report and gives you one control plan that covers them together.',
-      no: 'The assessment fits: one country keeps the scope short, and you can add markets later without starting again.',
+      no: 'The assessment fits: one country keeps the scope short, and you can ask us to extend it to more markets later.',
     },
     no: {
       yes: 'The assessment shows what each of your countries asks of you and where one control covers several duties.',
@@ -228,11 +229,11 @@ const CONCLUSION: Record<Need, Record<YesNo, Record<YesNo, string>>> = {
   data: {
     yes: {
       yes: 'The API returns obligations, controls, dates and change events for several markets in one structure, with one applicability call per profile.',
-      no: 'The API returns the same structured data for a single market, and you can widen the markets later without changing your integration.',
+      no: 'The API returns the same structured data for one market or several.',
     },
     no: {
       yes: 'The API is meant for builders of software and advice, and it covers several markets in one structure, with one applicability call per profile.',
-      no: 'The API is meant for builders of software and advice, and it works for a single market too, with room to add markets later.',
+      no: 'The API is meant for builders of software and advice, and it returns the same structured data for one market or several.',
     },
   },
 };
@@ -240,8 +241,8 @@ const CONCLUSION: Record<Need, Record<YesNo, Record<YesNo, string>>> = {
 const SECONDARY: Record<Need, Record<YesNo, Record<YesNo, Suggestion | null>>> = {
   rules: {
     yes: {
-      yes: { offer: 'trust-kit', reason: 'Business customers tend to send questionnaires, so the AI Trust Kit can later turn the same facts into answers. It is in early access.' },
-      no: { offer: 'trust-kit', reason: 'Business customers tend to send questionnaires, so the AI Trust Kit can later turn the same facts into answers. It is in early access.' },
+      yes: { offer: 'trust-kit', reason: 'Business customers tend to send questionnaires. The AI Trust Kit runs on the same Obligation Graph and can turn your evidence into answers. It is in early access.' },
+      no: { offer: 'trust-kit', reason: 'Business customers tend to send questionnaires. The AI Trust Kit runs on the same Obligation Graph and can turn your evidence into answers. It is in early access.' },
     },
     no: { yes: null, no: null },
   },
@@ -348,7 +349,7 @@ export const COMPARISON: ComparisonContent = {
       cells: [
         `${fmtEur(ASSESSMENT_PRICE_FROM)}. The final price depends on the number of systems, markets and entities, and on urgency.`,
         `Readiness Pack from ${fmtEur(TRUSTKIT_PACK_PRICE)}, one-off. Keep Current ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month.`,
-        `Pilots from ${fmtEur(API_PILOT_PRICE_FROM)}. Annual licences typically ${CURRENCY}${API_ANNUAL_RANGE}, set per licence.`,
+        `On request. Pilots from ${fmtEur(API_PILOT_PRICE_FROM)}; annual licences in the range ${CURRENCY}${API_ANNUAL_RANGE}.`,
       ],
     },
   ],
@@ -415,7 +416,7 @@ export const FAQ: FaqItem[] = [
     id: 'combine',
     category: 'Choosing',
     q: 'Can I combine the offers?',
-    a: 'Yes. A common order is the assessment first, to learn which duties apply, and then the Trust Kit to turn your evidence into customer answers. The offers share the same Obligation Graph, so the facts carry over. None of them requires another, and you can stop after any one.',
+    a: 'Yes. A common order is the assessment first, to learn which duties apply, and then the Trust Kit to turn your evidence into customer answers. The offers use the same Obligation Graph, so they rest on the same data. None of them requires another, and you can stop after any one.',
   },
   {
     id: 'which-api',
