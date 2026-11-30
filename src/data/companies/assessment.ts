@@ -53,7 +53,7 @@ export const SECTION_TITLES = {
 } as const;
 
 export const SECTION_LEADS = {
-  fit: 'Most people come to us in one of these four situations.',
+  fit: 'These four situations are typical starting points.',
   what: 'An applicability assessment answers one question for each AI system and each market: which rules apply to you, as which role, and from when. Looking across markets matters because the same system is often covered by several laws at once.',
   example: 'A fictional company, told from first contact to next steps, so you can see what the service looks like in practice.',
   process: 'Seven steps. Each one says who acts, what happens, what you prepare, how long it takes and what comes out. Open a step for the detail.',
@@ -101,7 +101,7 @@ export const STORY: StoryContent = {
   chapters: [
     { id: 'situation', label: 'The situation', body: 'Brightpath sells in Germany and France. A prospective customer in New York asks in a procurement review which AI rules cover the screening product and what Brightpath does about them. The product owner has no compliance team and one week before the next call. Colorado is on the roadmap, and nobody knows what that adds.' },
     { id: 'sent', label: 'What they sent', body: 'After a 30-minute intro call and a mutual NDA, Brightpath filled in the questionnaire for each of its three systems. For the screening product it described the purpose (ranking applicants for recruiters), the users (employers), the markets, its role as provider, the model it calls and the vendor, the data it handles (CVs, so personal data), the decisions it feeds (shortlisting) and the human oversight (a recruiter confirms every rejection). The analytics tool took ten minutes, because it has no personal data and no outside users.' },
-    { id: 'received', label: 'What they received', body: 'A written report with an executive summary, an applicability result for each system in each market, the obligations with their dates, one control plan that covers duties from several laws, the gaps to close with the evidence that would satisfy each, a roadmap sorted by date, and the sources and review status of every item. In New York the report kept the duties of the provider apart from those of the customer, the employer that uses the product. Brightpath had not seen that distinction before.' },
+    { id: 'received', label: 'What they received', body: 'A written report with an executive summary, an applicability result for each system in each market, the obligations with their dates, one control plan that covers duties from several laws, the gaps to close with the evidence that would satisfy each, a roadmap sorted by date, and the sources and review status of every item. In New York the report showed the result from the graph for the provider and for the customer separately.' },
     { id: 'next', label: 'What they did next', body: 'In the 60-minute walkthrough the team asked about the two systems that came out as low priority and agreed to the assumptions the report listed. They sent the report to their lawyer to confirm the points that carried legal weight, answered the customer with the control plan and the list of dates, and used the roadmap to order two quarters of work. They began collecting the evidence the report named, and put the [AI Trust Kit](/trust-kit) on their list for the questionnaires that follow.' },
   ],
 };
@@ -127,7 +127,7 @@ export const STEPS: ProcessStep[] = [
     id: 'intake', title: 'Intake', who: 'you',
     what: 'You fill in a structured questionnaire for each AI system: purpose, users, markets, role, models and vendors, data types, decisions made and human oversight. The next section lists every question.',
     prepare: 'The people who know the product, usually a product owner and an engineer. Existing architecture notes or a vendor list help, but are not required.',
-    duration: 'Typically an hour or two of your time per system. Simple systems take less.',
+    duration: 'Typically about an hour or two per system, confirmed on the intro call.',
     output: 'A completed questionnaire for each system, and a short list of open points we clarify with you by message or call.',
     details: 'Answer with what is true today, not with what you plan. Where you are unsure, write "not sure" and say why. We carry uncertain answers into the report as assumptions instead of guessing. We do not need source code, training data or personal data of any individual.',
   },
@@ -137,7 +137,7 @@ export const STEPS: ProcessStep[] = [
     prepare: 'Nothing, unless we have questions. We may ask for clarification on an answer that changes the result.',
     duration: 'Most of the overall time. We confirm the schedule in the quote.',
     output: 'A reviewed set of applicable obligations, a comply once control plan and a list of assumptions and open questions.',
-    details: `**What happens to your information.** Your answers are used to build the profile, to run the engine and to write your report, and for follow-up questions about it. A person on our side reads them. They are not published and not used on this website. On hosting and handling, ${DATA_HOSTING_NOTE}.\n\n**What the person checks.** That your answers were read correctly, that each match between a system and an obligation makes sense, and that the report says what the data says. Everything in the graph is still a machine draft, so each item in the report carries its review status and a link to the official source. No lawyer review is included.`,
+    details: `**What happens to your information.** Your answers are used to produce your report. A person on our side reads them. Handling, storage and retention are agreed with you in writing before you send anything sensitive. On hosting, ${DATA_HOSTING_NOTE}.\n\n**What the person checks.** That your answers were read correctly, that each match between a system and an obligation makes sense, and that the report says what the data says. Everything in the graph is still a machine draft, so each item in the report carries its review status and a link to the official source. No lawyer review is included.`,
   },
   {
     id: 'draft', title: 'Report draft', who: 'us',
@@ -157,11 +157,11 @@ export const STEPS: ProcessStep[] = [
   },
   {
     id: 'followup', title: 'Follow-up window and next steps', who: 'together',
-    what: 'After the walkthrough you can send follow-up questions on the report. We answer them and, if a correction is needed, update the report. We also tell you which optional next steps fit: the AI Trust Kit for evidence and customer questionnaires (early access), and a re-assessment when the rules or your systems change.',
+    what: 'After the walkthrough you can send follow-up questions on the report. The quote says what the follow-up window covers. We also tell you which optional next steps fit: the AI Trust Kit for evidence and customer questionnaires (early access), and a re-assessment.',
     prepare: 'Your remaining questions, collected in one message if you can.',
     duration: 'The length of the follow-up window is set in the quote.',
     output: 'Answers to your questions, a final report, and a recommendation on next steps. None of them is required.',
-    details: 'A report is a snapshot at one graph version. If a law is delayed or amended afterwards, the [changes page](/changes) shows it, and a re-assessment brings your report up to date. Pricing for a re-assessment is given on request.',
+    details: 'A report is a snapshot at one graph version. If a law is delayed or amended afterwards, the [changes page](/changes) shows it, and a re-assessment brings your report up to date. A re-assessment can be requested; terms on request.',
   },
 ];
 
@@ -183,7 +183,7 @@ export const INTAKE: IntakeQuestion[] = [
 
 export const DELIVERABLES: DeliverableItem[] = [
   { id: 'summary', title: 'Executive summary', body: 'One page for the people who decide: your systems, your markets, the duties already in effect, the dates coming up and the three or four things to do first. Written to be read without the rest of the report.', icon: 'file' },
-  { id: 'applicability', title: 'Per-system applicability', body: 'For each AI system and market, whether duties apply now, apply from a later date, or do not apply, with the role you were assessed in. Where the duty falls on your customer instead of you, the report says so.', icon: 'table' },
+  { id: 'applicability', title: 'Per-system applicability', body: 'For each AI system and market, whether duties apply now, apply from a later date, or the graph returns no matching duty, with the role you were assessed in. Where the duty falls on your customer instead of you, the report says so.', icon: 'table' },
   { id: 'obligations', title: 'Obligations with dates', body: 'Every duty the engine matched, in plain words, with the role it addresses, its status, its start date and end date where one exists, a link to the official source and the review status of the item.', icon: 'calendar' },
   { id: 'control-plan', title: 'The comply once control plan', body: 'A short set of controls chosen to cover as many matched duties as possible across laws. It shows which duties each control covers fully and which only in part, and which duties no control in the graph covers yet.', icon: 'layers' },
   { id: 'gaps', title: 'Gaps to close', body: 'For each control you lack, why it matters, the evidence that would satisfy it and a priority. You compare this with what you already do, and what is missing becomes your work list.', icon: 'check' },
@@ -196,13 +196,13 @@ export const DELIVERABLES: DeliverableItem[] = [
 export const SAMPLE_NOTES = {
   summary: 'The first sentence is built from the live data for this fictional company. The rest says how the real summary is organised. The real one is written for your company and names your systems.',
   grid: 'Each row is one system, each column a market. A cell tells you whether the provider has duties now, from a later date, or none. The last row is the customer of the product, the employer, assessed in the deployer role. A cell marked "needs check" means no duty falls on the provider but one falls on the customer.',
-  obligations: 'Each row is one duty. Role says who must act. Status and date say when. Where a duty has an end date, the table shows "until" and that date, because the law that created it is replaced or expires. Source opens the official text in a new tab. Every row carries its review status.',
+  obligations: 'Each row is one duty. Role says who must act. Status and date say when. Where a duty has an end date, the table shows "until" and that date, because the graph records an end date for it. Source opens the official text in a new tab. Every row carries its review status.',
   customer: 'These duties fall on the customer of the product, the employer that uses it, and not on the provider. We still list them, because your customer will ask you about them and because your product may need to support them. They are not part of the provider table above.',
-  customerNyc: 'In New York City the graph gives the provider no duty under the local hiring-tool law. The duties fall on the customer, the employer that uses the product. That is why the New York City cell above reads "needs check" and why these duties sit in a separate table. The provider can still help the customer meet them, for example with data for the bias audit.',
+  customerNyc: 'In New York City the graph lists no provider duty for this profile. The duties in this table fall on the customer, the employer that uses the product, which is why the New York City cell above reads "needs check". Ask your lawyer how they apply to you.',
   deadlines: 'The line runs from today to the last date in the data. Each marker is a date on which duties start or end for this profile. Use it to see how much time lies between now and the next change, and when a period ends.',
   flow: 'Controls on the left, laws on the right. A line means the control supports duties in that law, and a thicker line means more duties. The headline counts how many duties the chosen controls cover and says how many are covered only in part. A duty that no control covers is not hidden: it is counted separately.',
   gaps: 'Each row is a control the fictional company does not yet have evidence for. Why it matters names a duty it supports. Evidence that would satisfy it lists what to produce. Priority follows the earliest date among the duties the control supports. The real report compares against what you told us you already have.',
-  roadmap: 'Three buckets by date. The first holds duties already in effect, the second those that start within about three months, the third those that start later. Counts and items come from the data. The roadmap is a suggestion for order of work, and your lawyer may sequence it differently.',
+  roadmap: 'Three buckets by date. The first holds duties already in effect, the second those that start soon, the third those that start later. Counts and items come from the data. The roadmap is a suggestion for order of work, and your lawyer may sequence it differently.',
   assumptions: 'This is how the last section of a real report reads: each assumption names the answer it rests on and what would change if it were wrong. Open questions are the ones to take to your lawyer. These examples are invented for the fictional company.',
 } as const;
 
@@ -251,7 +251,7 @@ export const PRICE_FACTORS =
   '- **Number of markets.** More markets mean more laws to test and more overlap to resolve into one control plan.\n' +
   '- **Number of legal entities.** Where several entities of your group offer or use the systems, we assess them separately.\n' +
   '- **Urgency.** A short deadline changes how we schedule the work.\n\n' +
-  `The price shown is a starting point for a small job. Fees are ${PAYMENT_NOTE}. The exact figure is in the quote you receive after the intro call, before you commit to anything. See also [pricing](/pricing) for the other offers.`;
+  `The price shown is the starting price. Fees are ${PAYMENT_NOTE}. The exact figure is in the quote you receive after the intro call, before you commit to anything. See also [pricing](/pricing) for the other offers.`;
 
 export const COVERAGE_INTRO =
   'The Obligation Graph holds laws, standards and frameworks from several regions. Binding laws carry duties with dates. Voluntary standards are listed as well, because customers often ask about them. Review status is shown for each. Open the official source to read the text itself. The list changes when the graph is updated, and the [changes page](/changes) shows what moved.';
@@ -269,7 +269,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'role', category: 'Basics', q: 'What if we do not know our role?',
-    a: 'Say so in the questionnaire. We assess the system under the role that fits your answers and, where the answers leave it open, under both provider and deployer, and the report shows the difference. We list the choice as an assumption and explain what would change it. Many companies discover on the intro call that they hold both roles for different systems.',
+    a: 'Say so in the questionnaire. We assess the system under the role that fits your answers and, where the answers leave it open, under both provider and deployer, and the report shows the difference. We list the choice as an assumption and explain what would change it. A company can hold both roles for different systems.',
   },
   {
     id: 'jurisdictions', category: 'Scope', q: 'Which jurisdictions are covered?',
@@ -281,11 +281,11 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'law-changes', category: 'Scope', q: 'What happens when a law changes after our report?',
-    a: 'The report stays as it was and is dated. When the data changes, the changes page shows it, and a re-assessment updates your report against the new graph version. Pricing for a re-assessment is given on request. For continuous monitoring and updated documents, the AI Trust Kit has a Keep Current plan, which is in early access. See the [Trust Kit page](/trust-kit).',
+    a: 'The report stays as it was and is dated. When the data changes, the changes page shows it, and a re-assessment updates your report against the new graph version. A re-assessment can be requested; terms on request. For continuous monitoring and updated documents, the AI Trust Kit has a Keep Current plan, which is in early access. See the [Trust Kit page](/trust-kit).',
   },
   {
     id: 'confidentiality', category: 'Your information', q: 'Is what we tell you kept confidential, and can we have an NDA?',
-    a: `Yes to the NDA: ${NDA_NOTE}. We use what you share to produce your report and for follow-up questions on it. We do not publish it, and none of it appears on this website. We do not ask for source code, training data or personal data of individuals, so you can keep the questionnaire at the level of description.`,
+    a: `Yes to the NDA: ${NDA_NOTE}. Your answers are used to produce your report. Handling, storage and retention are agreed with you in writing before you send anything sensitive. We do not ask for source code, training data or personal data of individuals, so you can keep the questionnaire at the level of description.`,
   },
   {
     id: 'information', category: 'Your information', q: 'What do you do with our information, and where is it stored?',
@@ -293,23 +293,23 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'duration', category: 'Delivery', q: 'How long does it take?',
-    a: `The whole assessment is ${ASSESSMENT_TYPICAL_DURATION}. Your own time is the intro call, the questionnaire and the walkthrough, roughly the calls plus an hour or two per system. The main variable is how fast the questionnaire comes back. The intro call settles the schedule, and ${RESPONSE_TIME_NOTE}.`,
+    a: `The whole assessment is ${ASSESSMENT_TYPICAL_DURATION}. Your own time is the intro call, the questionnaire and the walkthrough, plus typically about an hour or two per system, confirmed on the intro call. The main variable is how fast the questionnaire comes back. The intro call settles the schedule, and ${RESPONSE_TIME_NOTE}.`,
   },
   {
     id: 'many-systems', category: 'Delivery', q: 'What if we have many AI systems?',
-    a: 'Each system gets its own questionnaire and its own part of the report, so the work grows with the number of systems. Simple, similar systems go quickly once the first one is done. A common approach is to start with the two or three that matter most, usually those that touch people or sit in front of customers, and add the others later. The quote reflects the number you choose.',
+    a: 'Each system gets its own questionnaire and its own part of the report, so the work grows with the number of systems. Simple, similar systems go quickly once the first one is done. You can start with the two or three that matter most, for example those that touch people or sit in front of customers, and add the others later. The quote reflects the number you choose.',
   },
   {
     id: 'small', category: 'Delivery', q: 'Can we start small?',
-    a: `Yes. One system in two or three markets is a normal first assessment, and the price starts there. Tell us on the intro call what you want to find out first. You can add systems later. The starting price is on the [pricing page](/pricing), and the quote is exact.`,
+    a: `Yes. You can start with one system in two or three markets. Tell us on the intro call what you want to find out first, and add systems later. The starting price is on the [pricing page](/pricing), and the final price is in your written quote.`,
   },
   {
     id: 'languages', category: 'Delivery', q: 'In which languages are the questionnaire, report and calls?',
-    a: 'English. If you need another language, say so in your request and we will tell you whether we can offer it. The official sources that each duty links to are in the language of the law, and we do not translate them.',
+    a: 'The working language is agreed on the intro call. Official sources are linked in the language of the official text.',
   },
   {
     id: 'sharing', category: 'Using the report', q: 'Can we share the report with customers or regulators?',
-    a: 'It is your report and you may share it. Take care how you describe it. It is a self-assessment built on a draft data set, not a certification and not a legal opinion, and it should not be presented as either. The review status labels should stay on it. If you plan to send it to a regulator, have your lawyer read it first. For customers, the trust page in the AI Trust Kit (early access) is the tool built for sharing.',
+    a: 'Sharing terms are set out in the quote. Do not present the report as a certification or legal opinion. Anyone who reads it should be told that it rests on a draft data set, and should see the draft status labels, the report date and the graph version. If you plan to send it to a regulator, have your lawyer read it first. For customers, the trust page in the AI Trust Kit (early access) is the tool built for sharing.',
   },
   {
     id: 'implement', category: 'Using the report', q: 'Can you help us implement the plan?',
@@ -317,7 +317,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'law-firm', category: 'Using the report', q: 'How is this different from hiring a law firm?',
-    a: 'A law firm gives you a legal opinion on your facts and takes responsibility for it. We give you a structured, sourced map of which rules apply, across several markets at once, and we say plainly where it rests on drafts or assumptions. The two fit together. Many companies bring the report to their lawyer, who then spends time on judgement instead of on finding the rules.',
+    a: 'A law firm gives you a legal opinion on your facts and takes responsibility for it. We give you a structured, sourced map of which rules apply, across several markets at once, and we say plainly where it rests on drafts or assumptions. The two fit together. You can bring the report to your lawyer, who can then spend time on judgement.',
   },
   {
     id: 'limits', category: 'Using the report', q: 'What does the assessment not do?',

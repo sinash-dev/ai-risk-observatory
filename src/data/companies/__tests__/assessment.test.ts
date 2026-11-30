@@ -120,7 +120,7 @@ describe('graph sections with live data', () => {
     const cust = render(h(CustomerDutiesFrame, { demo }));
     expect(own).not.toContain('New York City');
     expect(cust).toContain('New York City');
-    expect(cust).toContain('no duty under the local hiring-tool law');
+    expect(cust).toContain('lists no provider duty for this profile');
   });
   it('lists every instrument from the coverage data', () => {
     const out = render(h(CoverageSection, { demo }));

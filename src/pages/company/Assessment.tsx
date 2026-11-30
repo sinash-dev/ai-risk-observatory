@@ -95,7 +95,8 @@ export function GridFrame({ demo }: { demo: Demo }) {
 
 export function ObligationsFrame({ demo }: { demo: Demo }) {
   return (
-    <SampleOutputFrame title="Obligations with dates" icon="calendar" draft={!demo.isPlaceholder} note={<RichText text={SAMPLE_NOTES.obligations} />}>
+    <>
+    <SampleOutputFrame title="Obligations with dates" icon="calendar" draft={!demo.isPlaceholder}>
       {demo.isPlaceholder || demo.tableRows.length === 0 ? <GraphMissingNote /> : (
         <table className="fp-assessment-table">
           <caption>A selection of the provider's duties for the fictional screening product, from the graph</caption>
@@ -106,6 +107,11 @@ export function ObligationsFrame({ demo }: { demo: Demo }) {
         </table>
       )}
     </SampleOutputFrame>
+    <aside className="fc-howto fp-assessment-below" aria-label="How to read this: Obligations with dates">
+      <p className="fc-howto-t">How to read this</p>
+      <div className="fc-howto-b"><RichText text={SAMPLE_NOTES.obligations} /></div>
+    </aside>
+    </>
   );
 }
 
@@ -257,7 +263,7 @@ export function CoverageSection({ demo }: { demo: Demo }) {
                     <td>{cap(c.bindingness)}</td>
                     <td>{c.obligationCount}</td>
                     <td><span className="fp-assessment-badges">{c.reviewSplit.map((r) => <ReviewBadge key={r.status} status={r.status} />)}</span></td>
-                    <td>{c.officialUrl ? <a href={c.officialUrl} target="_blank" rel="noopener noreferrer" aria-label={`Official source for ${c.shortName} (opens in a new tab)`}>Official source</a> : null}</td>
+                    <td>{c.officialUrl ? <a href={c.officialUrl} target="_blank" rel="noopener noreferrer" aria-label={`Official source for ${c.shortName} (opens in a new tab)`}>Official source</a> : <span className="muted">Not linked</span>}</td>
                   </tr>
                 ))}
               </tbody>

@@ -37,3 +37,5 @@
 .fp-assessment-asof { color: var(--muted); font-size: 14px; margin: 0; }
 .fp-assessment-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .fp-assessment-badges .pill { margin: 0; }
+
+.fp-assessment-below { margin-block-start: 14px; max-width: none; }
