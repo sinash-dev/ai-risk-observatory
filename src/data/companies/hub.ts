@@ -3,7 +3,7 @@
  * No rule facts (dates, article numbers, law names, counts) belong in this file: they come from the graph at run time,
  * and this page does not load the graph at all.
  */
-import {
+import { BRAND_NAME,
   API_ANNUAL_RANGE, API_PILOT_PRICE_FROM, ASSESSMENT_PRICE_FROM, ASSESSMENT_TYPICAL_DURATION, CURRENCY, DATA_HOSTING_NOTE,
   FOUNDING_PRICE_NOTE, NDA_NOTE, PAYMENT_NOTE, RESPONSE_TIME_NOTE, TRUSTKIT_MONTHLY_PRICE, TRUSTKIT_PACK_PRICE, VAT_NOTE, fmtEur,
 } from '../site';
@@ -26,7 +26,7 @@ export const TOC: TocItem[] = [
 export const HERO: HeroContent = {
   title: 'Three ways we help companies use AI with confidence',
   promise:
-    'AI rules now overlap across countries, they keep changing, and your customers want proof that you follow them. We offer three ways to deal with that: an assessment of which rules apply to you, a toolkit that turns your evidence into answers for customers, and the rules data itself for your own product.',
+    `AI rules now overlap across countries, they keep changing, and your customers want proof that you follow them. ${BRAND_NAME} offers three ways to deal with that: an assessment of which rules apply to you, a toolkit that turns your evidence into answers for customers, and the rules data itself for your own product.`,
   subline: 'The assessment is available now. The AI Trust Kit and the Obligation Graph API are in early access, and we onboard people personally.',
   primary: { subject: 'Question about your offers', label: 'Ask us which offer fits', event: 'hub-hero' },
   secondary: { label: 'Find the offer that fits', to: '#chooser', event: 'hub-hero-chooser' },
@@ -398,7 +398,7 @@ export const FAQ: FaqItem[] = [
     id: 'who-we-are',
     category: 'About us',
     q: 'Who is behind these offers?',
-    a: 'We run this site and maintain the Obligation Graph behind it. We deliver the assessment ourselves and onboard early-access partners personally, so you deal with the people who do the work. This site shows no customer names or logos, and every example on it is a labelled fictional company.',
+    a: `${BRAND_NAME} runs this site, AI Risk Explorer, and maintains the Obligation Graph behind it. We deliver the assessment ourselves and onboard early-access partners personally, so you deal with the people who do the work. This site shows no customer names or logos, and every example on it is a labelled fictional company.`,
   },
   {
     id: 'free-site',

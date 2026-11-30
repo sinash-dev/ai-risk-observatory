@@ -3,7 +3,7 @@
  * Rule facts (dates, article numbers, counts of laws or obligations) never appear here: the page reads
  * them from the graph adapter at run time. Prices and operational statements come from site.ts.
  */
-import {
+import { BRAND_NAME,
   API_ANNUAL_RANGE,
   API_PILOT_PRICE_FROM,
   CURRENCY,
@@ -38,7 +38,7 @@ export const TRAIL = [{ label: 'For companies', to: '/for-companies' }, { label:
 export const HERO = {
   title: 'Obligation Graph API',
   promise: 'The AI rules this site maps, as structured data your own software can read: duties, dates, controls, evidence types, and a record of every change.',
-  subline: 'An API (application programming interface) is a set of web addresses that your software calls to fetch data. Each address is an endpoint. This API is in early access: we onboard each pilot partner personally, and there is no self-serve sign-up.',
+  subline: `By ${BRAND_NAME}. An API (application programming interface) is a set of web addresses that your software calls to fetch data. Each address is an endpoint. This API is in early access: we onboard each pilot partner personally, and there is no self-serve sign-up.`,
   availability: 'early' as const,
   primary: { subject: API_SUBJECT, label: 'Ask about API access', event: 'api-hero' } satisfies CtaSpec,
   secondary: { label: 'See example calls', to: '#calls' } satisfies LinkSpec,
