@@ -5,6 +5,12 @@ export interface Update { date: string; title: string; body: string; fw?: FwId[]
 /** Newest first. Also published as an RSS feed (updates.xml) by scripts/postbuild.ts. */
 export const UPDATES: Update[] = [
   {
+    date: '2026-11-30',
+    title: 'For companies: every offer explained, step by step',
+    body: 'The For companies pages are rebuilt, with a new overview that helps you choose. Each offer now shows its process step by step, what you prepare, what you receive, sample outputs for fictional companies and a searchable list of questions. Rules and dates in the samples come from the AI Obligation Graph and carry their review status. The assessment is available now; the AI Trust Kit and the API are in early access.',
+    links: [{ label: 'For companies', to: '/for-companies' }, { label: 'Pricing', to: '/pricing' }],
+  },
+  {
     date: '2026-11-28',
     title: 'Rules data from one source, and a page of what changed',
     body: 'Dates and duties now come from the AI Obligation Graph, a versioned map of AI obligations kept by the operator of this site. The home page, the framework guides and the register take their dates from it, and the controls crosswalk is built from it. When you finish the classification, the result now also lists the obligations and dates that may apply in the markets you chose. A new What changed page lists changes to the rules, with RSS and JSON feeds. Graph items that a person has not yet checked carry the label "Draft – not yet reviewed"; for now that is every item. OWASP, Singapore and the UK are not in the graph yet, so their guides keep this site’s own reviewed data. A new For companies section describes paid help for organisations. Everything on this site stays free. Updates is now called Site updates.',
