@@ -37,7 +37,14 @@ export function useScrollTo(jump: string | null, clear: () => void, domId: (id: 
     if (el) {
       const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ behavior: scrollBehaviorFor(reduce), block: 'start' });
-      el.querySelector<HTMLElement>(focusSelector)?.focus({ preventScroll: true });
+      const button = el.querySelector<HTMLElement>(focusSelector);
+      const focus = () => button?.focus({ preventScroll: true });
+      focus();
+      // On first load the browser handles the fragment itself later and drops focus to the body. Take it
+      // back then, but never from something the visitor has focused in the meantime.
+      for (const ms of [60, 300, 800]) {
+        setTimeout(() => { if (document.activeElement === document.body && button?.isConnected) focus(); }, ms);
+      }
     }
     clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
