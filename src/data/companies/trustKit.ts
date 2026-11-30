@@ -49,7 +49,7 @@ export const PROBLEM = {
   lead: 'Before a large company buys software that uses AI, it wants evidence that the supplier is in control of it. That evidence usually arrives as a questionnaire.',
   blocks: ([
     { id: 'what', icon: 'question', title: 'What an AI due-diligence questionnaire is', body: 'It is a list of questions, often a spreadsheet of dozens or even hundreds of rows, that a customer sends before signing or renewing. Typical topics are which AI models and libraries the product uses, what data goes in, whether people can step in, how outputs are tested, how incidents are handled, and which policies and documents exist. Some questions are about the product and some are about the company.' },
-    { id: 'who', icon: 'building', title: 'Who sends them, and why', body: 'Banks, insurers, public bodies, large employers and other regulated buyers send them. They carry their own duties to manage third-party risk, and under some AI rules the party that uses an AI system has duties of its own. A questionnaire is how they collect what they need to show that they checked. It is a buyer\'s record of due care, not a test you pass or fail.' },
+    { id: 'who', icon: 'building', title: 'Who sends them, and why', body: 'Banks, insurers, public bodies, large employers and other regulated buyers send them. Many buyers have their own checks on suppliers, and a questionnaire is how they record that they asked. It is a buyer\'s record of due care, not a test you pass or fail.' },
     { id: 'slow', icon: 'clock', title: 'Why they take so long', body: 'Three things add up. The answers sit with different people: engineering knows the models, legal holds the policies, operations knows the incident process. The evidence sits in different places, and nobody can quickly find the latest version. And every customer asks in different words, so a good answer cannot simply be pasted. The result is days of searching and rewriting for each questionnaire, and a risk that two customers get slightly different answers to the same question.' },
     { id: 'stale', icon: 'alert', title: 'Why a stale answer is worse than none', body: 'An answer that was right last quarter and is wrong today can cause more trouble than a gap. If your product changes, or a rule that applies to you changes, the answers and documents built on the old situation need a second look. Most teams find out only when the next customer asks.' },
   ] as DeliverableItem[]),
@@ -86,22 +86,22 @@ export const BARS = {
 };
 
 /** The step durations are typical for a small vendor that already has its documents, not promises. */
-export const PROCESS_LEAD = 'Nine steps from an empty workspace to a published trust page. "You" includes work you do in the software; "us" is work we do personally during early access. Durations are typical for a small AI vendor that already has its documents written, and they grow with the number of products and the size of the questionnaire.';
+export const PROCESS_LEAD = 'Nine steps from an empty workspace to a published trust page. "You" includes work you do in the software; "us" is work we do personally during early access. Durations are rough, illustrative estimates for a small vendor that already has its documents. They are not measurements or promises, and they grow with the number of products and the size of the questionnaire.';
 
 export const STEPS: ProcessStep[] = [
   {
     id: 'workspace', title: 'Create your workspace and describe each AI product', who: 'together',
     what: 'We create a workspace for your organisation. Inside it you add each AI product, either by answering a profile wizard (what the product does, where it is sold, which role you hold, what data it handles) or by importing your register from this website.',
     prepare: 'A short description of each AI product, the markets you sell in and the role you have for it. Or a register you already filled in.',
-    duration: '30 to 60 minutes per product by hand, a few minutes by import',
+    duration: 'Typically 30 to 60 minutes per product by hand, a few minutes by import',
     output: 'A workspace with one profile per AI product.',
-    details: 'To import, open [My AI register](/register), choose the **Backup** menu and select **Export for AI Trust Kit**. The browser saves a file called `trust-kit-import.json`. In the kit you import that file. The import reports warnings, and lists any system it skipped and why, so nothing disappears silently. You can then complete the profiles that need more detail.\n\nIf you have no register yet, the wizard asks the same kind of questions in plain language. Either way, the profile is what the classification in the next step runs on, so accurate answers here matter more than speed.',
+    details: 'To import, open [My AI register](/register), choose the **Backup** menu and select **Export for AI Trust Kit**. The Backup menu appears once you have added at least one system. The browser saves a file called `trust-kit-import.json`. In the kit you import that file. The import reports warnings, and lists any system it skipped, so nothing disappears silently. You can then complete the profiles that need more detail.\n\nIf you have no register yet, the wizard asks the same kind of questions in plain language. Either way, the profile is what the classification in the next step runs on, so accurate answers here matter more than speed.',
   },
   {
     id: 'classify', title: 'Automatic classification across markets', who: 'you',
     what: 'The kit runs each profile through the Obligation Graph rules. For each market and each instrument, it shows the duties that are in effect or upcoming, their dates, the rule in plain language, and an expandable trace that explains why the rule applies to your profile. It also builds a comply once control plan: one set of controls that covers duties across several laws.',
     prepare: 'Nothing beyond the profiles. Read the result and correct a profile if the trace shows a wrong assumption.',
-    duration: 'Minutes to run, then as long as you want to read',
+    duration: 'Typically minutes to run, then as long as you want to read',
     output: 'Per product: applicable duties by market with dates, and a comply once control plan. Each run is stored together with the graph version it used.',
     details: 'Everything in the Obligation Graph is currently a machine draft, which means it was prepared with AI help and has not yet been checked by a person. The kit shows the review status next to what it classifies. Treat the output as structured information to prepare decisions, and ask a qualified lawyer where you need a legal opinion.\n\nBecause each run records the graph version, you can later see which version a past result relied on. See [the rules](/rules) and the [crosswalk](/crosswalk) for the underlying data.',
   },
@@ -109,7 +109,7 @@ export const STEPS: ProcessStep[] = [
     id: 'evidence', title: 'Add evidence and run the code scan', who: 'you',
     what: 'You upload the documents that show what you do: PDF, DOCX, Markdown or text files up to 20 MB each. You can also add links and text notes. The code scan adds a record of the AI libraries and models your code names. Each item is tagged to controls: the kit suggests the tags, and a person confirms them. An admin or owner approves the item, and an item can be given an expiry date.',
     prepare: 'Your AI policy, model card, data retention rules, incident process, test results and similar documents, in whatever state they are in. For the scan: a zip file of the code, or the address of a public GitHub repository.',
-    duration: 'Upload in an hour; the scan itself takes minutes; tagging and approval take as long as your review does',
+    duration: 'Typically about an hour to upload and minutes for the scan; tagging and approval take as long as your review does',
     output: 'An evidence library tagged to controls, and a CycloneDX AI-BOM from the scan.',
     details: '**What the scan reads.** It reads dependency manifests (package.json, requirements files, pyproject.toml and Pipfile) and looks in source files for imports of AI libraries and for model identifiers. For each finding it reports the file and the line.\n\n**What it does not do.** It does not run your code. It finds what is declared or named in files, so it does not see a service your product calls at run time if the code has no trace of it. A model chosen only through a setting held outside the code will not appear. Read the result as a starting inventory that you complete, not as proof that the list is exhaustive.\n\n**What an AI-BOM is.** A bill of materials for AI: a list of the AI components inside a product (libraries, models, the suppliers behind them, and where they are used). The kit writes it as CycloneDX 1.6 in JSON, an open format that many tools can read, and also stores it as an evidence item. The scan may suggest a change to your product profile, for example that you use a general-purpose model; you accept or ignore the suggestion.\n\n**Repositories.** Public repositories work by address. Private repositories are not described here: we agree how to handle them during onboarding. How long uploaded files are kept is part of the written data handling agreement.',
   },
@@ -117,7 +117,7 @@ export const STEPS: ProcessStep[] = [
     id: 'readiness', title: 'Readiness score and gaps to close', who: 'you',
     what: 'The kit counts how many controls in your plan have at least one approved, unexpired evidence item. That count over all controls in the plan is your readiness. A control that has only draft or expired evidence is partial, and partial counts as not covered. The gaps to close list names each missing control and the kinds of evidence that would satisfy it.',
     prepare: 'Decide which gaps matter first. Add or approve the evidence you already have so the score reflects reality.',
-    duration: 'The score updates as you approve evidence; closing a gap takes as long as writing the missing document',
+    duration: 'Typically updates as you approve evidence; closing a gap takes as long as writing the missing document',
     output: 'A readiness score with a covered, partial and missing split, and a list of gaps to close with the evidence that would close each.',
     details: 'The score is deliberately strict. A document that nobody has approved does not count, and neither does an expired one. That makes the number lower at first and more useful later: when it says a control is covered, a named person approved the evidence behind it.\n\nA readiness score measures your own evidence against your own control plan. It is not a rating by an outside body and not a statement that you meet any law.',
   },
@@ -125,15 +125,15 @@ export const STEPS: ProcessStep[] = [
     id: 'import', title: 'Import the customer\'s questionnaire', who: 'you',
     what: 'You upload the customer\'s file as XLSX or CSV. The kit detects which column holds the questions, and you confirm or change that mapping and choose where the answers go. If a customer sent no spreadsheet, a built-in standard questionnaire of original questions lets you start from a complete set.',
     prepare: 'The customer\'s spreadsheet as they sent it. If it came as a PDF or a portal form, copy the questions into a spreadsheet first, because only XLSX and CSV are imported.',
-    duration: '10 to 20 minutes',
-    output: 'A questionnaire in the kit with every question as a row, linked to the original file.',
-    details: 'Custom questions are fine: the kit reads whatever text is in the question column, and it does not need the question to match a known list. Hidden columns, merged cells and unusual layouts are the usual causes of a wrong mapping, which is why you confirm it before anything is drafted.',
+    duration: 'Typically 10 to 20 minutes',
+    output: 'A questionnaire in the kit with every question as a row.',
+    details: 'Custom questions are fine: the kit reads whatever text is in the question column, and it does not need the question to match a known list. Check the mapping carefully before anything is drafted.',
   },
   {
     id: 'draft', title: 'The kit drafts answers that cite only your evidence', who: 'you',
     what: 'For each question, the kit drafts an answer from your own approved and unexpired evidence only. Each draft shows its citations, a confidence level and any gaps. When there is no evidence to support an answer, the row says "Needs input" and states what is missing, instead of guessing.',
     prepare: 'Approved evidence from step 3. The more of your real documents are approved, the more rows can be drafted.',
-    duration: 'Runs in the background; the time depends on the size of the questionnaire',
+    duration: 'Depends on the size of the questionnaire',
     output: 'A draft for every row: an answer with citations and confidence, or "Needs input" with the missing item.',
     details: 'Drafting uses a language model from an external AI provider when live drafting is switched on. The excerpts of your evidence that an answer needs are sent to that provider. The product has no function that trains a model on your content, and what the provider may do with the excerpts is settled in the agreement. The provider, its region and retention are part of the written data handling agreement we make in early access.\n\nUnsupported certification claims are filtered out of drafts, so a draft does not say you hold a certificate that is not in your evidence. Drafts can still be wrong or incomplete, which is why the next step exists.',
   },
@@ -141,7 +141,7 @@ export const STEPS: ProcessStep[] = [
     id: 'review', title: 'You review, edit and approve', who: 'you',
     what: 'You go through the rows. For each one you can edit the answer, approve it, reject it, or mark it as needing input. "Approve high-confidence answers" approves in bulk, but it skips any answer that has gaps or no citations, so those always get a person\'s eyes. Approved answers go into an answer library and are reused for similar questions later.',
     prepare: 'Someone who knows the product. Where a draft is wrong, correct the answer and, if the evidence was out of date, fix the evidence.',
-    duration: 'Often a few hours for 100 to 150 rows, mostly spent on the rows that need input',
+    duration: 'Typically a few hours for 100 to 150 rows, mostly spent on the rows that need input',
     output: 'A set of approved answers, and a list of rows still waiting for you.',
     details: 'Nothing leaves without approval. Rows that are not approved stay empty in the export, or say "[Pending]", so an unfinished answer cannot slip into the file you send. Only an owner or admin can approve.',
   },
@@ -149,7 +149,7 @@ export const STEPS: ProcessStep[] = [
     id: 'export', title: 'Export into the customer\'s file and generate documents', who: 'you',
     what: 'The kit writes the approved answers back into the customer\'s own XLSX or CSV, so you return their file, not yours. Formatting is kept where the file format allows it. You can also generate documents from your profile and evidence: a product fact sheet, a technical documentation draft, an applicability report, an AI governance policy, a transparency notice and a readiness report.',
     prepare: 'Approved answers. For documents: a look at each drafted passage, which the document editor marks for review.',
-    duration: 'Export takes minutes; reviewing a generated document takes as long as reading it',
+    duration: 'Typically minutes to export; reviewing a generated document takes as long as reading it',
     output: 'The customer\'s file with your answers, and documents with an editor, versions and an approval step, exported as Markdown or DOCX, or printed to PDF.',
     details: 'Drafted passages in documents are marked until a person reviews them. The documents are structured starting points for your own review. They are not legal opinions, and a lawyer should look at any that you rely on for a legal position.',
   },
@@ -157,7 +157,7 @@ export const STEPS: ProcessStep[] = [
     id: 'trustpage', title: 'Publish your trust page and stay current', who: 'together',
     what: 'You publish a public trust page with public documents and gated documents. A visitor who wants a gated document fills in a request: name, work email, company, a reason, and a checkbox accepting your NDA. An admin approves or denies it. If approved, the requester receives a signed link that expires (after 7 days by default) and that you can revoke, and each download is logged. When a new Obligation Graph version is applied, the kit shows what changed for each product, sends a notification and flags documents that may now be outdated.',
     prepare: 'Choose which documents are public and which are gated. Have an owner or admin ready to decide on access requests.',
-    duration: '30 minutes to publish; access decisions take as long as you take to answer',
+    duration: 'Typically about 30 minutes to publish; access decisions take as long as you take to answer',
     output: 'A live trust page, an access log, and a "What changed" view per product whenever the rules move.',
     details: 'The page carries a banner that says it is self-assessed and is not a certification or legal opinion. Email alerts about changes are planned during early access; for now the notice appears in the app. Only an owner or admin can publish, and publishing, access decisions and exports go into an audit log.',
   },
@@ -224,7 +224,7 @@ export const AIBOM = {
     { id: 'minilm', component: 'all-MiniLM-L6-v2', kind: 'Model', supplier: 'sentence-transformers', version: 'not stated', foundIn: 'app/search/embed.py, line 14', how: 'Model identifier in source' },
     { id: 'chat', component: 'chat-model-large (hosted)', kind: 'Model', supplier: 'External model provider', version: 'not stated', foundIn: 'app/llm/client.py, line 31', how: 'Model identifier in source' },
   ] as BomRow[],
-  snippetTitle: 'The same finding in the CycloneDX 1.6 file (shortened)',
+  snippetTitle: 'An illustrative CycloneDX 1.6 structure (shortened). Exact fields may differ',
   snippet: `{
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
@@ -251,7 +251,7 @@ export const AIBOM = {
     }
   ]
 }`,
-  note: 'Each row is one AI component the scan found, with the file and line so an engineer can check it in a minute. "Declared in a manifest" means a dependency file lists it; "Model identifier in source" means a model name appears in a source file. The row for the hosted model shows the limit of a code scan: it can see the name written in the code, but not what the provider runs behind it, and it would miss a model chosen only by a setting kept outside the code. Read the list as a starting inventory that you complete. The package names are real, public libraries used here only as examples; Lumen Chat is fictional.',
+  note: 'Each row is one AI component the scan found, with the file and line so an engineer can check it in a minute. "Declared in a manifest" means a dependency file lists it; "Model identifier in source" means a model name appears in a source file. The row for the hosted model shows the limit of a code scan: it can see the name written in the code, but not what the provider runs behind it, and it would miss a model chosen only by a setting kept outside the code. Read the list as a starting inventory that you complete. The CycloneDX structure below is illustrative and its exact fields may differ. The package names are real, public libraries used here only as examples; Lumen Chat is fictional.',
 };
 
 export interface TrustDoc { id: string; name: string; kind: string; access: 'public' | 'gated' }
@@ -279,7 +279,6 @@ export const TRUSTPAGE = {
 export const CHANGE_ALERT = {
   title: 'What changed for your product',
   intro: 'When a new Obligation Graph version is applied, the kit lists the changes that touch a product\'s profile and flags the documents that were built on the old situation.',
-  productNote: 'The product in this sample is Brightpath Screen, the fictional CV-screening product used across this website, because its profile is what the graph demo data is built from. Lumen Chat\'s own profile would produce a different list.',
   flagged: ['Applicability report', 'Technical documentation draft', 'Readiness report'],
   note: 'This alert is built from the change events in the current Obligation Graph snapshot, filtered to the sample profile, so the titles and dates are the graph\'s own. The graph currently holds a single version, so the sample shows the event, not a before and after comparison. The three flagged documents are the kind the kit marks as possibly outdated. Everything in the graph is still a machine draft, and the alert is a prompt to look again, not a legal conclusion. Email alerts are planned during early access; today the notice appears in the app.',
 };
@@ -289,9 +288,9 @@ export const CONTROL = {
   items: ([
     { id: 'approval', title: 'Nothing leaves without a person\'s approval', body: 'Drafts are drafts. An owner or admin approves answers and documents, and unapproved rows stay empty in the export or say "[Pending]". The bulk action that approves high-confidence answers skips any with gaps or without citations.', icon: 'check' },
     { id: 'evidence', title: 'Answers cite only your own evidence', body: 'A draft may use only your approved, unexpired evidence. If none supports an answer, the row says "Needs input" and names what is missing. Unsupported certification claims are filtered out of drafts.', icon: 'file' },
-    { id: 'cited', title: 'Every answer shows its sources', body: 'Each draft carries citations to the documents it used, a confidence level and its gaps, so a reviewer can open the source and check the answer in seconds.', icon: 'link' },
+    { id: 'cited', title: 'Every answer shows its sources', body: 'Each draft carries citations to the documents it used, a confidence level and its gaps, so a reviewer can open the source and check the answer.', icon: 'link' },
     { id: 'audit', title: 'An audit trail of who did what', body: 'The log records approvals, publishing, exports, access decisions and member changes. Roles are owner, admin, editor and viewer, and only an owner or admin can approve and publish.', icon: 'clipboard' },
-    { id: 'separate', title: 'Organisations are kept apart', body: 'Each request re-checks that you belong to the organisation and what your role allows, so one customer of the kit cannot see another\'s workspace.', icon: 'lock' },
+    { id: 'separate', title: 'Organisations are kept apart', body: 'Each request re-checks that you belong to the organisation and what your role allows, which keeps organisations apart.', icon: 'lock' },
     { id: 'shared', title: 'What leaves your workspace, and what never does', body: 'Gated documents go only to people an admin has approved, through a signed link that expires. When live drafting is on, the evidence excerpts needed for an answer are sent to an external AI provider, and the agreement settles what the provider may do with them. The product has no function that trains a model on your content. Your evidence is not published unless you put it on the trust page.', icon: 'shield' },
     { id: 'limits', title: 'What the kit does not do yet', body: 'There is no single sign-on and no multi-factor sign-in yet. Email alerts are planned. The kit does not certify anything, does not give a legal opinion, and cannot make an answer true: if the evidence is wrong, a cited answer is wrong too.', icon: 'alert' },
   ] as DeliverableItem[]),
@@ -310,13 +309,15 @@ export const PLANS = {
     priceNote: VAT_NOTE,
     availability: 'early',
     includes: [
-      'Your workspace, with a profile for each AI product, set up with you.',
-      'Classification across your markets and a comply once control plan.',
-      'Help getting your evidence into the library, tagged to controls, and a code scan.',
-      'The first questionnaire imported, drafted, reviewed and exported with you.',
-      'A first version of your trust page.',
+      'Workspace set-up for a product.',
+      'Classification across your markets, with a comply once control plan.',
+      'Evidence library and code scan.',
+      'Readiness score and gaps to close.',
+      'Questionnaire answers.',
+      'Generated documents.',
+      'A first trust page.',
     ],
-    delivery: 'Set up together with us. We agree the scope and the time it takes with you in writing before we start, because both depend on the number of products and the state of your documents.',
+    delivery: 'The price is for a product. The exact scope and duration are agreed in writing at onboarding.',
     featured: true,
     cta: { subject: SUBJECT, label: 'Join early access', event: 'trust-kit-plan-readiness' },
   } as PriceCardContent,
@@ -329,13 +330,11 @@ export const PLANS = {
     priceNote: VAT_NOTE,
     availability: 'early',
     includes: [
-      'A "What changed" view for each product when a new graph version is applied.',
-      'Notifications, and documents flagged as possibly outdated, so you know what to re-check.',
-      'A pointer to which classifications and documents to re-check after each change.',
-      'Your trust page kept in step with your approved documents.',
-      'Email alerts once they exist; they are planned during early access.',
+      'Alerts when rules change: a "What changed" view per product, a notification and documents flagged as possibly outdated. Email alerts are planned during early access.',
+      'Re-checks: you see which classifications and documents to look at again after each change.',
+      'Trust page: update the documents you publish after each re-check.',
     ],
-    delivery: 'Runs inside the same workspace after the Readiness Pack. Cancellation and notice terms are agreed in writing.',
+    delivery: 'Cancellation and notice terms are agreed in writing.',
     cta: { subject: SUBJECT, label: 'Join early access', event: 'trust-kit-plan-current' },
   } as PriceCardContent,
   partners: {
@@ -348,7 +347,7 @@ export const PLANS = {
 
 **Data.** ${cap(DATA_HOSTING_NOTE)}. Provider, region and retention are written into that agreement, and ${NDA_NOTE}.
 
-**Money.** Invoices are ${PAYMENT_NOTE}, and ${VAT_NOTE}. Send a question and ${RESPONSE_TIME_NOTE}. All offers side by side are on the [pricing page](/pricing).`,
+**Money.** Payment: ${PAYMENT_NOTE}; ${VAT_NOTE}. Send a question and ${RESPONSE_TIME_NOTE}. All offers side by side are on the [pricing page](/pricing).`,
   },
 };
 
@@ -367,7 +366,7 @@ export const FAQ: FaqItem[] = [
   { id: 'accuracy', category: 'Answers and evidence', q: 'How accurate are the drafts?',
     a: 'They are only as good as your evidence, and they can still misread it. We do not quote an accuracy figure, because it would depend on your documents. The safeguards are citations you can open, a confidence level, gaps shown on the row, and the rule that a person approves every answer.' },
   { id: 'accepted', category: 'Answers and evidence', q: 'Will my customer accept the answers?',
-    a: 'We cannot promise that. The kit helps you answer faster and with sources, but the customer decides what it needs. A well-cited answer and an honest "not yet, and here is the plan" are usually easier for a reviewer to work with than a vague one.' },
+    a: 'We cannot promise that. The kit helps you answer faster and with sources, but the customer decides what it needs.' },
 
   // Code scan
   { id: 'scan', category: 'Code scan', q: 'Is the code scan safe, and what does it access?',
@@ -383,7 +382,7 @@ export const FAQ: FaqItem[] = [
   { id: 'where-stored', category: 'Data and AI provider', q: 'Where is our data stored?',
     a: `${cap(DATA_HOSTING_NOTE)}. We do not state a hosting region on this page, so ask before you upload anything and get the answer in the agreement. ${cap(NDA_NOTE)}.` },
   { id: 'leave', category: 'Data and AI provider', q: 'Can we export everything and leave?',
-    a: 'Approved answers export into your customer\'s own XLSX or CSV, documents export as Markdown or DOCX or print to PDF, and the AI-BOM is a JSON file you keep. We have not described a one-click export of a whole workspace, so if that matters to you, ask before you start and we will tell you what is available and what the agreement says about deletion.' },
+    a: 'Today you can export approved answers into your customer\'s own XLSX or CSV file, documents as Markdown or DOCX or by printing to PDF, and the AI-BOM as a JSON file. Ask before you start about a full export of everything and about deletion; we agree both in writing.' },
 
   // Trust page
   { id: 'access', category: 'Trust page', q: 'Who can see gated documents, and how is access granted and logged?',
@@ -405,15 +404,15 @@ export const FAQ: FaqItem[] = [
   { id: 'team', category: 'Team and access', q: 'Can my team collaborate, and with which roles?',
     a: 'Yes. There are four roles: owner, admin, editor and viewer. Only an owner or admin approves and publishes. There is no single sign-on and no multi-factor sign-in yet. Each request re-checks your membership and role, and organisations are kept separate.' },
   { id: 'import-register', category: 'Team and access', q: 'How does importing from the Observatory register work?',
-    a: 'In [My AI register](/register), open the Backup menu and choose "Export for AI Trust Kit". The browser downloads `trust-kit-import.json`. Import that file in the kit, and the systems you listed become product profiles. The import reports warnings and any systems it skipped, so you know what to fix by hand.' },
+    a: 'In [My AI register](/register), open the Backup menu and choose "Export for AI Trust Kit". The Backup menu appears once you have added at least one system. The browser downloads `trust-kit-import.json`. Import that file in the kit, and the systems you listed become product profiles. The import reports warnings and any systems it skipped, so you know what to fix by hand.' },
 
   // Early access and pricing
   { id: 'early-access', category: 'Early access and pricing', q: 'What does early access mean, and when is general availability?',
     a: 'It means the kit works, but it has not been opened to the public, and we onboard each company personally. There is no self-serve sign-up. We have no general availability date to give you, and we would rather say so than invent one. Some features are planned and not built, such as email alerts and EU hosting.' },
   { id: 'pricing', category: 'Early access and pricing', q: 'What does it cost, and can I cancel?',
-    a: `The Readiness Pack is from ${fmtEur(TRUSTKIT_PACK_PRICE)} one-off, and Keep Current is ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month. ${FOUNDING_PRICE_NOTE}, and ${VAT_NOTE}. Invoices are ${PAYMENT_NOTE}. Cancellation and notice terms are agreed in writing before you start. See the [pricing page](/pricing) for all offers.` },
+    a: `The Readiness Pack is from ${fmtEur(TRUSTKIT_PACK_PRICE)} one-off, and Keep Current is ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month. ${FOUNDING_PRICE_NOTE}, and ${VAT_NOTE}. Payment: ${PAYMENT_NOTE}. Cancellation and notice terms are agreed in writing before you start. See the [pricing page](/pricing) for all offers.` },
   { id: 'assessment-first', category: 'Early access and pricing', q: 'Should I start with the assessment or the kit?',
-    a: 'If you first need to know which rules apply to your products, the [Cross-market Applicability Assessment](/services/assessment) gives you a written report that we deliver. If a customer questionnaire is already waiting, the kit is the faster route. They share the same graph, so the work in one carries over to the other.' },
+    a: 'If you first need to know which rules apply to your products, the [Cross-market Applicability Assessment](/services/assessment) gives you a written report that we deliver. If a customer questionnaire is already waiting, the kit is the offer built for it. Ask us which fits and we will say honestly.' },
 ];
 
 export const BAND = {

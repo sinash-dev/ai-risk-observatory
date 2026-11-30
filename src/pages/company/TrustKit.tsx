@@ -52,7 +52,8 @@ export function ChangeAlertSample({ demo }: { demo: Demo }) {
             <ReviewBadge status={event?.reviewStatus ?? demo.reviewStatus} />
           </p>
           <p className="fp-trustkit-alert-title">{lead.title}</p>
-          <p>For {system.name} (a fictional product, the demo profile used across this website).</p>
+          <p>{CHANGE_ALERT.intro}</p>
+          <p>Shown for {system.name}, a fictional product: its profile is the demo profile used across this website, not Lumen Chat's.</p>
           <dl className="fp-trustkit-dates">
             <div><dt>Recorded in the graph</dt><dd>{fmtDate(lead.date)}</dd></div>
             {lead.effectiveDate && <div><dt>Effective date</dt><dd>{fmtDate(lead.effectiveDate)}</dd></div>}
@@ -60,11 +61,11 @@ export function ChangeAlertSample({ demo }: { demo: Demo }) {
           </dl>
           <p>{lead.summary}</p>
           {lead.sourceUrl && <p><a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer">Official source</a></p>}
-          <p className="fp-trustkit-sub">Documents flagged as possibly outdated</p>
+          <p className="fp-trustkit-label">Documents flagged as possibly outdated</p>
           <ul className="fp-trustkit-flag">{CHANGE_ALERT.flagged.map((d) => <li key={d}>{d}</li>)}</ul>
           {others.length > 0 && (
             <>
-              <p className="fp-trustkit-sub">Other changes that touch this profile</p>
+              <p className="fp-trustkit-label">Other changes that touch this profile</p>
               <ul className="fp-trustkit-more">
                 {others.map((c) => <li key={c.id}>{kindLabel(c.kind)}: {c.title} ({c.shortName}, {fmtDate(c.date)})</li>)}
               </ul>
