@@ -11,6 +11,7 @@ import type {
   GraphBundle,
   GraphChange,
   GraphControl,
+  GraphEvidenceType,
   GraphInstrument,
   GraphMapping,
   GraphObligation,
@@ -18,7 +19,7 @@ import type {
 
 export { REVIEWED, reviewLabel } from './graphCore';
 export { FW_INSTRUMENTS, NOT_IN_GRAPH } from './graphMap';
-export type { Deadline, GraphBundle, GraphChange, GraphControl, GraphInstrument, GraphMapping, GraphObligation };
+export type { Deadline, GraphBundle, GraphChange, GraphControl, GraphEvidenceType, GraphInstrument, GraphMapping, GraphObligation };
 
 const bundle = bundleJson as unknown as GraphBundle;
 
@@ -36,6 +37,10 @@ export function obligationsFor(instrumentId: string): GraphObligation[] {
 
 export function controls(): GraphControl[] {
   return bundle.controls;
+}
+
+export function evidenceTypes(): GraphEvidenceType[] {
+  return bundle.evidenceTypes ?? [];
 }
 
 export function mappingsFor(controlId: string): GraphMapping[] {

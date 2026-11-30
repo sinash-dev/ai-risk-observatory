@@ -39,17 +39,35 @@ export const FORM_PROCESSOR: string = '';
 /** Name of the newsletter service chosen by the operator. Shown on the privacy text when set. */
 export const NEWSLETTER_PROCESSOR: string = '';
 
+/*
+ * For companies: prices and operational statements. The pages read them from here, so edit them here only.
+ * Owner: please confirm every value. The wording is deliberately cautious.
+ */
+export const ASSESSMENT_PRICE_FROM = 3000;
+export const TRUSTKIT_PACK_PRICE = 1500;
+export const TRUSTKIT_MONTHLY_PRICE = 199;
+export const API_PILOT_PRICE_FROM = 5000;
+export const API_ANNUAL_RANGE = '10,000–30,000';
+export const CURRENCY = '€';
+export const FOUNDING_PRICE_NOTE = "Founding prices for early customers; we'll confirm validity when you get in touch";
+export const ASSESSMENT_TYPICAL_DURATION = 'typically 2–3 weeks from intake to report, depending on the number of systems';
+export const RESPONSE_TIME_NOTE = 'we usually reply within two working days';
+export const DATA_HOSTING_NOTE = 'EU hosting is planned for general availability; during early access we agree data handling with you in writing';
+export const NDA_NOTE = "we're happy to sign a mutual NDA before you share details";
+export const PAYMENT_NOTE = 'invoiced in euros; payment terms agreed in writing';
+export const VAT_NOTE = 'prices exclude VAT';
+
 /** Founding prices in euro, shown on /pricing. null means "on request". */
 export const PRICING = {
   currency: 'EUR',
-  assessmentFrom: 3000,
-  trustKitReadinessFrom: 1500,
-  trustKitKeepCurrentMonthly: 199,
+  assessmentFrom: ASSESSMENT_PRICE_FROM,
+  trustKitReadinessFrom: TRUSTKIT_PACK_PRICE,
+  trustKitKeepCurrentMonthly: TRUSTKIT_MONTHLY_PRICE,
   api: null,
 } as const;
 
 /** "€3,000" */
-export const fmtEur = (n: number) => '€' + n.toLocaleString('en-GB');
+export const fmtEur = (n: number) => CURRENCY + n.toLocaleString('en-GB');
 
 /**
  * Where a call to action should go: the form if there is one, otherwise an email with a subject.

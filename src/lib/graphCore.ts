@@ -37,7 +37,8 @@ export interface GraphObligation {
   review: Review;
 }
 
-export interface GraphControl { id: string; name: string; description: string; category: string }
+export interface GraphControl { id: string; name: string; description: string; category: string; evidenceTypeIds?: string[] }
+export interface GraphEvidenceType { id: string; name: string; description: string; artifactKinds: string[] }
 export interface GraphMapping { obligationId: string; controlId: string; coverage: 'full' | 'partial' }
 
 export interface GraphChange {
@@ -61,6 +62,7 @@ export interface GraphBundle {
   instruments: GraphInstrument[];
   obligations: GraphObligation[];
   controls: GraphControl[];
+  evidenceTypes?: GraphEvidenceType[];
   controlMappings: GraphMapping[];
   changes: GraphChange[];
 }

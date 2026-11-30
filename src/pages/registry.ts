@@ -25,6 +25,7 @@ export const REGISTRY: Record<string, ComponentType<PageProps>> = {
   sectors: L(() => import('./Sectors')),
   team: L(() => import('./Team')),
   workshop: L(() => import('./Workshop')),
+  'for-companies': L(() => import('./company/Hub')),
   services: L(() => import('./company/Services')),
   'trust-kit': L(() => import('./company/TrustKit')),
   api: L(() => import('./company/Api')),

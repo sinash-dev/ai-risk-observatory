@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { routes } from './routes';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
-const COMPANY = ['services/assessment/', 'trust-kit/', 'api/', 'pricing/'];
+const COMPANY = ['for-companies/', 'services/assessment/', 'trust-kit/', 'api/', 'pricing/'];
 
 type Gc = { path: string; title?: string; event?: boolean };
 
@@ -44,7 +44,7 @@ test.describe('For companies pages', () => {
     });
   }
 
-  test('header menu lists the four pages', async ({ page }, info) => {
+  test('header menu lists the five pages', async ({ page }, info) => {
     await page.goto(BASE);
     await page.locator('.search-btn').waitFor();
     let scope;
@@ -57,16 +57,16 @@ test.describe('For companies pages', () => {
       await expect(btn).toHaveAttribute('aria-expanded', 'true');
       scope = page.locator('#menu-for-companies');
     }
-    for (const [name, href] of [['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']]) {
+    for (const [name, href] of [['Overview', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']]) {
       await expect(scope.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', BASE + href);
     }
-    await expect(scope.getByRole('link')).toHaveCount(4);
+    await expect(scope.getByRole('link')).toHaveCount(5);
   });
 
-  test('the footer lists the four pages too', async ({ page }) => {
+  test('the footer lists the five pages too', async ({ page }) => {
     await page.goto(BASE);
     const nav = page.locator('footer').getByRole('navigation', { name: 'For companies' });
-    await expect(nav.getByRole('link')).toHaveCount(4);
+    await expect(nav.getByRole('link')).toHaveCount(5);
   });
 
   test('pricing shows the founding prices in a captioned table', async ({ page }) => {

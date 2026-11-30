@@ -66,7 +66,7 @@ describe('Enquire', () => {
 });
 
 describe('company routes', () => {
-  const paths = ['/services/assessment', '/trust-kit', '/api', '/pricing'];
+  const paths = ['/for-companies', '/services/assessment', '/trust-kit', '/api', '/pricing'];
   it('are in the nav group, live paths and static pages', () => {
     expect(liveNav('companies').map((n) => n.path)).toEqual(paths);
     for (const p of paths) {

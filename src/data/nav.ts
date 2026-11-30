@@ -19,6 +19,7 @@ export const NAV: NavItem[] = [
   { path: '/crosswalk', label: 'Controls crosswalk', desc: 'Controls mapped across ten frameworks', group: 'tools' },
   { path: '/toolkit', label: 'Toolkit', desc: 'Templates you can download and adapt', group: 'tools' },
   { path: '/cases', label: 'Case library', desc: 'Real incidents behind the examples', group: 'tools' },
+  { path: '/for-companies', label: 'Overview', desc: 'Which offer fits you', group: 'companies' },
   { path: '/services/assessment', label: 'Cross-market assessment', desc: 'Which rules may apply to your AI, and which controls meet them', group: 'companies' },
   { path: '/trust-kit', label: 'AI Trust Kit', desc: 'Answer customer due-diligence questions and keep a trust page current', group: 'companies' },
   { path: '/api', label: 'Obligation Graph API', desc: 'AI obligations across jurisdictions, as versioned data', group: 'companies' },
@@ -28,5 +29,5 @@ export const NAV: NavItem[] = [
   { path: '/updates', label: 'Site updates', desc: 'News about this site', group: 'about' },
 ];
 /** Paths of the top-level pages that exist (must match STATIC_PAGES; checked by the integrity test). */
-export const LIVE_PATHS = ['/', '/start', '/register', '/sectors', '/team', '/workshop', '/rules', '/compare', '/basics', '/classify', '/cases', '/crosswalk', '/toolkit', '/tracks', '/quiz', '/certificate', '/glossary', '/services/assessment', '/trust-kit', '/api', '/pricing', '/about', '/changes', '/updates'];
+export const LIVE_PATHS = ['/', '/start', '/register', '/sectors', '/team', '/workshop', '/rules', '/compare', '/basics', '/classify', '/cases', '/crosswalk', '/toolkit', '/tracks', '/quiz', '/certificate', '/glossary', '/for-companies', '/services/assessment', '/trust-kit', '/api', '/pricing', '/about', '/changes', '/updates'];
 export const liveNav = (group?: NavItem['group']) => NAV.filter((n) => (!group || n.group === group) && LIVE_PATHS.includes(n.path));
