@@ -61,7 +61,7 @@ export const FOUNDING_SECTION = {
     { id: 'currency', title: 'Euro', body: `Every price on this page is in euro (${CURRENCY}).`, icon: 'globe' },
     { id: 'vat', title: 'VAT', body: `${VAT} Your quote shows how tax is treated for your company.`, icon: 'file' },
     { id: 'invoice', title: 'Invoice', body: `${PAYMENT} Nothing on this site takes a payment.`, icon: 'clipboard' },
-    { id: 'from', title: '"From" means a starting point', body: 'A starting price is the starting point; the final price is in your written quote. The section on what moves a price says what changes it.', icon: 'chart' },
+    { id: 'from', title: '"From" means a starting point', body: 'A starting price is where we begin; the final price is in your written quote. The section on what moves a price says what changes it.', icon: 'chart' },
   ] as DeliverableItem[],
 };
 
@@ -413,7 +413,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'what-from', category: 'Prices', q: 'What does "from" mean in a price?',
-    a: 'It means the starting point; the final price is in your written quote. For the assessment it moves with the number of systems and markets; for the API it moves with the endpoints, the rate limits and how you use the data. The section on what moves a price lists the factors, and your written quote states the result.',
+    a: 'It is where pricing begins; the final price is in your written quote. For the assessment it moves with the number of systems and markets; for the API it moves with the endpoints, the rate limits and how you use the data. The section on what moves a price lists the factors, and your written quote states the result.',
   },
   {
     id: 'api-on-request', category: 'Prices', q: 'Why is the API price "on request"?',
