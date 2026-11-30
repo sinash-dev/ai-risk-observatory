@@ -37,7 +37,7 @@ describe('pricing content', () => {
   it('fills every process step: who, what, prepare, duration, output', () => {
     for (const s of [...QUOTE_SECTION.steps, ...PILOT_SECTION.steps]) {
       expect(['you', 'us', 'together']).toContain(s.who);
-      for (const k of ['title', 'what', 'prepare', 'duration', 'output'] as const) expect(s[k].trim().length, `${s.id}.${k}`).toBeGreaterThan(3);
+      for (const k of ['title', 'what', 'prepare', 'duration', 'output', 'details'] as const) expect((s[k] ?? '').trim().length, `${s.id}.${k}`).toBeGreaterThan(3);
     }
     expect(QUOTE_SECTION.steps.length).toBeGreaterThanOrEqual(5);
     expect(PILOT_SECTION.steps.length).toBeGreaterThanOrEqual(5);
