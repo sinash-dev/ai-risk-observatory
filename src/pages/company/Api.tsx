@@ -8,7 +8,7 @@ import { useDemo } from '../../components/companies/viz/useDemo';
 import { ReviewBadge } from '../../components/ReviewBadge';
 import { fmtDate } from '../../data/site';
 import {
-  ACCESS, BAND, CALLS, COVERAGE, DATA, FAQ, FORMATS, HERO, NLA_NOTE, SOUNDS, STEPS, STORY, TERMS, TOC, TRAIL, UPDATES, WHO,
+  ACCESS, ACCESS_LABEL, BAND, CALLS, COVERAGE, DATA, FAQ, FAQ_SECTION, FORMATS, HERO, NLA_NOTE, SOUNDS, STEPS, STORY, STORY_SECTION, TERMS, TOC, TRAIL, UPDATES, UPDATES_FRAME, WHO,
 } from '../../data/companies/api';
 import { API_DISCLAIMER } from '../../lib/companiesDemo';
 import type { ApiExample, Demo, Json } from '../../lib/companiesDemo';
@@ -46,11 +46,13 @@ export function requestText(ex: Pick<ApiExample, 'method' | 'path' | 'body'>, he
 }
 
 /** Which tab a key press moves to, or null when the key does nothing. Arrow keys wrap. */
-export function nextTab(key: string, current: number, count: number): number | null {
+export function nextTab(key: string, current: number, count: number, rtl = false): number | null {
   if (count <= 0) return null;
+  const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const back = rtl ? 'ArrowRight' : 'ArrowLeft';
   switch (key) {
-    case 'ArrowRight': case 'ArrowDown': return (current + 1) % count;
-    case 'ArrowLeft': case 'ArrowUp': return (current - 1 + count) % count;
+    case fwd: case 'ArrowDown': return (current + 1) % count;
+    case back: case 'ArrowUp': return (current - 1 + count) % count;
     case 'Home': return 0;
     case 'End': return count - 1;
     default: return null;
@@ -112,7 +114,7 @@ export function ApiExampleTabs({ demo }: { demo: Demo }) {
   const draft = reviewLabel(demo.reviewStatus) !== null;
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const n = nextTab(e.key, i, items.length);
+    const n = nextTab(e.key, i, items.length, getComputedStyle(e.currentTarget).direction === 'rtl');
     if (n === null) return;
     e.preventDefault();
     setActive(n);
@@ -142,7 +144,7 @@ export function ApiExampleTabs({ demo }: { demo: Demo }) {
       </div>
       {items.map((it, i) => {
         const ex = exampleFor(demo, it.id);
-        const notes = ex ? [...liveNotes(it.id, demo, ex), ...it.tells, ...demoNotes(ex)] : it.tells;
+        const notes = ex ? [...liveNotes(it.id, demo, ex), ...it.tells] : it.tells;
         return (
           <div key={it.id} role="tabpanel" id={`${uid}-panel-${it.id}`} aria-labelledby={`${uid}-tab-${it.id}`} hidden={active !== i} className="fp-api-panel">
             <h3 className="fp-api-h">{it.title}</h3>
@@ -154,7 +156,7 @@ export function ApiExampleTabs({ demo }: { demo: Demo }) {
                 icon="window"
                 draft={draft}
                 noteTitle={CALLS.readTitle}
-                note={<ul className="fp-api-tells">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+                note={<ul className="fp-api-tells">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
               >
                 <p className="fp-api-disc" role="note">{demo.apiExamples?.disclaimer ?? API_DISCLAIMER}</p>
                 <p className="fp-api-label">{CALLS.requestLabel}</p>
@@ -167,7 +169,7 @@ export function ApiExampleTabs({ demo }: { demo: Demo }) {
                 <GraphMissingNote />
                 <p className="fp-api-disc" role="note">{API_DISCLAIMER}</p>
                 <p className="fp-api-label">{CALLS.readTitle}</p>
-                <ul className="fp-api-tells">{it.tells.map((n) => <li key={n}>{n}</li>)}</ul>
+                <ul className="fp-api-tells">{it.tells.map((n, k) => <li key={k}>{n}</li>)}</ul>
               </div>
             )}
           </div>
@@ -209,10 +211,10 @@ export function ApiUpdatesSection({ demo }: { demo: Demo }) {
         </ol>
         <p>{UPDATES.cadence}</p>
         <SampleOutputFrame
-          title="Versions and change events for the example profile"
+          title={UPDATES_FRAME.title}
           icon="calendar"
           draft={!demo.isPlaceholder && reviewLabel(demo.reviewStatus) !== null}
-          note={<p>Each graph version is a dated snapshot. Change events are the records that sit between snapshots. The marked event moved a date for the example profile.</p>}
+          note={<p>{UPDATES_FRAME.note}</p>}
         >
           <VersionTimeline versions={demo.versions} events={demo.changes} movedDate={demo.movedDate} isPlaceholder={demo.isPlaceholder} />
         </SampleOutputFrame>
@@ -224,6 +226,8 @@ export function ApiUpdatesSection({ demo }: { demo: Demo }) {
 export function ApiCoverageSection({ demo }: { demo: Demo }) {
   const rows = demo.coverage;
   const total = rows.reduce((n, r) => n + r.obligationCount, 0);
+  const split = new Map<string, number>();
+  for (const r of rows) for (const x of r.reviewSplit) split.set(x.status, (split.get(x.status) ?? 0) + x.count);
   return (
     <OfferSection id={COVERAGE.id} title={COVERAGE.title} lead={COVERAGE.lead}>
       <div className="fp-api-stack">
@@ -263,7 +267,7 @@ export function ApiCoverageSection({ demo }: { demo: Demo }) {
                 ))}
               </tbody>
               <tfoot>
-                <tr><th scope="row">{COVERAGE.totalLabel}</th><td></td><td></td><td className="fp-api-num">{total}</td><td></td></tr>
+                <tr><th scope="row">{COVERAGE.totalLabel}</th><td></td><td></td><td className="fp-api-num">{total}</td><td><ul className="fp-api-split">{[...split.entries()].map(([st, n]) => <li key={st}>{n} {st.replace(/_/g, ' ')}</li>)}</ul></td></tr>
               </tfoot>
             </table>
           </div>
@@ -307,7 +311,7 @@ export default function Api() {
         </div>
       </OfferSection>
 
-      <OfferSection id="story" title="Example story" lead="One way a vendor could use the API. The company is fictional.">
+      <OfferSection id={STORY_SECTION.id} title={STORY_SECTION.title} lead={STORY_SECTION.lead}>
         <StoryCard story={STORY} />
       </OfferSection>
 
@@ -321,13 +325,13 @@ export default function Api() {
 
       <OfferSection id={ACCESS.id} title={ACCESS.title} lead={ACCESS.lead}>
         <div className="fp-api-stack">
-          <ProcessTimeline steps={STEPS} idPrefix="access" label="Steps to API access" />
+          <ProcessTimeline steps={STEPS} idPrefix="access" label={ACCESS_LABEL} />
           <h3 className="fp-api-h">{ACCESS.priceTitle}</h3>
           <RichText text={ACCESS.priceBody} />
         </div>
       </OfferSection>
 
-      <OfferSection id="faq" title="Frequently asked questions" lead="Short answers to what developers and legal teams ask first.">
+      <OfferSection id={FAQ_SECTION.id} title={FAQ_SECTION.title} lead={FAQ_SECTION.lead}>
         <div className="fp-api-stack">
           <FaqAccordion items={FAQ} />
           <NotLegalAdvice>{NLA_NOTE}</NotLegalAdvice>

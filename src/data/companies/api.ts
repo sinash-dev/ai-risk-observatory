@@ -90,7 +90,7 @@ export const DATA = {
     { id: 'version', title: 'Version', body: 'A numbered snapshot of the whole graph. Versions are numbered by calendar and never edited after release, so a result can always be traced to the data that produced it.' },
   ] as DeliverableItem[],
   reviewTitle: 'Review status',
-  reviewLead: 'Each obligation, control mapping and change event carries a review status. It tells you how far to trust the item without opening the source.',
+  reviewLead: 'Each instrument, obligation and change event carries a review status. It tells you how far to trust the item without opening the source.',
   review: [
     { id: 'machine_draft', title: 'Machine draft', body: 'Written with AI help and not yet checked by a person. Everything in the current snapshot is at this level, and the site shows it as "Draft – not yet reviewed". Treat each item as a pointer to the source, not as the answer.' },
     { id: 'human_reviewed', title: 'Human reviewed', body: 'A person has compared the item with its source and corrected it where needed. No item has this status yet.' },
@@ -122,7 +122,7 @@ export const STORY: StoryContent = {
 export const CALLS = {
   id: 'calls',
   title: 'Example calls',
-  lead: 'Four calls, shown with real responses built from the current graph snapshot, so the ids and dates are real. They use the fictional company Brightpath Talent AI as the caller.',
+  lead: 'Four example calls. The responses are built from the current graph snapshot, so the ids and dates are real, but a running service did not return them. The caller is the fictional company Brightpath Talent AI.',
   disclaimerNote: 'Early-access API: paths and fields may change before they settle.',
   tabListLabel: 'Example API calls',
   requestLabel: 'Request',
@@ -157,7 +157,7 @@ export const CALLS = {
         'Each duty is either in effect or upcoming on the date you asked about.',
         'Every duty comes with its reasons: the market and the role that matched. If a duty is missing, the profile did not match, and you can see why.',
         'The summary counts all applicable duties, even though the example shows only a few.',
-        'The profile is a structured description of one system, not a legal assessment.',
+        'The profile is a structured description of one system, Brightpath Screen, a product of Brightpath Talent AI. It is not a legal assessment.',
       ],
     },
     {
@@ -178,7 +178,7 @@ export const CALLS = {
       tab: 'Change feed',
       title: 'Read the newest change events',
       question: 'What has changed lately?',
-      general: 'The change feed lists change events, newest first. It comes as JSON and as RSS, the format feed readers use. You poll it on a schedule you choose and compare it with what you last saw. We are not describing webhooks (calls that push to your system), because they are not part of what has been confirmed.',
+      general: 'The change feed lists change events, newest first. It comes as JSON and as RSS, the format feed readers use. You poll it on a schedule you choose and compare it with what you last saw.',
       tells: [
         'Events are sorted newest first, so you can stop reading at the last event you have already seen.',
         'Each event names its law, its kind (adopted, delayed, amended and so on) and its source.',
@@ -212,7 +212,7 @@ export const COVERAGE = {
   head: { instrument: 'Instrument', jurisdiction: 'Jurisdiction', kind: 'Binding or voluntary', count: 'Obligations', review: 'Review status' },
   binding: 'Binding',
   voluntary: 'Voluntary',
-  totalLabel: 'All instruments',
+  totalLabel: 'Total obligations (duties, not distinct laws)',
   placeholder: 'The coverage table appears once the snapshot is synced. It lists each instrument with its obligation count and review status.',
   after: 'Which jurisdictions come next is agreed with pilot customers. Ask what you need and we will tell you whether it is planned.',
 };
@@ -266,10 +266,10 @@ export const STEPS: ProcessStep[] = [
     id: 'pilot',
     title: 'Pilot key and sample data',
     who: 'us',
-    what: 'We issue a pilot key (a bearer key), send the OpenAPI description and sample calls, and point you to a bundle of the current snapshot.',
+    what: 'We issue a pilot key (a bearer key), and send the OpenAPI description and sample data. The pilot can include sample calls and a bundle of the current snapshot, if agreed in the scope.',
     prepare: 'A named technical contact, and a safe place to store the key.',
     duration: 'Set with you in the scope. The key is issued once the pilot terms are agreed.',
-    output: 'A working key, the API description and sample requests you can run straight away.',
+    output: 'A working key, the API description and sample data you can run straight away.',
     details: `A pilot starts from ${pilot}. The key is for evaluation. Rate limits are set per licence, and the pilot limits are written into the pilot terms.`,
   },
   {
@@ -309,10 +309,10 @@ export const NLA_NOTE = 'The data is structured information to help you prepare 
 export const FAQ: FaqItem[] = [
   { id: 'formats', category: 'Data and formats', q: 'Which formats does the API return?', a: 'Endpoints answer in JSON and the service is described by an OpenAPI 3.1 file. Exports come as JSON, CSV and an OSCAL control catalogue, and there is a download of the full bundle. Change feeds come as RSS and JSON. [Formats](#formats) explains each.' },
   { id: 'updates', category: 'Data and formats', q: 'How often is the data updated?', a: 'We aim to publish updates soon after an official change, but this is a target, not a guarantee. The pace depends on when the source publishes and on how long review takes. The change feed shows what has changed, and the licence sets what you can rely on.' },
-  { id: 'review-status', category: 'Data and formats', q: 'What does the review status mean?', a: 'It says how far a person has checked an item. A machine draft was written with AI help and has not been checked. Human reviewed means a person compared it with the source. Expert verified means a subject expert signed it off. Everything in the current snapshot is a machine draft, and each response carries the status so your product can show it.' },
+  { id: 'review-status', category: 'Data and formats', q: 'What does the review status mean?', a: 'It says how far a person has checked an item. A machine draft was written with AI help and has not been checked. Human reviewed means a person compared it with the source. Expert verified means a subject expert signed it off. Everything in the current snapshot is a machine draft, and items in a response carry their status, so your product can show it.' },
   { id: 'history', category: 'Data and formats', q: 'Can I get historical versions?', a: 'Yes, as a design principle: versions are numbered by calendar and never edited, and you can ask for the rules as they stood on a given date. The snapshot on this site holds one version, so history builds up from here. Ask about the versions available when you request access.' },
   { id: 'offline', category: 'Data and formats', q: 'Can I get the data offline?', a: 'Yes. The full bundle is a single download of the graph for a chosen version, which you can load into your own database or work with without network access. The licence still sets what you may do with it.' },
-  { id: 'feed-push', category: 'Data and formats', q: 'Is there a push notification when something changes?', a: 'We are not describing webhooks, because they are not part of what has been confirmed. The change feed is something you read on a schedule you choose, as RSS or JSON. A scheduled job that compares it with the last event you saw is enough.' },
+  { id: 'feed-push', category: 'Data and formats', q: 'Is there a push notification when something changes?', a: 'The API has no push notifications. You read the change feed on a schedule. It comes as RSS or JSON, and a scheduled job that compares it with the last event you saw is enough.' },
   { id: 'attribution', category: 'Licence and use', q: 'Do I have to credit the source?', a: 'Attribution rules are set in the licence, so we cannot give a general answer here. The wording is agreed with you before production. Showing the review status and a link to the official source next to each rule is good practice either way.' },
   { id: 'embed', category: 'Licence and use', q: 'Can we embed the data in a commercial product?', a: 'That is the main use case, and it is set out in the licence. The licence says where the data may be shown, whether you may resell or redistribute it, and for how long. Tell us how you plan to show it when you ask for access, so the terms fit your product.' },
   { id: 'licence-basics', category: 'Licence and use', q: 'What does the data licence cover?', a: 'A licence is the written agreement for use of the data. For this API it covers the formats you get, where you may show them, rate limits, attribution, the term and what happens at its end. It is agreed per customer.' },
@@ -321,11 +321,11 @@ export const FAQ: FaqItem[] = [
   { id: 'legal-advice', category: 'Coverage', q: 'Is this legal advice?', a: 'No. The data is structured information, drafted with AI help, to prepare decisions. The review status on each item shows how far it has been checked, and no item has been signed off by a lawyer. Where you need a legal opinion, ask a qualified lawyer, and use the source link on each item to give them the original text.' },
   { id: 'accuracy', category: 'Coverage', q: 'How accurate is the data?', a: 'We cannot give a figure, and we would be wary of anyone who did. Every item is a machine draft today, so errors are possible. That is why each item carries a source link and a review status. Treat the API as a fast pointer to the right source, and have a person check what matters.' },
   { id: 'support', category: 'Getting access', q: 'What support do I get?', a: 'During the pilot you can reach us directly with questions and data problems. Support hours and any response commitments for production are agreed in the licence, and we do not state them here. Before that, ' + RESPONSE_TIME_NOTE + '.' },
-  { id: 'evaluate', category: 'Getting access', q: 'How can I evaluate it before buying?', a: 'Start with this website: the [register](/register), [classifier](/classify), [crosswalk](/crosswalk) and [changes](/changes) pages show the same data in human-readable form. Then ask for a pilot, which gives you a key, the API description and a bundle of the current snapshot. The pilot starts from ' + pilot + '.' },
+  { id: 'evaluate', category: 'Getting access', q: 'How can I evaluate it before buying?', a: 'Start with this website: the [register](/register), [classifier](/classify), [crosswalk](/crosswalk) and [changes](/changes) pages show the same data in human-readable form. Then ask for a pilot, which gives you a key, the API description and sample data. It can include a bundle of the current snapshot, if agreed in the scope. The pilot starts from ' + pilot + '.' },
   { id: 'self-serve', category: 'Getting access', q: 'Can I sign up and get a key myself?', a: 'Not yet. The API is in early access, and we onboard each customer personally so that we can check the use case, agree the scope and learn what is missing. There is no public sign-up page.' },
   { id: 'cost', category: 'Getting access', q: 'How much does it cost?', a: `A pilot starts from ${pilot}, and an annual licence is typically in the range of ${annual}. ${cap(FOUNDING_PRICE_NOTE)}. ${cap(VAT_NOTE)}. The final figure depends on formats, rate limits and use, and is written into the agreement.` },
   { id: 'data-protection', category: 'Getting access', q: 'Does the API process my users\' personal data?', a: 'The graph holds rules, not personal data. The applicability call takes a description of an AI system, so send facts about the system and avoid personal data about people. ' + cap(DATA_HOSTING_NOTE) + '.' },
-  { id: 'stability', category: 'Getting access', q: 'Will the endpoints change?', a: 'They can. The API is in early access, and the endpoints are confirmed during onboarding. Versions of the data are immutable, but the shape of the API can still move. We aim to tell you before a change, and the licence sets how long an endpoint stays available.' },
+  { id: 'stability', category: 'Getting access', q: 'Will the endpoints change?', a: 'They can. The API is in early access, and the endpoints are confirmed during onboarding. Versions of the data are immutable, but the shape of the API can still move. We aim to tell you before a change. The licence is where any commitment about endpoint changes is agreed.' },
 ];
 
 export const BAND = {
@@ -345,3 +345,11 @@ export const BAND = {
 
 /** Internal paths used in this file, for the link test. */
 export const OTHER_LINKS = ['/for-companies', '/pricing', '/register', '/classify', '/crosswalk', '/changes', '/rules'];
+
+export const STORY_SECTION = { id: 'story', title: 'Example story', lead: 'One way a vendor could use the API. The company is fictional.' };
+export const FAQ_SECTION = { id: 'faq', title: 'Frequently asked questions', lead: 'Short answers to what developers and legal teams ask first.' };
+export const ACCESS_LABEL = 'Steps to API access';
+export const UPDATES_FRAME = {
+  title: 'Versions and change events for the example profile',
+  note: 'Each graph version is a dated snapshot. Change events are the records that sit between snapshots. The marked event moved a date for the example profile.',
+};
