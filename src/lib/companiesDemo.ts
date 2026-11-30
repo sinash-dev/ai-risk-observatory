@@ -689,7 +689,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
   const first2 = [...providerAll].sort((a, b) => cmp(a.effectiveFrom, b.effectiveFrom) || cmp(a.id, b.id)).slice(0, 2);
   const listObligations: ApiExample = {
     method: 'GET',
-    path: `/v1/instruments/${act.id}/obligations?role=provider&limit=2`,
+    path: `/api/v1/obligations?instrument=${act.id}&role=provider&limit=2`,
     response: compact({
       data: first2.map((o) => ({
         id: o.id,
@@ -724,7 +724,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
   for (const o of demo.obligations) if (three.length < 3 && !three.includes(o)) three.push(o);
   const applicability: ApiExample = {
     method: 'POST',
-    path: '/v1/applicability',
+    path: '/api/v1/applicability',
     body: compact({ asOf: demo.today, profile: demo.profile }) as unknown as Json,
     response: compact({
       data: three.map((o) => ({
@@ -750,7 +750,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
   const movedChange: GraphChange | undefined = moved ? bundle.changes.find((c) => c.id === moved.changeId) : undefined;
   const change: ApiExample = {
     method: 'GET',
-    path: movedChange ? `/v1/changes/${movedChange.id}` : '/v1/changes',
+    path: movedChange ? `/api/v1/changes?instrument=${movedChange.instrumentId}&since=${movedChange.date}` : '/api/v1/changes',
     response: compact(
       movedChange
         ? {
@@ -779,7 +779,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
   const newest = [...bundle.changes].filter((c) => c.date <= demo.today).sort((a, b) => cmp(b.date, a.date) || cmp(a.id, b.id)).slice(0, 3);
   const changeFeed: ApiExample = {
     method: 'GET',
-    path: '/v1/changes?limit=3',
+    path: '/api/v1/changes',
     response: compact({
       data: newest.map((c) => ({
         id: c.id,

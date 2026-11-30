@@ -61,7 +61,7 @@ export const PROBLEM: SituationItem[] = [
 
 /* ---------- The path ---------- */
 export const JOURNEY_LEAD =
-  'Most companies move through four stages. You can enter at any of them, and you can stop after the first. The diagram shows how the offers line up with the stages; the paragraphs below say what happens in each.';
+  'The path has four stages. You can enter at any of them, and you can stop after the first. The diagram shows how the offers line up with the stages; the paragraphs below say what happens in each.';
 export const JOURNEY_HREFS = { learn: '/classify', assess: '/services/assessment', prove: '/trust-kit' } as const;
 export const JOURNEY_CAPTION =
   'Four stages from learning the rules to staying current. The Obligation Graph API sits underneath as the data layer that the stages share.';
@@ -85,7 +85,7 @@ export const JOURNEY_STAGES: DeliverableItem[] = [
     title: 'Prove: answer customers from your evidence',
     icon: 'shield',
     body:
-      'You collect evidence once, tag it to controls, and the [AI Trust Kit](/trust-kit) drafts answers to customer questionnaires that cite only that evidence. You approve every answer before it leaves, and you can publish a self-assessed trust page. The Trust Kit is in early access. The Readiness Pack is the one-off package: workspace set-up, classification, the evidence library, gaps to close, questionnaire answers, documents and a first trust page for a product.',
+      'You collect evidence once, tag it to controls, and the [AI Trust Kit](/trust-kit) drafts answers to customer questionnaires that cite only that evidence. You approve every answer before it leaves, and you can publish a self-assessed trust page. The Trust Kit is in early access. The Readiness Pack is the one-off package: workspace set-up, classification, the evidence library, gaps to close, questionnaire answers, documents and a first trust page.',
   },
   {
     id: 'stay',
@@ -339,8 +339,8 @@ export const COMPARISON: ComparisonContent = {
       label: 'Availability',
       cells: [
         '**Available now.**',
-        '**Early access.** Design partners and pilot customers are onboarded personally.',
-        '**Early access.** Design partners and pilot customers are onboarded personally.',
+        '**Early access.** Design partners and pilot partners are onboarded personally.',
+        '**Early access.** Design partners and pilot partners are onboarded personally.',
       ],
     },
     {
@@ -386,7 +386,7 @@ export const HOW_ITEMS: DeliverableItem[] = [
     title: 'How we handle what you tell us',
     icon: 'lock',
     body:
-      `We use what you share only to deliver the service you asked for. ${cap(NDA_NOTE)}. ${cap(DATA_HOSTING_NOTE)}.\n\nThe free tools on this site run in your browser and send nothing about your answers. Examples on our pages use fictional companies and are labelled as such.`,
+      `What you share is used for the service you asked for, and its handling is agreed in writing. ${cap(NDA_NOTE)}. ${cap(DATA_HOSTING_NOTE)}.\n\nThe free tools on this site run in your browser and send nothing about your answers. Examples on our pages use fictional companies and are labelled as such.`,
   },
 ];
 
@@ -398,7 +398,7 @@ export const FAQ: FaqItem[] = [
     id: 'who-we-are',
     category: 'About us',
     q: 'Who is behind these offers?',
-    a: 'We run this site and maintain the Obligation Graph behind it. We deliver the assessment ourselves and onboard early-access customers personally, so you deal with the people who do the work. This site shows no customer names or logos, and every example on it is a labelled fictional company.',
+    a: 'We run this site and maintain the Obligation Graph behind it. We deliver the assessment ourselves and onboard early-access partners personally, so you deal with the people who do the work. This site shows no customer names or logos, and every example on it is a labelled fictional company.',
   },
   {
     id: 'free-site',
@@ -428,7 +428,7 @@ export const FAQ: FaqItem[] = [
     id: 'availability',
     category: 'Choosing',
     q: 'What is available today and what is not?',
-    a: 'The assessment is available now. The AI Trust Kit and the Obligation Graph API are working versions in early access: they are not open to the public, there is no self-serve sign-up, and we onboard design partners and pilot customers personally. Every table and page says which state an offer is in.',
+    a: 'The assessment is available now. The AI Trust Kit and the Obligation Graph API are working versions in early access: they are not open to the public, there is no self-serve sign-up, and we onboard design partners and pilot partners personally. Every table and page says which state an offer is in.',
   },
   {
     id: 'legal-advice',
@@ -452,7 +452,7 @@ export const FAQ: FaqItem[] = [
     id: 'confidentiality',
     category: 'Data and confidentiality',
     q: 'How do you handle confidential information?',
-    a: `We use what you share only to deliver the service. ${cap(NDA_NOTE)}. ${cap(DATA_HOSTING_NOTE)}. The free tools on this site run in your browser and do not send your answers anywhere.`,
+    a: `What you share is used for the service you asked for, and its handling is agreed in writing. ${cap(NDA_NOTE)}. ${cap(DATA_HOSTING_NOTE)}. The free tools on this site run in your browser and do not send your answers anywhere.`,
   },
   {
     id: 'ai-provider',

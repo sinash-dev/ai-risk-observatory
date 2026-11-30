@@ -7,7 +7,7 @@ import type { IconName } from './types';
 /**
  * A framed "document" holding sample output: title bar, an "Example output" ribbon and the illustrative
  * badge (always shown). `draft` adds "Draft – not yet reviewed" for content built from Obligation Graph
- * data. `note` fills the "How to read this" slot beside the frame (below it on narrow containers).
+ * data. `note` fills the "How to read this" slot under the frame, so wide samples keep the full column.
  */
 export function SampleOutputFrame({ title, icon = 'window', draft = false, note, noteTitle = 'How to read this', children }: {
   title: string; icon?: IconName; draft?: boolean; note?: ReactNode; noteTitle?: string; children: ReactNode;

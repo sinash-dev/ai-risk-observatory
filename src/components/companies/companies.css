@@ -11,9 +11,9 @@
 .fc-hero + .fc-section { border-block-start: 0; }
 .fc-section-head { display: grid; gap: 12px; max-width: var(--measure); margin-block-end: 28px; }
 .fc-section-head .fc-lead p { font-size: var(--fs-lead); color: var(--ink2); }
-.fc-section > * + * { margin-block-start: 24px; }
+.fc-page .fc-section > * + * { margin-block-start: 24px; }
 .fc-section > .fc-section-head { margin-block-end: 0; }
-.fc-section > .fc-section-head + * { margin-block-start: 28px; }
+.fc-page .fc-section > .fc-section-head + * { margin-block-start: 28px; }
 .fc-block-h { font-size: var(--fs-h3); margin-block-end: 14px; }
 @media (min-width: 1200px) { .fc-section, .fc-faq-item, .fc-step { scroll-margin-top: 88px; } }
 
@@ -114,7 +114,6 @@
 /* ---------- sample output frame ---------- */
 .fc-sample { container-type: inline-size; min-width: 0; }
 .fc-sample-in { display: grid; gap: 16px; align-items: start; }
-@container (min-width: 880px) { .fc-sample-in.has-note { grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; } }
 .fc-frame { margin: 0; min-width: 0; border: 1px solid var(--line2); border-radius: 14px; background: var(--paper); box-shadow: var(--elev-1); overflow: hidden; }
 .fc-frame-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; background: var(--paper2); border-block-end: 1px solid var(--line); }
 .fc-frame-ico { color: var(--muted); }

@@ -2,7 +2,8 @@
 .fp-hub-chooser { display: grid; gap: 20px; }
 .fp-hub-qs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; }
 .fp-hub-q { margin: 0; padding: 16px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-.fp-hub-q legend { padding-inline: 6px; font-weight: 700; font-size: 17px; color: var(--ink); }
+.fp-hub-q legend { float: inline-start; width: 100%; padding: 0; margin-block-end: 4px; font-weight: 700; font-size: 17px; color: var(--ink); }
+.fp-hub-q legend + * { clear: both; }
 .fp-hub-quiet { margin: 0; }
 .fp-hub-hint { margin: 0; }
 .fp-hub-q .opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

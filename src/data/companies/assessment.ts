@@ -59,7 +59,7 @@ export const SECTION_LEADS = {
   process: 'Seven steps. Each one says who acts, what happens, what you prepare, how long it takes and what comes out. Open a step for the detail.',
   intake: 'The questionnaire is filled in once per AI system. These are all the questions, with the reason we ask each one.',
   deliverables: 'The report has eight parts. Each is described here, and the next section shows what several of them look like.',
-  sample: 'Every figure below was produced by running a fictional company through the live Obligation Graph. The company is made up. The duties, dates and sources are the graph\'s own, and they are drafts. Read each frame together with its note.',
+  sample: 'Every figure below was produced by running a fictional company through the current Obligation Graph snapshot. The company is made up. The duties, dates and sources are the graph\'s own, and they are drafts. Read each frame together with its note.',
   price: 'The price depends on the size of the job, not on how many pages the report runs to.',
   coverage: 'This is the list of laws and standards the graph holds today, read from the data when the page loads.',
   faq: 'If your question is not here, ask it on the intro call.',
@@ -228,7 +228,7 @@ export function priceCard(): PriceCardContent {
     tagline: 'One report per engagement, delivered by us. Available now.',
     price: fmtEur(ASSESSMENT_PRICE_FROM),
     pricePrefix: 'from',
-    unit: 'per assessment',
+    unit: 'per system',
     priceNote: `${FOUNDING_PRICE_NOTE}. Note that ${VAT_NOTE}.`,
     availability: 'now',
     includes: [

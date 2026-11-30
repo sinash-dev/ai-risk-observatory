@@ -51,7 +51,7 @@ export const PROBLEM = {
     { id: 'what', icon: 'question', title: 'What an AI due-diligence questionnaire is', body: 'It is a list of questions, often a spreadsheet of dozens or even hundreds of rows, that a customer sends before signing or renewing. Typical topics are which AI models and libraries the product uses, what data goes in, whether people can step in, how outputs are tested, how incidents are handled, and which policies and documents exist. Some questions are about the product and some are about the company.' },
     { id: 'who', icon: 'building', title: 'Who sends them, and why', body: 'Banks, insurers, public bodies, large employers and other regulated buyers send them. Many buyers have their own checks on suppliers, and a questionnaire is how they record that they asked. It is a buyer\'s record of due care, not a test you pass or fail.' },
     { id: 'slow', icon: 'clock', title: 'Why they take so long', body: 'Three things add up. The answers sit with different people: engineering knows the models, legal holds the policies, operations knows the incident process. The evidence sits in different places, and nobody can quickly find the latest version. And every customer asks in different words, so a good answer cannot simply be pasted. The result is days of searching and rewriting for each questionnaire, and a risk that two customers get slightly different answers to the same question.' },
-    { id: 'stale', icon: 'alert', title: 'Why a stale answer is worse than none', body: 'An answer that was right last quarter and is wrong today can cause more trouble than a gap. If your product changes, or a rule that applies to you changes, the answers and documents built on the old situation need a second look. Most teams find out only when the next customer asks.' },
+    { id: 'stale', icon: 'alert', title: 'Why a stale answer is worse than none', body: 'An answer that was right last quarter and is wrong today can cause more trouble than a gap. If your product changes, or a rule that applies to you changes, the answers and documents built on the old situation need a second look. It is easy to miss until the next customer asks.' },
   ] as DeliverableItem[]),
   closing: 'The kit tackles these three causes: it keeps your evidence in one place with its controls, drafts answers that point to that evidence, and tells you when something you published may be out of date. It does not remove the need for a person to decide what is true. That stays with you.',
 };
@@ -309,7 +309,7 @@ export const PLANS = {
     priceNote: VAT_NOTE,
     availability: 'early',
     includes: [
-      'Workspace set-up for a product.',
+      'Workspace set-up.',
       'Classification across your markets, with a comply once control plan.',
       'Evidence library and code scan.',
       'Readiness score and gaps to close.',

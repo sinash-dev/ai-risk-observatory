@@ -101,7 +101,7 @@ export function priceCards(): PriceCardContent[] {
       availability: 'early',
       featured: true,
       includes: [
-        '**Readiness Pack, one-off:** workspace set-up, classification, an evidence library with gaps to close, questionnaire answers, documents and a first trust page for a product.',
+        '**Readiness Pack, one-off:** workspace set-up, classification, an evidence library with gaps to close, questionnaire answers, documents and a first trust page.',
         '**Keep Current, monthly:** alerts when rules change, re-checks, and a trust page kept current.',
         'The functions described on the [AI Trust Kit page](/trust-kit): code scan with an AI-BOM, questionnaire drafts that cite only your approved evidence, documents, and a trust page marked self-assessed.',
         'The exact scope and duration of the pack are agreed with you in writing at onboarding.',
@@ -138,7 +138,7 @@ export const PRICE_TABLE = {
   intro: '"From" means the starting point; the final price is in your written quote, agreed before we start.',
   rows: {
     assessment: { name: 'Cross-market assessment', unit: 'from, per system', note: 'A structured assessment of the rules that may apply and the controls that meet them. Available now.' },
-    readiness: { name: 'AI Trust Kit: Readiness Pack', unit: 'from, one-off', note: 'Workspace set-up, classification, evidence library, questionnaire answers, documents and a first trust page for a product. Early access.' },
+    readiness: { name: 'AI Trust Kit: Readiness Pack', unit: 'from, one-off', note: 'Workspace set-up, classification, evidence library, questionnaire answers, documents and a first trust page. Early access.' },
     current: { name: 'AI Trust Kit: Keep Current', unit: 'per month', note: 'Alerts when rules change, re-checks, and a trust page kept current. Early access.' },
     api: { name: 'Obligation Graph API', unit: '', note: `Early access. Pilot from ${fmtEur(API_PILOT_PRICE_FROM)}; annual licence expected in the range ${API_ANNUAL_TEXT}, depending on use.` },
   },

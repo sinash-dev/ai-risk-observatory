@@ -38,7 +38,7 @@ export const TRAIL = [{ label: 'For companies', to: '/for-companies' }, { label:
 export const HERO = {
   title: 'Obligation Graph API',
   promise: 'The AI rules this site maps, as structured data your own software can read: duties, dates, controls, evidence types, and a record of every change.',
-  subline: 'An API (application programming interface) is a set of web addresses that your software calls to fetch data. Each address is an endpoint. This API is in early access: we onboard each pilot customer personally, and there is no self-serve sign-up.',
+  subline: 'An API (application programming interface) is a set of web addresses that your software calls to fetch data. Each address is an endpoint. This API is in early access: we onboard each pilot partner personally, and there is no self-serve sign-up.',
   availability: 'early' as const,
   primary: { subject: API_SUBJECT, label: 'Ask about API access', event: 'api-hero' } satisfies CtaSpec,
   secondary: { label: 'See example calls', to: '#calls' } satisfies LinkSpec,
@@ -93,8 +93,8 @@ export const DATA = {
   reviewLead: 'Each instrument, obligation and change event carries a review status. It tells you how far to trust the item without opening the source.',
   review: [
     { id: 'machine_draft', title: 'Machine draft', body: 'Written with AI help and not yet checked by a person. Everything in the current snapshot is at this level, and the site shows it as "Draft – not yet reviewed". Treat each item as a pointer to the source, not as the answer.' },
-    { id: 'human_reviewed', title: 'Human reviewed', body: 'A person has compared the item with its source and corrected it where needed. No item has this status yet.' },
-    { id: 'expert_verified', title: 'Expert verified', body: 'A subject expert, such as a lawyer, has signed off the item. No item has this status yet.' },
+    { id: 'human_reviewed', title: 'Human reviewed', body: 'A person has compared the item with its source and corrected it where needed. The coverage table shows how many items have this status.' },
+    { id: 'expert_verified', title: 'Expert verified', body: 'A subject expert, such as a lawyer, has signed off the item. The coverage table shows how many items have this status.' },
   ] as DeliverableItem[],
   versionsTitle: 'Versions, change events and time travel',
   versionsBody: 'Every release is a version. Between versions, change events record what moved and why. Because versions are immutable, you can ask the graph what the rules said on a given date (an "as of" query) and get the same answer next month. Developers call this time travel; for a compliance team it means a report can be reproduced.\n\nA diff compares two versions and lists what differs between them. The snapshot on this site holds one version, so the example calls below show a change event instead of an invented before-and-after.',
@@ -114,7 +114,7 @@ export const STORY: StoryContent = {
     { id: 'pressure', label: 'The pressure', body: 'Clients keep asking Meridian Controls the same question: which AI-law dates apply to us? The product team could hire a researcher, but the rules differ per market and move often. One person could not keep every client current.' },
     { id: 'pilot', label: 'The pilot', body: 'Meridian Controls asks for API access and starts with a pilot key and sample data. Its engineers read the list of obligations for one law and the change feed, and check that every item has a source link and a review status.' },
     { id: 'build', label: 'What they build', body: 'Each client already describes its AI products in Meridian Controls. The product sends that description to the applicability call and shows the returned duties as calendar entries, each with its date, its reason and a link to the official source. Draft items carry a visible "not yet reviewed" label.' },
-    { id: 'keep', label: 'How it stays current', body: 'A nightly job reads the change feed. When an event touches a duty a client has on its calendar, the client sees "What changed" with the old and new date. Meridian Controls does not rewrite any rule text.' },
+    { id: 'keep', label: 'How it stays current', body: 'A nightly job reads the change feed. When an event touches a duty a client has on its calendar, the client sees "What changed" with the summary and dates of the event. Meridian Controls does not rewrite any rule text.' },
     { id: 'limit', label: 'What stays with the clients', body: 'Meridian Controls tells clients the calendar is information to prepare decisions. Whether a duty applies to a specific product is a question for the client\'s own lawyer, and the calendar says so. The vendor does not promise accuracy the data cannot back.' },
   ],
 };
@@ -122,7 +122,7 @@ export const STORY: StoryContent = {
 export const CALLS = {
   id: 'calls',
   title: 'Example calls',
-  lead: 'Four example calls. The responses are built from the current graph snapshot, so the ids and dates are real, but a running service did not return them. The caller is the fictional company Brightpath Talent AI.',
+  lead: 'Four example calls, with shortened responses. They are built from the current graph snapshot, so the ids and dates are real, but a running service did not return them. The caller is the fictional company Brightpath Talent AI.',
   disclaimerNote: 'Early-access API: paths and fields may change before they settle.',
   tabListLabel: 'Example API calls',
   requestLabel: 'Request',
@@ -214,7 +214,7 @@ export const COVERAGE = {
   voluntary: 'Voluntary',
   totalLabel: 'Total obligations (duties, not distinct laws)',
   placeholder: 'The coverage table appears once the snapshot is synced. It lists each instrument with its obligation count and review status.',
-  after: 'Which jurisdictions come next is agreed with pilot customers. Ask what you need and we will tell you whether it is planned.',
+  after: 'Which jurisdictions come next is agreed with pilot partners. Ask what you need and we will tell you whether it is planned.',
 };
 
 export const FORMATS = {
@@ -317,7 +317,7 @@ export const FAQ: FaqItem[] = [
   { id: 'embed', category: 'Licence and use', q: 'Can we embed the data in a commercial product?', a: 'That is the main use case, and it is set out in the licence. The licence says where the data may be shown, whether you may resell or redistribute it, and for how long. Tell us how you plan to show it when you ask for access, so the terms fit your product.' },
   { id: 'licence-basics', category: 'Licence and use', q: 'What does the data licence cover?', a: 'A licence is the written agreement for use of the data. For this API it covers the formats you get, where you may show them, rate limits, attribution, the term and what happens at its end. It is agreed per customer.' },
   { id: 'rate-limits', category: 'Licence and use', q: 'What are the rate limits?', a: 'Rate limits are set per licence. A pilot has its own limits, written into the pilot terms, and a production licence has the limits you agree. If you need the full bundle for heavy use, ask for that instead of raising request rates.' },
-  { id: 'jurisdictions', category: 'Coverage', q: 'Which jurisdictions are covered, and which come next?', a: 'The coverage table above lists every instrument in the current snapshot, generated from the data. What comes next is decided with pilot customers, so tell us which markets you need. We will say whether they are planned, and we make no promise of dates.' },
+  { id: 'jurisdictions', category: 'Coverage', q: 'Which jurisdictions are covered, and which come next?', a: 'The coverage table above lists every instrument in the current snapshot, generated from the data. What comes next is decided with pilot partners, so tell us which markets you need. We will say whether they are planned, and we make no promise of dates.' },
   { id: 'legal-advice', category: 'Coverage', q: 'Is this legal advice?', a: 'No. The data is structured information, drafted with AI help, to prepare decisions. The review status on each item shows how far it has been checked, and no item has been signed off by a lawyer. Where you need a legal opinion, ask a qualified lawyer, and use the source link on each item to give them the original text.' },
   { id: 'accuracy', category: 'Coverage', q: 'How accurate is the data?', a: 'We cannot give a figure, and we would be wary of anyone who did. Every item is a machine draft today, so errors are possible. That is why each item carries a source link and a review status. Treat the API as a fast pointer to the right source, and have a person check what matters.' },
   { id: 'support', category: 'Getting access', q: 'What support do I get?', a: 'During the pilot you can reach us directly with questions and data problems. Support hours and any response commitments for production are agreed in the licence, and we do not state them here. Before that, ' + RESPONSE_TIME_NOTE + '.' },

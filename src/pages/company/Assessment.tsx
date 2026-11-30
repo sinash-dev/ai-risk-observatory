@@ -72,7 +72,7 @@ export function SummaryFrame({ demo }: { demo: Demo }) {
             {demo.company.name}: {plural(demo.inEffectCount, 'duty is', 'duties are')} in effect and {plural(demo.upcomingCount, 'duty is', 'duties are')} upcoming
             for the screening product across {plural(demo.groups.length, 'law', 'laws')}.
           </p>
-          <p>{demo.complyOnce.headline}. {demo.complyOnce.honesty}.</p>
+          <p>{demo.complyOnce.headline}.</p>
           <p>Graph version {demo.graphVersion}, as of {fmtDate(demo.asOf)}.</p>
           <ul>
             <li>What applies now, and where the duty falls on the customer instead.</li>

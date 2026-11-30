@@ -133,6 +133,7 @@
 .fcv-bar-key { display: inline-block; inline-size: 28px; block-size: 14px; border-radius: 3px; border: 1px solid var(--ink2); }
 .fcv-bar-before { background: repeating-linear-gradient(135deg, var(--line4) 0 3px, var(--wash-2) 3px 6px); }
 .fcv-bar-after { background: var(--accent); border-color: var(--accent); }
+.fcv-ba .fcv-legend, .fcv-legend + .fcv-ba-list { margin-block-start: var(--space-4); }
 .fcv-ba-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
 .fcv-ba-label { display: block; font-weight: 600; margin-block-end: 6px; }
 .fcv-ba-line { display: grid; grid-template-columns: 56px minmax(0, 1fr) 84px; align-items: center; gap: 10px; margin-block-end: 4px; }
