@@ -38,7 +38,7 @@ describe('source rules', () => {
   it('does not import the graph adapter or the bundle JSON', () => {
     expect(src).not.toMatch(/from '\.\/graph'/);
     expect(src).not.toMatch(/\.json'/);
-    expect(src).not.toContain('graph-bundle');
+    expect(src).not.toContain(['graph', 'bundle'].join('-'));
   });
 });
 
