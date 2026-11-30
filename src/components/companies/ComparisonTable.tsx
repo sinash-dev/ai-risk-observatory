@@ -1,0 +1,37 @@
+import { RichText } from './RichText';
+import type { ComparisonContent } from './types';
+
+/**
+ * A real table. On narrow screens CSS turns each row into a stacked card, labelling every value with
+ * its column heading (from `data-label`); the content exists once in the DOM, so screen readers do not hear it twice.
+ */
+export function ComparisonTable({ table }: { table: ComparisonContent }) {
+  const hi = table.highlightColumn;
+  return (
+    <div className="fc-cmp-box">
+    <div className="fc-cmp-wrap" role="region" aria-label={table.caption} tabIndex={0}>
+      <table className="fc-cmp" role="table">
+        <caption>{table.caption}</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader" className="fc-cmp-corner"><span className="sr-only">{table.cornerLabel ?? 'Compare'}</span></th>
+            {table.columns.map((c, n) => (
+              <th key={c} scope="col" role="columnheader" className={n === hi ? 'hi' : undefined}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {table.rows.map((r) => (
+            <tr key={r.id ?? r.label} role="row">
+              <th scope="row" role="rowheader">{r.label}</th>
+              {r.cells.map((cell, n) => (
+                <td key={n} role="cell" data-label={table.columns[n]} className={n === hi ? 'hi' : undefined}><RichText text={cell} inline /></td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    </div>
+  );
+}
