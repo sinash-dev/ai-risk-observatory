@@ -1,4 +1,4 @@
-import { contactHref, NEWSLETTER_URL } from '../data/site';
+import { CONTACT_EMAIL, contactHref, FORM_URL, NEWSLETTER_URL } from '../data/site';
 import { track } from '../lib/track';
 import { Link } from './Link';
 
@@ -22,8 +22,8 @@ export function CtaCard({ title, body, to, label, event }: { title: string; body
  * A button that opens the enquiry form, or an email when there is no form.
  * Renders nothing when neither FORM_URL nor CONTACT_EMAIL is set.
  */
-export function ContactButton({ subject, label, event, primary = true }: { subject: string; label: string; event: string; primary?: boolean }) {
-  const href = contactHref(subject);
+export function ContactButton({ subject, label, event, primary = true, contact = { form: FORM_URL, email: CONTACT_EMAIL } }: { subject: string; label: string; event: string; primary?: boolean; contact?: { form: string; email: string } }) {
+  const href = contactHref(subject, contact);
   if (!href) return null;
   const external = !href.startsWith('mailto:');
   return (
