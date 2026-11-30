@@ -141,7 +141,7 @@ function AibomSample() {
         </tbody>
       </table>
       <p className="fp-trustkit-conf">{AIBOM.snippetTitle}</p>
-      <pre className="fp-trustkit-code"><code>{AIBOM.snippet}</code></pre>
+      <pre className="fp-trustkit-code" role="region" aria-label="CycloneDX sample" tabIndex={0}><code>{AIBOM.snippet}</code></pre>
     </SampleOutputFrame>
   );
 }
