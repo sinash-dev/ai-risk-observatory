@@ -4,6 +4,9 @@ import { ContactCta, LinkButton, canContactFor } from './parts';
 import { RichText } from './RichText';
 import type { ContactConfig, LinkSpec, Rich } from './types';
 
+/** Shown instead of the body while neither FORM_URL nor CONTACT_EMAIL is set, so the page never asks for a message nobody can send. */
+export const NO_CONTACT_NOTE = 'Our contact link is not open yet. Until it is, these pages help you prepare.';
+
 /**
  * The closing call to action. With a contact route (form or email) it shows the contact button and,
  * when set, the newsletter link. Without one it shows the `fallback` internal links as plain buttons
@@ -17,7 +20,7 @@ export function CtaBand({ id = 'cta', title, body, subject, label, event, fallba
   return (
     <section id={id} className="card card-pad raised fc-band" aria-labelledby={`${id}-h`} data-contact={contact ? 'yes' : 'no'}>
       <Heading id={`${id}-h`}>{title}</Heading>
-      {body && <RichText text={body} />}
+      {can ? body && <RichText text={body} /> : <p className="fc-band-note">{NO_CONTACT_NOTE}</p>}
       {(can || fallback.length > 0 || (showNewsletter && !!NEWSLETTER_URL)) && <div className="co-actions">
         {can ? (
           <>

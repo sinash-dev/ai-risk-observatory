@@ -754,7 +754,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
     response: compact(
       movedChange
         ? {
-            data: {
+            data: [{
               id: movedChange.id,
               kind: movedChange.kind,
               title: movedChange.title,
@@ -763,16 +763,16 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
               instrumentId: movedChange.instrumentId,
               summary: movedChange.summary,
               sourceUrl: movedChange.sourceUrl,
-              affected: { count: movedChange.affects.length, sample: movedChange.affects.slice(0, 3) },
+              affects: movedChange.affects.slice(0, 3),
               review: { status: movedChange.review.status },
-            },
+            }],
             meta,
           }
         : { data: [], meta },
     ) as Json,
     notes: [API_DISCLAIMER, 
       'The event records when the change was published and the date it takes effect. The snapshot holds one graph version, so no earlier value is shown.',
-      'The affected list names the obligations whose dates or wording the change touches.',
+      'The affects list (shortened here) names the obligations whose dates or wording the change touches.',
     ],
   };
 

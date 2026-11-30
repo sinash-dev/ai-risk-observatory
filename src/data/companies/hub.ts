@@ -311,7 +311,7 @@ export const COMPARISON: ComparisonContent = {
       id: 'get',
       label: 'What you get',
       cells: [
-        'A report per AI system: applicable duties with dates and sources, a comply once control plan, gaps to close, a roadmap and a walkthrough call.',
+        'A written report with a part per AI system: applicable duties with dates and sources, a comply once control plan, gaps to close, a roadmap and a walkthrough call.',
         'A workspace with classification, an evidence library, a code scan that produces an AI-BOM, drafted questionnaire answers, documents and a self-assessed trust page.',
         'Obligations, controls, evidence types, dates, crosswalks and change events as versioned data, with an applicability endpoint and change feeds.',
       ],
@@ -347,7 +347,7 @@ export const COMPARISON: ComparisonContent = {
       id: 'price',
       label: 'Price from',
       cells: [
-        `${fmtEur(ASSESSMENT_PRICE_FROM)}. The final price depends on the number of systems, markets and entities, and on urgency.`,
+        `${fmtEur(ASSESSMENT_PRICE_FROM)} per system. The final price depends on the number of systems, markets and entities, and on urgency.`,
         `Readiness Pack from ${fmtEur(TRUSTKIT_PACK_PRICE)}, one-off. Keep Current ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month.`,
         `On request. Pilots from ${fmtEur(API_PILOT_PRICE_FROM)}; annual licences in the range ${CURRENCY}${API_ANNUAL_RANGE}.`,
       ],
@@ -464,13 +464,13 @@ export const FAQ: FaqItem[] = [
     id: 'prices',
     category: 'Working together',
     q: 'What do the offers cost, and what changes the price?',
-    a: `The assessment starts at ${fmtEur(ASSESSMENT_PRICE_FROM)}, and the Trust Kit Readiness Pack at ${fmtEur(TRUSTKIT_PACK_PRICE)}. The API is priced per licence. ${FOUNDING_PRICE_NOTE}, and ${VAT_NOTE}. See the [pricing page](/pricing) for what moves each price.`,
+    a: `The assessment starts at ${fmtEur(ASSESSMENT_PRICE_FROM)} per system, and the Trust Kit Readiness Pack at ${fmtEur(TRUSTKIT_PACK_PRICE)}. The API is priced per licence. ${FOUNDING_PRICE_NOTE}, and ${VAT_NOTE}. See the [pricing page](/pricing) for what moves each price.`,
   },
   {
     id: 'reply-time',
     category: 'Working together',
     q: 'How do I start, and how fast do you reply?',
-    a: `Use the contact button on this page or on the page of the offer you prefer, and say which offer you are asking about. Expect an answer soon: ${RESPONSE_TIME_NOTE}. If you are unsure which offer fits, ask us and we will say which one we would start with.`,
+    a: `Use the contact link at the end of the page of the offer you prefer, once it is shown, and say which offer you are asking about. On replies: ${RESPONSE_TIME_NOTE}. If you are unsure which offer fits, ask us and we will say which one we would start with.`,
   },
   {
     id: 'proof-claims',

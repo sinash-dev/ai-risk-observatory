@@ -109,7 +109,7 @@ export const STORY: StoryContent = {
 export const STEPS: ProcessStep[] = [
   {
     id: 'request', title: 'Request', who: 'you',
-    what: 'You ask for an assessment through the form or by email, with a short note on what you have in mind: how many AI systems, which markets, and what triggered the question.',
+    what: 'You ask for an assessment with a short note on what you have in mind: how many AI systems, which markets, and what triggered the question.',
     prepare: 'A few lines. No documents are needed yet.',
     duration: `A few minutes to send. After that, ${RESPONSE_TIME_NOTE}.`,
     output: 'A reply that proposes a time for the intro call.',
@@ -225,7 +225,7 @@ export function priceCard(): PriceCardContent {
   return {
     id: 'assessment',
     name: 'Cross-market Applicability Assessment',
-    tagline: 'One report per engagement, delivered by us. Available now.',
+    tagline: 'One written report with a part for each system in scope, delivered by us. Available now.',
     price: fmtEur(ASSESSMENT_PRICE_FROM),
     pricePrefix: 'from',
     unit: 'per system',

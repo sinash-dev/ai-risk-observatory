@@ -26,13 +26,35 @@ export function useHashTarget(resolve: (hash: string) => string | undefined, key
 }
 
 /**
+ * On first load the browser handles the fragment itself after our effect and drops focus to the body. Take
+ * it back then: 800 ms is comfortably past that moment. Stops as soon as the visitor does anything.
+ */
+function keepFocus(button: HTMLElement, focus: () => void): () => void {
+  const timers = [60, 300, 800].map((ms) => setTimeout(() => {
+    if (document.activeElement === document.body && button.isConnected) focus();
+  }, ms));
+  const stop = () => {
+    timers.forEach(clearTimeout);
+    window.removeEventListener('pointerdown', stop);
+    window.removeEventListener('keydown', stop);
+  };
+  window.addEventListener('pointerdown', stop);
+  window.addEventListener('keydown', stop);
+  return stop;
+}
+
+/**
  * Scrolls the element `domId(jump)` to the top of the viewport and focuses its button, after render
  * (so the panel is already open). Uses block: 'start' on the same element as the site's navigate(),
  * so both scrolls end in the same place.
  */
 export function useScrollTo(jump: string | null, clear: () => void, domId: (id: string) => string, focusSelector: string) {
+  const first = useRef(true);
+  const cancel = useRef<() => void>();
+  useEffect(() => () => cancel.current?.(), []);
   useEffect(() => {
     if (!jump) return;
+    cancel.current?.();
     const el = document.getElementById(domId(jump));
     if (el) {
       const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -40,11 +62,8 @@ export function useScrollTo(jump: string | null, clear: () => void, domId: (id: 
       const button = el.querySelector<HTMLElement>(focusSelector);
       const focus = () => button?.focus({ preventScroll: true });
       focus();
-      // On first load the browser handles the fragment itself later and drops focus to the body. Take it
-      // back then, but never from something the visitor has focused in the meantime.
-      for (const ms of [60, 300, 800]) {
-        setTimeout(() => { if (document.activeElement === document.body && button?.isConnected) focus(); }, ms);
-      }
+      if (first.current && button) cancel.current = keepFocus(button, focus);
+      first.current = false;
     }
     clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -168,7 +168,7 @@ export const CALLS = {
       general: 'A diff call compares two graph versions and lists what is different between them, with the old and the new value side by side. The snapshot on this site holds one version, so there is no earlier value to show, and none is invented. Here the change event that moved a date is shown instead, because that event is the record a diff would be built from.',
       tells: [
         'The event has a publication date and, separately, the date the change takes effect.',
-        'The affected list names the obligations whose dates or wording the change touches.',
+        'The affects list, shortened here to three, names the obligations whose dates or wording the change touches.',
         'The source link goes to the official notice that caused the change.',
         'With two versions, a diff would show the previous date next to the new one. Today the graph holds one, so only the event is shown.',
       ],
@@ -238,7 +238,7 @@ export const ACCESS = {
   title: 'Getting access',
   lead: 'Access is by agreement, one customer at a time. The steps below run from a first message to production use.',
   priceTitle: 'What it costs',
-  priceBody: `A pilot starts from ${pilot}. An annual licence is typically in the range of ${annual}. ${cap(FOUNDING_PRICE_NOTE)}. The exact figure depends on the formats, the rate limits and how you use the data. ${cap(VAT_NOTE)}. The [pricing page](/pricing) lists the other offers.`,
+  priceBody: `A pilot starts from ${pilot}. An annual licence is expected in the range ${annual}. ${cap(FOUNDING_PRICE_NOTE)}. The exact figure depends on the formats, the rate limits and how you use the data. ${cap(VAT_NOTE)}. The [pricing page](/pricing) lists the other offers.`,
 };
 
 export const STEPS: ProcessStep[] = [
@@ -289,7 +289,7 @@ export const STEPS: ProcessStep[] = [
     what: 'We write down what you may do with the data: where it can be shown, whether you can embed it in a commercial product, attribution, rate limits, and what happens at the end of the term.',
     prepare: 'Your legal contact, and a description of how the data would appear in your product.',
     duration: 'Typically a few rounds of review, set by your legal team',
-    output: `A signed licence. An annual licence is typically in the range of ${annual}.`,
+    output: `A signed licence. An annual licence is expected in the range ${annual}.`,
     details: `${cap(DATA_HOSTING_NOTE)}. Uptime, support hours and any service levels are agreed in the licence. We make no promise about them here.`,
   },
   {
@@ -323,7 +323,7 @@ export const FAQ: FaqItem[] = [
   { id: 'support', category: 'Getting access', q: 'What support do I get?', a: 'During the pilot you can reach us directly with questions and data problems. Support hours and any response commitments for production are agreed in the licence, and we do not state them here. Before that, ' + RESPONSE_TIME_NOTE + '.' },
   { id: 'evaluate', category: 'Getting access', q: 'How can I evaluate it before buying?', a: 'Start with this website: the [register](/register), [classifier](/classify), [crosswalk](/crosswalk) and [changes](/changes) pages show the same data in human-readable form. Then ask for a pilot, which gives you a key, the API description and sample data. It can include a bundle of the current snapshot, if agreed in the scope. The pilot starts from ' + pilot + '.' },
   { id: 'self-serve', category: 'Getting access', q: 'Can I sign up and get a key myself?', a: 'Not yet. The API is in early access, and we onboard each customer personally so that we can check the use case, agree the scope and learn what is missing. There is no public sign-up page.' },
-  { id: 'cost', category: 'Getting access', q: 'How much does it cost?', a: `A pilot starts from ${pilot}, and an annual licence is typically in the range of ${annual}. ${cap(FOUNDING_PRICE_NOTE)}. ${cap(VAT_NOTE)}. The final figure depends on formats, rate limits and use, and is written into the agreement.` },
+  { id: 'cost', category: 'Getting access', q: 'How much does it cost?', a: `A pilot starts from ${pilot}, and an annual licence is expected in the range ${annual}. ${cap(FOUNDING_PRICE_NOTE)}. ${cap(VAT_NOTE)}. The final figure depends on formats, rate limits and use, and is written into the agreement.` },
   { id: 'data-protection', category: 'Getting access', q: 'Does the API process my users\' personal data?', a: 'The graph holds rules, not personal data. The applicability call takes a description of an AI system, so send facts about the system and avoid personal data about people. ' + cap(DATA_HOSTING_NOTE) + '.' },
   { id: 'stability', category: 'Getting access', q: 'Will the endpoints change?', a: 'They can. The API is in early access, and the endpoints are confirmed during onboarding. Versions of the data are immutable, but the shape of the API can still move. We aim to tell you before a change. The licence is where any commitment about endpoint changes is agreed.' },
 ];

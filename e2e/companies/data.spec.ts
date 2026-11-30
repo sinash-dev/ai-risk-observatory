@@ -40,11 +40,12 @@ test('sample obligations table: at least 10 rows, and each row date matches the 
     const iso = isoFromText(cells.join(' '));
     const inst = bundle.instruments.find((x) => x.shortName === instrument);
     const ob = bundle.obligations.find((o) => o.title === title && (!inst || o.instrumentId === inst.id));
+    expect(ob, `row "${title}" (${instrument}) is in the bundle`).toBeTruthy();
+    expect(iso, `row "${title}" shows a date`).toBeTruthy();
     if (!ob || !iso) continue;
     matched++;
     const candidates = new Set<string>([
       ...(ob.effectiveFrom ? [ob.effectiveFrom] : []),
-      ...bundle.changes.filter((c) => c.affects.includes(ob.id) && c.effectiveDate).map((c) => c.effectiveDate as string),
     ]);
     expect(candidates.has(iso), `row "${title}" shows ${iso}; bundle dates: ${[...candidates].join(', ')}`).toBe(true);
   }

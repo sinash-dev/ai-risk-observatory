@@ -79,7 +79,7 @@ export function priceCards(): PriceCardContent[] {
       priceNote: `${VAT} The final price depends on the number of systems and markets, set out in your written quote.`,
       availability: 'now',
       includes: [
-        'A report per system and market: which duties may apply and what they mean for you, with each item linked to its official source.',
+        'A written report with a part per system and market: which duties may apply and from when, with each item linked to its official source.',
         'The review status of every graph item shown in the report. Items are still drafts, so the report says so.',
         'A comply once control plan: one set of controls that covers duties across markets.',
         'Gaps to close and a prioritised roadmap.',
@@ -148,7 +148,7 @@ export const PRICE_TABLE = {
 
 export const COMPARE = {
   title: 'Compare the offers',
-  lead: 'The table above is only the price. This one sets the three offers side by side so you can see who each is for and what you give and get.',
+  lead: 'The first table is only the price. The second sets the three offers side by side, so you can see who each is for and what you give and get.',
   table: {
     caption: 'The three offers compared',
     cornerLabel: 'Compare',
@@ -247,7 +247,7 @@ export const QUOTE_SECTION = {
     {
       id: 'reply', title: 'We read it and reply', who: 'us',
       what: 'We read the request and reply either with questions or with the list of what we need to price it.',
-      prepare: 'Nothing. Keep an eye on the reply address you gave.',
+      prepare: 'Nothing. Be ready to answer our reply.',
       duration: RESPONSE.replace(/\.$/, ''),
       output: 'Questions, or confirmation that we can quote.',
       details: 'If we need more information to price a system, we ask for it here.',
@@ -389,9 +389,9 @@ export const PAYMENT_SECTION = {
   items: [
     { id: 'invoice', title: 'Invoices and payment', icon: 'file', body: `${PAYMENT} We do not take payment through this site, and we do not ask for card details.` },
     { id: 'vat', title: 'Tax', icon: 'clipboard', body: `${VAT} Your quote shows how tax is treated for your company. If you are unsure, ask your tax adviser.` },
-    { id: 'reply', title: 'Reply time', icon: 'clock', body: `${RESPONSE} If your matter is urgent, say so in your first message.` },
+    { id: 'reply', title: 'Reply time', icon: 'clock', body: `${RESPONSE} If your matter is urgent, say so when you write to us.` },
     { id: 'nda', title: 'Confidentiality', icon: 'lock', body: `${NDA} We suggest you send us a description, not real customer data, in the first message.` },
-    { id: 'hosting', title: 'Where data is kept', icon: 'globe', body: `${HOSTING} Data handling is agreed in writing.` },
+    { id: 'hosting', title: 'Where data is kept', icon: 'globe', body: `${HOSTING}` },
     { id: 'writing', title: 'Terms in writing', icon: 'book', body: 'Contract terms, refunds and scope changes are not set out on this page. We agree them with you in writing before we start. Ask us if you need to see them first.' },
   ] as DeliverableItem[],
 };
@@ -417,7 +417,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'api-on-request', category: 'Prices', q: 'Why is the API price "on request"?',
-    a: `The price depends on how you use the data, so a single figure would mislead. We publish the two numbers we can stand behind: a pilot from ${fmtEur(API_PILOT_PRICE_FROM)} and an annual licence expected in the range ${API_ANNUAL_TEXT}, depending on use. We fix the figure in the pilot scope and later in the licence.`,
+    a: `The price depends on how you use the data, so a single figure would mislead. We publish two figures: a pilot from ${fmtEur(API_PILOT_PRICE_FROM)} and an annual licence expected in the range ${API_ANNUAL_TEXT}, depending on use. We fix the figure in the pilot scope and later in the licence.`,
   },
   {
     id: 'founding', category: 'Prices', q: 'What does "founding price" mean?',

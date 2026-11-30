@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { BASE, COMPANY_PAGES, gotoPage, manifestPaths, normalisePath } from './helpers';
 
 /*
@@ -9,8 +10,16 @@ import { BASE, COMPANY_PAGES, gotoPage, manifestPaths, normalisePath } from './h
 for (const pg of COMPANY_PAGES) {
   test(`CTAs on /${pg.path}: no mailto, no primary button, valid hrefs, internal links resolve`, async ({ page }) => {
     await gotoPage(page, pg.path);
-    expect(await page.locator('a[href^="mailto:"]').count(), 'mailto links in fallback state').toBe(0);
-    expect(await page.locator('.btn-primary').count(), 'btn-primary elements').toBe(0);
+    const site = readFileSync('src/data/site.ts', 'utf8');
+    const noContact = /FORM_URL: string = ''/.test(site) && /CONTACT_EMAIL: string = ''/.test(site);
+    const primary = await page.locator('main .btn-primary').count();
+    if (noContact) {
+      expect(await page.locator('a[href^="mailto:"]').count(), 'mailto links in fallback state').toBe(0);
+      expect(primary, 'btn-primary elements').toBe(0);
+      await expect(page.getByText('Our contact link is not open yet.')).toHaveCount(1);
+    } else {
+      expect(primary, 'contact buttons when a contact is set').toBeGreaterThan(0);
+    }
 
     const buttons = page.locator('main a.btn');
     const n = await buttons.count();
