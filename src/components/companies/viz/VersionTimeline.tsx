@@ -57,7 +57,7 @@ export function VersionTimeline({ versions, events, movedDate, max = 6, isPlaceh
                 <span className="fcv-vt-main">
                   <span className="fcv-vt-meta">
                     <span className="fcv-pill fcv-pill-kind">{kindLabel(e.kind)}</span>
-                    {e.movesDate && <span className="fcv-pill fcv-pill-moves"><span aria-hidden="true">⇄ </span>Moves a date</span>}
+                    {e.movesDate && <span className="fcv-pill fcv-pill-moves"><span aria-hidden="true">⇄</span> Moves a date</span>}
                     <ReviewBadge status={e.reviewStatus} />
                   </span>
                   <span className="fcv-vt-title">{e.title}</span>

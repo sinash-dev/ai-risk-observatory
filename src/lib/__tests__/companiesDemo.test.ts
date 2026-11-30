@@ -188,6 +188,38 @@ describe('Colorado switch, with today injected', () => {
   });
 });
 
+describe('boundary dates (never skipped)', () => {
+  const froms = [...new Set(bundle.obligations.map((o) => o.effectiveFrom))].sort();
+  const untils = [...new Set(bundle.obligations.map((o) => o.effectiveUntil).filter((d): d is string => d !== undefined))].sort();
+  it('on an effectiveFrom date the duty is in effect and has no "starts" deadline', () => {
+    for (const from of froms.slice(0, 40)) {
+      const d = buildDemo(bundle, from);
+      for (const o of d.obligations.filter((x) => x.effectiveFrom === from)) expect(o.status).toBe('in_effect');
+      expect(d.deadlines.some((x) => x.kind === 'starts' && x.date === from)).toBe(false);
+      expect(d.deadlines.every((x) => x.date > from)).toBe(true);
+    }
+    expect(froms.length).toBeGreaterThan(0);
+  });
+  it('on an effectiveUntil date the duty is gone and has no "ends" deadline', () => {
+    expect(untils.length).toBeGreaterThan(0);
+    for (const until of untils) {
+      const d = buildDemo(bundle, until);
+      expect(d.obligations.some((o) => o.effectiveUntil === until)).toBe(false);
+      expect(d.customerObligations.some((o) => o.effectiveUntil === until)).toBe(false);
+      expect(d.deadlines.some((x) => x.kind === 'ends' && x.date === until)).toBe(false);
+    }
+  });
+  it('the day before an effectiveUntil date the duty still applies and an "ends" deadline exists when it applies', () => {
+    for (const until of untils) {
+      const before = new Date(`${until}T12:00:00Z`); before.setUTCDate(before.getUTCDate() - 1);
+      const d = buildDemo(bundle, before.toISOString().slice(0, 10));
+      for (const o of d.obligations.filter((x) => x.effectiveUntil === until)) expect(o.status).toBe('in_effect');
+      const n = d.obligations.filter((x) => x.effectiveUntil === until && x.status === 'in_effect').length;
+      expect(d.deadlines.filter((x) => x.kind === 'ends' && x.date === until).reduce((a, x) => a + x.count, 0)).toBe(n);
+    }
+  });
+});
+
 describe('comply once', () => {
   const co = live.complyOnce;
   it('counts add up and the headline states them', () => {
@@ -195,7 +227,8 @@ describe('comply once', () => {
     expect(co.coveredCount + co.unmapped).toBe(co.obligationCount);
     expect(co.obligationCount).toBe(live.obligations.length);
     expect(new Set(co.controls.flatMap((c) => c.obligationIds)).size).toBe(co.coveredCount);
-    expect(co.headline).toBe(`${co.controls.length} controls cover ${co.coveredCount} obligations across ${co.coveredInstrumentCount} instruments`.replace(/^1 controls/, '1 control'));
+    const tail = co.fullyCovered === co.coveredCount ? '' : `, ${co.fullyCovered} of them fully`;
+    expect(co.headline).toBe(`${co.controls.length} controls cover ${co.coveredCount} obligations across ${co.coveredInstrumentCount} instruments${tail}`.replace(/^1 controls/, '1 control'));
     expect(co.honesty).toBe(`${co.fullyCovered} fully covered, ${co.partlyCovered} partly covered, ${co.unmapped} with no mapped control.`);
     expect(co.coveredInstrumentCount).toBeLessThanOrEqual(co.instrumentCount);
   });
@@ -223,7 +256,7 @@ describe('comply once', () => {
     const r = complyOnce(obligations, small);
     expect(r.controls.map((c) => c.id)).toEqual(['c1', 'c2', 'c3']);
     expect(r).toMatchObject({ obligationCount: 6, coveredCount: 5, fullyCovered: 4, partlyCovered: 1, unmapped: 1, unmappedIds: ['E'], instrumentCount: 2, coveredInstrumentCount: 2 });
-    expect(r.headline).toBe('3 controls cover 5 obligations across 2 instruments');
+    expect(r.headline).toBe('3 controls cover 5 obligations across 2 instruments, 4 of them fully');
     expect(r.controls[0]).toMatchObject({ full: 3, partial: 0 });
   });
   it('ignores mappings to obligations that do not apply', () => {
@@ -310,6 +343,7 @@ describe('deadlines, changes, table, gaps, roadmap, readiness', () => {
     expect(r.illustrative).toBe(true);
     expect(r.covered + r.partial + r.missing).toBe(r.total);
     expect(r.total).toBe(live.complyOnce.controls.length);
+    expect(r.score).toBe(Math.round((r.covered / r.total) * 100));
     expect(r.score).toBeGreaterThanOrEqual(0);
     expect(r.score).toBeLessThanOrEqual(100);
   });
@@ -319,6 +353,9 @@ describe('API examples', () => {
   const api = live.apiExamples;
   it('exist and have no undefined or null field', () => {
     expect(api).not.toBeNull();
+    expect(api?.disclaimer).toBe('Example – early-access API; final endpoints confirmed during onboarding');
+    for (const k of ['listObligations', 'applicability', 'change', 'changeFeed'] as const) expect(api?.[k].notes).toContain(api?.disclaimer);
+    expect(api?.changeFeed.notes.join(' ')).toMatch(/planned/);
     expect(emptyFields(api)).toEqual([]);
     expect(JSON.parse(JSON.stringify(api))).toEqual(api);
   });

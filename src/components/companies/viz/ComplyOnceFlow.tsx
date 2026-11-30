@@ -71,7 +71,7 @@ export function litSet(links: readonly FlowLink[], active: string | null): { con
 
 const W = 760;
 const CTRL_W = 300;
-const CTRL_H = 34;
+const CTRL_H = 44;
 const CTRL_GAP = 8;
 const LAW_X = 470;
 const LAW_W = W - LAW_X;
@@ -80,6 +80,14 @@ const TICK_GAP = 3;
 const PER_ROW = Math.floor((LAW_W - 24) / (TICK + TICK_GAP));
 
 interface LawBox { law: LawSummary; y: number; h: number }
+
+/** Break a label into at most two lines on word edges; the second line is clipped. */
+export function wrap(text: string, max: number): string[] {
+  if (text.length <= max) return [text];
+  const cut = text.lastIndexOf(' ', max);
+  if (cut < 8) return [clip(text, max)];
+  return [text.slice(0, cut), clip(text.slice(cut + 1), max)];
+}
 
 export function layoutLaws(laws: readonly LawSummary[]): LawBox[] {
   let y = 0;
@@ -152,7 +160,7 @@ export function ComplyOnceFlow({ complyOnce: co, obligations, maxControls = 8, i
       </svg>
       <p className="fcv-headline">{co.headline}</p>
       <p className="fcv-sub">{co.honesty}</p>
-      <svg className="fcv-flow-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${co.headline}. The tables below list every control.`}>
+      <svg className="fcv-flow-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${co.headline}. ${co.honesty} The tables below list every control.`}>
         {links.map((l) => {
           const ci = drawn.findIndex((c) => c.id === l.controlId);
           const box = boxes.find((b) => b.law.instrumentId === l.instrumentId);
@@ -190,7 +198,7 @@ export function ComplyOnceFlow({ complyOnce: co, obligations, maxControls = 8, i
               onBlur={() => setActive(null)}
             >
               <rect x={0} y={y} width={CTRL_W} height={CTRL_H} rx={8} className="fcv-node" />
-              <text x={12} y={y + CTRL_H / 2 + 4.5} className="fcv-svgt">{clip(c.name, 33)}</text>
+              {wrap(c.name, 31).map((ln, k, all) => <text key={k} x={12} y={y + CTRL_H / 2 + 4.5 + (k - (all.length - 1) / 2) * 15} className="fcv-svgt">{ln}</text>)}
               <rect x={CTRL_W - 44} y={y + 6} width={36} height={CTRL_H - 12} rx={6} className="fcv-badge-bg" />
               <text x={CTRL_W - 26} y={y + CTRL_H / 2 + 4.5} textAnchor="middle" className="fcv-svgt fcv-b">{c.obligationIds.length}</text>
             </g>

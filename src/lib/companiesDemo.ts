@@ -21,7 +21,7 @@ export type Priority = 'high' | 'medium' | 'low';
 export const MARKET_LABELS: Record<string, string> = { EU: 'EU', 'US-NYC': 'New York City', 'US-CO': 'Colorado' };
 export const marketLabel = (m: string): string => MARKET_LABELS[m] ?? m;
 
-/** Colorado, the EU and New York City, in that column order. */
+/** The EU, New York City and Colorado, in that column order. */
 const DEMO_MARKETS = ['EU', 'US-NYC', 'US-CO'] as const;
 
 export interface DemoSystem {
@@ -244,7 +244,9 @@ export interface MovedDate {
 
 export type Json = string | number | boolean | Json[] | { [k: string]: Json };
 export interface ApiExample { method: string; path: string; body?: Json; response: Json; notes: string[] }
+export const API_DISCLAIMER = 'Example – early-access API; final endpoints confirmed during onboarding';
 export interface ApiExamples {
+  disclaimer: string;
   listObligations: ApiExample;
   applicability: ApiExample;
   change: ApiExample;
@@ -483,7 +485,7 @@ export function complyOnce(
     unmappedIds,
     instrumentCount,
     coveredInstrumentCount: coveredInstruments.length,
-    headline: `${plural(controls.length, 'control')} cover ${plural(anyCovered.size, 'obligation')} across ${plural(coveredInstruments.length, 'instrument')}`,
+    headline: `${plural(controls.length, 'control')} cover ${plural(anyCovered.size, 'obligation')} across ${plural(coveredInstruments.length, 'instrument')}${fully === anyCovered.size ? '' : `, ${fully} of them fully`}`,
     honesty: `${fully} fully covered, ${partly} partly covered, ${unmappedIds.length} with no mapped control.`,
   };
 }
@@ -640,7 +642,8 @@ function buildReadiness(co: ComplyOnce): Readiness {
   const covered = items.filter((x) => x.state === 'covered').length;
   const partial = items.filter((x) => x.state === 'partial').length;
   const missing = items.length - covered - partial;
-  const score = items.length === 0 ? 0 : Math.round(((covered + partial / 2) / items.length) * 100);
+  // Covered means at least one approved evidence item. Partial (draft or expired evidence only) counts as nothing.
+  const score = items.length === 0 ? 0 : Math.round((covered / items.length) * 100);
   return { illustrative: true, total: items.length, covered, partial, missing, score, items };
 }
 
@@ -703,7 +706,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
       page: { limit: 2, returned: first2.length, total: providerAll.length },
       meta,
     }) as Json,
-    notes: [
+    notes: [API_DISCLAIMER, 
       'Each item carries its own source link, date and review status.',
       'The total counts every obligation that names the provider role, or any role.',
     ],
@@ -737,7 +740,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
       summary: { applicable: demo.obligations.length, inEffect: demo.inEffectCount, upcoming: demo.upcomingCount, shown: three.length },
       meta,
     }) as Json,
-    notes: [
+    notes: [API_DISCLAIMER, 
       'Each reason names the market and the role that matched, plus whether the duty is in effect or upcoming.',
       'The request profile is the fictional Brightpath Screen profile.',
     ],
@@ -767,7 +770,7 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
           }
         : { data: [], meta },
     ) as Json,
-    notes: [
+    notes: [API_DISCLAIMER, 
       'The event records when the change was published and the date it takes effect. The snapshot holds one graph version, so no earlier value is shown.',
       'The affected list names the obligations whose dates or wording the change touches.',
     ],
@@ -791,9 +794,9 @@ export function buildApiExamples(bundle: GraphBundle, demo: Pick<Demo, 'obligati
       })),
       meta,
     }) as Json,
-    notes: ['Newest first. The same feed is offered as JSON and as RSS.'],
+    notes: [API_DISCLAIMER, 'Newest first. A JSON feed and an RSS feed are planned for early access.'],
   };
-  return { listObligations, applicability, change, changeFeed };
+  return { disclaimer: API_DISCLAIMER, listObligations, applicability, change, changeFeed };
 }
 
 /* -------------------------------------------------------------------- build */

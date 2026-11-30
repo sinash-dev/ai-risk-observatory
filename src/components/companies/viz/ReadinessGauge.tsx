@@ -11,7 +11,12 @@ export interface ReadinessGaugeProps {
   caption?: string;
 }
 
-const STATE_TEXT = { covered: 'Covered', partial: 'Partly covered', missing: 'Missing' } as const;
+const STATE_TEXT = { covered: 'Covered', partial: 'Partial', missing: 'Missing' } as const;
+const STATE_HELP = {
+  covered: 'at least one approved evidence item',
+  partial: 'draft or expired evidence only, so it counts as not covered',
+  missing: 'no evidence yet',
+} as const;
 const STATE_ICON = { covered: '✓', partial: '◐', missing: '○' } as const;
 
 /** A point on a circle, angle in degrees measured from the left end of the half circle (0 to 180). */
@@ -47,7 +52,7 @@ export function ReadinessGauge({ readiness: r, listMax = 6, isPlaceholder, revie
   const R = 92;
   const segs = segments(r);
   const shown = r.items.slice(0, listMax);
-  const text = caption ?? 'Readiness for the fictional company, as the share of its control set that has evidence. The numbers are illustrative.';
+  const text = caption ?? `Readiness for the fictional company, as controls with approved evidence out of all controls in its set (${r.covered} of ${plural(r.total, 'control')} covered). The numbers are illustrative.`;
   return (
     <Figure
       title="Readiness"
@@ -64,20 +69,23 @@ export function ReadinessGauge({ readiness: r, listMax = 6, isPlaceholder, revie
       )}
     >
       <div className="fcv-gauge-row">
-        <svg className="fcv-gauge-svg" viewBox="0 0 240 136" role="img" aria-label={`Readiness score ${r.score} out of 100: ${r.covered} covered, ${r.partial} partly covered, ${r.missing} missing, from ${plural(r.total, 'control')}. Illustrative.`}>
+        <svg className="fcv-gauge-svg" viewBox="0 0 240 136" aria-hidden="true" focusable="false">
           <path d={arcPath(cx, cy, R, 0, 180)} className="fcv-g-track" />
           {segs.map((s) => <path key={s.key} d={arcPath(cx, cy, R, s.from, s.to)} className={`fcv-g-seg fcv-g-${s.key}`} />)}
-          <text x={cx} y={cy - 22} textAnchor="middle" className="fcv-g-score">{r.score}</text>
-          <text x={cx} y={cy - 4} textAnchor="middle" className="fcv-svgt">out of 100</text>
+          <text x={cx} y={cy - 22} textAnchor="middle" className="fcv-g-score">{r.score}%</text>
+          <text x={cx} y={cy - 4} textAnchor="middle" className="fcv-svgt">{r.covered} of {r.total}</text>
         </svg>
+        <div>
+        <p className="fcv-sub">{r.score}%: {r.covered} of {plural(r.total, 'control')} covered</p>
         <ul className="fcv-counts">
           {(['covered', 'partial', 'missing'] as const).map((k) => (
             <li key={k} className={`fcv-count fcv-g-${k}-key`}>
               <span className={`fcv-count-n`}>{r[k]}</span>
-              <span><b>{STATE_TEXT[k]}</b><span className="fcv-muted"> of {plural(r.total, 'control')}</span></span>
+              <span><b>{STATE_TEXT[k]}</b><span className="fcv-muted">: {STATE_HELP[k]}</span></span>
             </li>
           ))}
         </ul>
+        </div>
       </div>
       <ul className="fcv-items" aria-label="Controls">
         {shown.map((i) => (

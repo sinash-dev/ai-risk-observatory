@@ -59,7 +59,7 @@ const demo = useDemo();
 - `tableRows`: 10 to 15 obligations spread over the laws, for the sample obligations table.
 - `gaps`: five sample gaps (control, `why`, `evidence` types, `coversCount`, `priority` from the earliest date).
 - `roadmap`: buckets `now`, `next` (within 92 days), `before` (later), each with `count`, up to four `items` and `moreCount`.
-- `readiness`: covered, partial and missing counts, always flagged `illustrative`.
+- `readiness`: covered, partial and missing counts, always flagged `illustrative`. `score` is covered of total controls (covered = approved evidence; partial counts as nothing).
 - `apiExamples`: `listObligations`, `applicability`, `change`, `changeFeed`; each has `method`, `path`, optional `body`, a JSON-ready `response` (no undefined or null) and `notes`. Mark them "Example – early-access API; final endpoints confirmed during onboarding".
 - `coverage`: one row per instrument (jurisdiction, bindingness, `obligationCount`, `reviewSplit`).
 - `versions`: graph versions in the snapshot.

@@ -141,6 +141,7 @@ describe('ComplyOnceFlow', () => {
     const html = figures(live).flow;
     expect(html).toContain(co.headline);
     expect(html).toContain(co.honesty);
+    expect(html).toMatch(/aria-label="[^"]*fully covered/);
   });
   it('draws only the top controls and names the rest', () => {
     const html = renderToStaticMarkup(h(ComplyOnceFlow, { complyOnce: co, obligations: live.obligations, maxControls: 5 }));
@@ -199,11 +200,13 @@ describe('ReadinessGauge', () => {
   it('shows score, counts and illustrative', () => {
     const html = figures(live).gauge;
     const r = live.readiness;
-    expect(html).toContain(`>${r.score}<`);
+    expect(html).toContain(`>${r.score}%<`);
+    expect(html).toContain(`${r.covered} of ${r.total}`);
+    expect(html).not.toContain('role="img"');
+    expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('Illustrative');
-    expect(html).toContain(`Readiness score ${r.score} out of 100`);
     expect(html).toContain('Covered');
-    expect(html).toContain('Partly covered');
+    expect(html).toContain('Partial');
     expect(html).toContain('Missing');
   });
   it('splits the half circle in proportion with gaps', () => {
@@ -255,7 +258,7 @@ describe('VersionTimeline', () => {
   it('lists the version, the events and the moved date with its own text', () => {
     expect(html).toContain(`Graph version ${live.graphVersion}`);
     expect(html).toContain('A date that moved');
-    expect(html).toContain('Moves a date');
+    expect(html).toContain('</span> Moves a date');
     expect(live.movedDate).not.toBeNull();
     expect(html).toContain(live.movedDate?.title ?? 'x');
     expect(html).toContain('<table');
