@@ -23,6 +23,7 @@ export const TOC: TocItem[] = [
   { id: 'samples', label: 'Sample outputs' },
   { id: 'story', label: 'An example' },
   { id: 'control', label: 'You stay in control' },
+  { id: 'how-we-know', label: 'How we know' },
   { id: 'faq', label: 'FAQ' },
 ];
 

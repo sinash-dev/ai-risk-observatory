@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import {
   AvailabilityBadge, ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection, RichText, SoundsLikeYou,
 } from '../../components/companies';
@@ -122,6 +123,8 @@ export default function Hub() {
         <DeliverablesList items={HOW_ITEMS} />
         <NotLegalAdvice />
       </OfferSection>
+
+      <HowWeKnow />
 
       <OfferSection id="common-to-all-offers" title={COMMON_HEADING} lead={COMMON_LEAD}>
         <CommonToAll />

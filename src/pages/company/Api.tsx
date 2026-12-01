@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import {
   AppliesToEveryPrice, CtaBand, DeliverablesList, FaqAccordion, GraphMissingNote, InstrumentTable, ItemEntries, LayeredStory, NotLegalAdvice,
   OfferHeader, OfferLayout, OfferSection, ProcessTimeline, RichText, SampleOutputFrame, nameList,
@@ -277,7 +278,7 @@ export default function Api() {
         <LayeredStory story={STORY} layered />
       </OfferSection>
 
-      {/* O-10 "How we know" goes here (package trust). Sections are numbered by a counter, so nothing below needs renumbering. */}
+      <HowWeKnow />
 
       <OfferSection id={FAQ_SECTION.id} title={FAQ_SECTION.title} lead={FAQ_SECTION.lead}>
         <div className="fp-api-stack">

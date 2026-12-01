@@ -20,6 +20,7 @@ export const TOC: TocItem[] = [
   { id: 'problem', label: 'The problem' },
   { id: 'journey', label: 'The path' },
   { id: 'how-we-work', label: 'How we work' },
+  { id: 'how-we-know', label: 'How we know' },
   { id: 'common-to-all-offers', label: 'Common to all offers' },
   { id: 'faq', label: 'Questions' },
   { id: 'cta', label: 'Next step' },

@@ -1,4 +1,5 @@
 import { Link } from '../../components/Link';
+import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import {
   ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection,
   PriceCard, PriceGrid, ProcessTimeline, RichText, SampleOutputFrame, SoundsLikeYou,
@@ -101,6 +102,8 @@ export default function Pricing() {
       <OfferSection id="payment" title={PAYMENT_SECTION.title} lead={PAYMENT_SECTION.lead}>
         <DeliverablesList items={PAYMENT_SECTION.items} />
       </OfferSection>
+
+      <HowWeKnow />
 
       <OfferSection id="quote" title={QUOTE_SECTION.title} lead={QUOTE_SECTION.lead}>
         <ProcessTimeline steps={QUOTE_SECTION.steps} idPrefix="quote" label="Assessment quote steps" />
