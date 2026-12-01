@@ -17,7 +17,7 @@ test('model page shows memo, residual risk, trade-off, checklist and prompts', a
   await page.goto(BASE + 'model/face/');
   await expect(page.locator('.memo')).toContainText('From:');
   await expect(page.locator('#residual')).toContainText('Residual risk');
-  await expect(page.getByText('Business value')).toBeVisible();
+  await expect(page.locator('.tradeoff').getByText('Business value')).toBeVisible();
   await expect(page.locator('.check')).toHaveCount(5);
   await page.locator('.discuss summary').click();
   await expect(page.locator('.discuss li').first()).toBeVisible();
@@ -39,16 +39,14 @@ test('emotion: staff scoring cannot be made acceptable', async ({ page }) => {
 test('requirement status pills follow the safeguards', async ({ page }) => {
   await page.goto(BASE + 'model/credit/?s=dropzip,reweigh,monitor,explain');
   await page.locator('#rules').scrollIntoViewIfNeeded();
-  await expect(page.locator('#rules .pill.met').first()).toBeVisible();
+  await expect(page.locator('#rules [role="tabpanel"]:not([hidden]) .pill.met').first()).toBeVisible();
 });
 
-test('guide: myth cards flip with the keyboard and the table sorts and filters', async ({ page }) => {
+test('guide: the myths are plain text and the examples table sorts and filters', async ({ page }) => {
   await page.goto(BASE + 'rules/gdpr/');
-  const card = page.locator('.flip-inner').first();
-  await card.focus();
-  await page.keyboard.press('Enter');
-  await expect(card).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('.flip').first()).toHaveClass(/on/);
+  await expect(page.locator('#myths')).toContainText('Myth');
+  await expect(page.locator('#myths .flip-inner')).toHaveCount(0);
+  await page.locator('#examples summary', { hasText: 'How it treats each example' }).click();
   const firstRow = () => page.locator('.ex-table tbody tr').first().locator('td').first().innerText();
   await page.locator('.th-btn', { hasText: 'Example' }).click();
   const a = await firstRow();
