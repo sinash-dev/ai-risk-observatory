@@ -8,6 +8,7 @@ import { ApplicabilityGrid, ComplyOnceFlow, DeadlineTimeline } from '../../compo
 import { useDemo } from '../../components/companies/viz/useDemo';
 import { Link } from '../../components/Link';
 import { ReviewBadge } from '../../components/ReviewBadge';
+import { SHOW_DRAFT_LABELS } from '../../lib/draftLabels';
 import { Disclosure } from '../../components/ui/Disclosure';
 import { FrameViewer, type ViewerFrame } from '../../components/ui/FrameViewer';
 import { holdsKeyFact } from '../../components/ui/logic';
@@ -58,7 +59,7 @@ function DutyRows({ rows, withRole }: { rows: DemoObligation[]; withRole: boolea
             <td className="fp-assessment-nowrap">{o.status === 'in_effect' ? 'In effect' : 'Upcoming'}</td>
             <td className="fp-assessment-nowrap">{d.main}{d.until && <span className="fp-assessment-until">{d.until}</span>}</td>
             <td><SourceLink o={o} /></td>
-            <td><ReviewBadge status={o.reviewStatus} /></td>
+            {SHOW_DRAFT_LABELS && <td><ReviewBadge status={o.reviewStatus} /></td>}
           </tr>
         );
       })}
@@ -108,7 +109,7 @@ export function obligationsFrame(demo: Demo): ViewerFrame {
     <table className="fp-assessment-table">
       <caption>A selection of the provider's duties for the fictional screening product, from the graph</caption>
       <thead>
-        <tr><th scope="col">Law</th><th scope="col">Duty in plain words</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Review</th></tr>
+        <tr><th scope="col">Law</th><th scope="col">Duty in plain words</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Source</th>{SHOW_DRAFT_LABELS && <th scope="col">Review</th>}</tr>
       </thead>
       <tbody><DutyRows rows={demo.tableRows} withRole /></tbody>
     </table>
@@ -130,7 +131,7 @@ export function customerFrame(demo: Demo): ViewerFrame {
     <table className="fp-assessment-table fp-assessment-small">
       <caption>Duties of the employer that uses the fictional product, shown apart from the provider's duties</caption>
       <thead>
-        <tr><th scope="col">Law</th><th scope="col">Duty in plain words</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Review</th></tr>
+        <tr><th scope="col">Law</th><th scope="col">Duty in plain words</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Source</th>{SHOW_DRAFT_LABELS && <th scope="col">Review</th>}</tr>
       </thead>
       <tbody><DutyRows rows={rows} withRole={false} /></tbody>
     </table>

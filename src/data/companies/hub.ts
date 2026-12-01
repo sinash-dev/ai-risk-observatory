@@ -7,6 +7,7 @@ import { BRAND_NAME,
   API_ANNUAL_RANGE, API_PILOT_PRICE_FROM, ASSESSMENT_PRICE_FROM, ASSESSMENT_TYPICAL_DURATION, CURRENCY, DATA_HOSTING_NOTE,
   FOUNDING_PRICE_NOTE, NDA_NOTE, PAYMENT_NOTE, RESPONSE_TIME_NOTE, TRUSTKIT_MONTHLY_PRICE, TRUSTKIT_PACK_PRICE, VAT_NOTE, fmtEur,
 } from '../site';
+import { SHOW_DRAFT_LABELS } from '../../lib/draftLabels';
 import type { Availability, ComparisonContent, DeliverableItem, FaqItem, HeroContent, SituationItem, TocItem } from '../../components/companies/types';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -449,7 +450,7 @@ export const HOW_ITEMS: DeliverableItem[] = [
     title: 'We label how far each item is checked',
     icon: 'check',
     body:
-      'Every item carries a review status. Three levels exist:\n\n- **Draft**: written with help from software and not yet checked by a person. You see it as "Draft – not yet reviewed".\n- **Human reviewed**: a person has checked the item against its source.\n- **Expert verified**: an expert has confirmed it as a further step.\n\nThe badge you see on a page is the current status of that item, so a draft is never presented as checked. In the assessment, a person also checks your inputs, the matches and the wording before you receive the report.',
+      'Every item carries a review status. Three levels exist:\n\n- **Draft**: written with help from software and not yet checked by a person.' + (SHOW_DRAFT_LABELS ? ' You see it as "Draft – not yet reviewed".' : '') + '\n- **Human reviewed**: a person has checked the item against its source.\n- **Expert verified**: an expert has confirmed it as a further step.\n\n' + (SHOW_DRAFT_LABELS ? 'The badge you see on a page is the current status of that item, so a draft is never presented as checked. ' : '') + 'In the assessment, a person also checks your inputs, the matches and the wording before you receive the report.',
   },
   {
     id: 'not-advice',

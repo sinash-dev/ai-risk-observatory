@@ -1,5 +1,6 @@
 import type { DemoChange, MovedDate } from '../../../lib/companiesDemo';
 import { ReviewBadge } from '../../ReviewBadge';
+import { SHOW_DRAFT_LABELS } from '../../../lib/draftLabels';
 import { Figure } from './shared';
 import { fmt, kindLabel, plural } from './labels';
 import { Icon } from '../icons';
@@ -28,12 +29,12 @@ export function VersionTimeline({ versions, events, movedDate, max = 6, isPlaceh
       placeholder={isPlaceholder}
       table={!empty ? (
         <table className="fcv-table">
-          <thead><tr><th scope="col">Published</th><th scope="col">Takes effect</th><th scope="col">Kind</th><th scope="col">Law</th><th scope="col">Event</th><th scope="col">Review</th></tr></thead>
+          <thead><tr><th scope="col">Published</th><th scope="col">Takes effect</th><th scope="col">Kind</th><th scope="col">Law</th><th scope="col">Event</th>{SHOW_DRAFT_LABELS && <th scope="col">Review</th>}</tr></thead>
           <tbody>
             {events.map((e) => (
               <tr key={e.id}>
                 <td>{fmt(e.date)}</td><td>{e.effectiveDate ? fmt(e.effectiveDate) : 'Not stated'}</td><td>{kindLabel(e.kind)}</td><td>{e.shortName}</td>
-                <th scope="row">{e.title}</th><td><ReviewBadge status={e.reviewStatus} /></td>
+                <th scope="row">{e.title}</th>{SHOW_DRAFT_LABELS && <td><ReviewBadge status={e.reviewStatus} /></td>}
               </tr>
             ))}
           </tbody>

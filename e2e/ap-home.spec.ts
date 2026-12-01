@@ -1,3 +1,4 @@
+import { expectDraftLabel } from './drafts';
 import { expect, test } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
@@ -14,7 +15,7 @@ test.describe('home (H-01)', () => {
     const items = next.locator('li');
     for (const i of [0, 1]) {
       await expect(items.nth(i)).toBeInViewport({ ratio: 1 });
-      await expect(items.nth(i).locator('.pill.draft')).toContainText('Draft – not yet reviewed');
+      await expectDraftLabel(items.nth(i).locator('.pill.draft'));
     }
     // one filled primary action on the first screen
     await expect(page.locator('main .btn-primary')).toHaveCount(1);

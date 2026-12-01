@@ -1,3 +1,4 @@
+import { SHOW_DRAFT_LABELS } from './drafts';
 import { expect, test } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
@@ -17,7 +18,7 @@ test('changes: three groups hold all entries, each with a review label, date and
   await expect(entries.first()).toBeVisible();
   const n = await entries.count();
   expect(n).toBe(14);
-  await expect(page.locator('ol.chg > li .pill.draft')).toHaveCount(n);
+  await expect(page.locator('ol.chg > li .pill.draft')).toHaveCount(SHOW_DRAFT_LABELS ? n : 0);
   await expect(page.locator('ol.chg > li time')).toHaveCount(n);
   await expect(page.locator('.chg-mean')).toHaveCount(n);
   await expect(page.getByRole('link', { name: 'operator' })).toHaveAttribute('href', /about/);

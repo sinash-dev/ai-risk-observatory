@@ -1,3 +1,4 @@
+import { expectDraftLabel } from './drafts';
 import { expect, test, type Page } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
@@ -23,7 +24,7 @@ test.describe('V-01 the date ladder', () => {
       expect(n).toBeLessThanOrEqual(4);
       for (let i = 0; i < n; i++) {
         await expect(items.nth(i).locator('.ldr-away')).toHaveText(/tomorrow|in \d+ days?|this (month|year)/);
-        await expect(items.nth(i).locator('.pill.draft')).toContainText('Draft – not yet reviewed');
+        await expectDraftLabel(items.nth(i).locator('.pill.draft'));
       }
       await expect(ladder.locator('.ldr-axis')).toBeVisible();
     });
@@ -111,7 +112,7 @@ test.describe('V-09 six equal steps', () => {
     const totals = await steps.locator('.g-step-n').allTextContents();
     expect(totals).toEqual(['9', '19', '23', '25', '71', '110']);
     await expect(steps.first().locator('.g-step-u')).toHaveText('graph entries (draft)');
-    await expect(page.locator('.g-phase figcaption .pill.draft')).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(page.locator('.g-phase figcaption .pill.draft'));
     const h = await steps.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
     expect(new Set(h).size).toBe(1);
   });

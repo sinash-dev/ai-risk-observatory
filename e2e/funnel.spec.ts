@@ -1,3 +1,4 @@
+import { expectDraftLabel } from './drafts';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { routes } from './routes';
@@ -161,7 +162,7 @@ test.describe('classifier: obligations and dates', () => {
     await expect(s).toContainText('not legal advice');
     await expect(s.locator('details.graph-grp').first()).toBeVisible();
     await expect(s.locator('details.graph-grp summary').first()).toContainText(/\d+ obligations?: \d+ in effect, \d+ upcoming/);
-    await expect(s.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(s.locator('.pill.draft').first());
     await expect(s.locator('p.small').filter({ hasText: /\d+ obligations? in \d+ instruments?/ })).toBeVisible();
     // open the first group: obligations carry a date and a source link
     await s.locator('details.graph-grp summary').first().click();
@@ -206,7 +207,7 @@ test.describe('framework guide summary card', () => {
     const sources = page.locator('.ui-note', { hasText: 'Sources' });
     await expect(sources).toBeVisible();
     await expect(sources).toContainText(/Last verified \d{1,2} \w{3} \d{4}/);
-    await expect(sources.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(sources.locator('.pill.draft').first());
     await expect(page.locator('#timeline .g-dates').first()).toBeVisible();
     await expect(page.locator('.ui-note', { hasText: 'Not yet in the Obligation Graph' })).toHaveCount(0);
   });
@@ -228,7 +229,7 @@ test('home ticker: up to four upcoming items with badge, each linking to a guide
   for (let i = 0; i < n; i++) {
     const li = items.nth(i);
     await expect(li.locator('a')).toHaveAttribute('href', new RegExp(`^${BASE}rules/[a-z]+/$`));
-    await expect(li.locator('.pill.draft')).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(li.locator('.pill.draft'));
     await expect(li.locator('.ticker-d')).toContainText(/\d{4}/);
   }
   // every item fits inside the box (none is cut off at the edge)
@@ -293,7 +294,7 @@ test.describe('What changed', () => {
     await expect(events).toHaveCount(feed.items.length);
     await expect(page.locator('.chg-mean')).toHaveCount(feed.items.length);
     await expect(page.locator('.chg-mean').first()).toContainText('What this means:');
-    await expect(events.first().locator('.pill.draft')).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(events.first().locator('.pill.draft'));
   });
 
   test('the jurisdiction filter narrows the list and the live status updates', async ({ page }) => {

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ReviewBadge } from '../components/ReviewBadge';
+import { SHOW_DRAFT_LABELS } from '../lib/draftLabels';
 import { FRAMEWORKS, FW_BY_ID, type FwId } from '../data/frameworks';
 import { LAB_BY_ID } from '../data/labs';
 import { FW_INSTRUMENTS, controls, graphMeta, instruments, mappingsFor, obligationsFor } from '../lib/graph';
@@ -109,7 +110,7 @@ export default function Crosswalk() {
                   <th scope="row" className="xw-row">
                     <span className="xw-name">{r.name}</span>
                     <span className="xw-desc">{r.description}</span>
-                    {!r.legacy && !allSame && <span className="xw-badge"><ReviewBadge status={r.reviewStatus} /></span>}
+                    {SHOW_DRAFT_LABELS && !r.legacy && !allSame && <span className="xw-badge"><ReviewBadge status={r.reviewStatus} /></span>}
                     {hiddenFws.length > 0 && <span className="sr-only">{hiddenSummary(r.cells, hiddenFws)}</span>}
                   </th>
                   {FRAMEWORKS.map((f) => (shown.includes(f.id)
