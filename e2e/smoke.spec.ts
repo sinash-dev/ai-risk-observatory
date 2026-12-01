@@ -35,7 +35,7 @@ test('credit simulation reacts to problem and safeguard', async ({ page }) => {
 test('old hash links redirect to real paths', async ({ page }) => {
   await page.goto(BASE + '#/model/credit');
   await expect(page).toHaveURL(new RegExp(BASE + 'model/credit/$'));
-  await expect(page.locator('h1').first()).toContainText('Logistic Regression');
+  await expect(page.locator('h1').first()).toContainText('Credit scoring');
 });
 
 test('client-side navigation and back/forward', async ({ page }) => {

@@ -43,7 +43,7 @@ function Gauge({ label, v, color }: { label: string; v: number; color: string })
       <svg viewBox="0 0 120 70" role="img" aria-label={`${label}: ${Math.round(v)} out of 100`}>
         <path d="M14,60 A46,46 0 0 1 106,60" fill="none" stroke="var(--wash-3)" strokeWidth="9" strokeLinecap="round" />
         <path d={`M14,60 A46,46 0 0 1 ${x.toFixed(2)},${y.toFixed(2)}`} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" />
-        <text x="60" y="56" textAnchor="middle" fontSize="20" fontWeight="700" fill="var(--ink)" fontFamily="Sora Variable, Sora, sans-serif">{Math.round(t)}</text>
+        <text x="60" y="56" textAnchor="middle" fontSize="20" fontWeight="700" fill="var(--ink)" fontFamily="'Source Serif 4 Variable', Georgia, serif">{Math.round(t)}</text>
       </svg>
       <div className="gauge-l">{label}</div>
     </div>

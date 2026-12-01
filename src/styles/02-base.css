@@ -22,10 +22,8 @@ h3 { font-size: var(--fs-h3); line-height: 1.35; }
 p { margin: 0; }
 /* long words, URLs and article references wrap; table columns do not collapse (not 'anywhere') */
 main :is(p, li, dd, dt, td, th, figcaption, summary, a, code) { overflow-wrap: break-word; }
-/* focus and anchors never end up behind the sticky bars (WCAG 2.4.11): header 65px, contents bar +53px, glossary tools +66px, plus 12px air */
+/* focus and anchors never end up behind the sticky bars (WCAG 2.4.11): header 65px, glossary tools +66px, plus 12px air */
 html { scroll-padding-top: 77px; }
-html:has(.toc) { scroll-padding-top: 130px; }
-@media (min-width: 1200px) { html:has(.with-rail > .toc) { scroll-padding-top: 77px; } }
 html:has(.gl-tools) { scroll-padding-top: 143px; }
 /* the glossary tools bar wraps to 2, 3 and 4 rows as the screen narrows (66, 110, 144, 178px tall) */
 @media (max-width: 998px) { html:has(.gl-tools) { scroll-padding-top: 187px; } }

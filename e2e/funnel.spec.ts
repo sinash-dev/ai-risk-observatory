@@ -52,13 +52,14 @@ test.describe('For companies pages', () => {
     if (info.project.name === 'mobile') {
       await page.getByRole('button', { name: 'Open menu' }).click();
       scope = page.getByRole('dialog', { name: 'Site menu' }).getByRole('navigation', { name: 'For companies' });
+      await scope.getByRole('button', { name: 'For companies' }).click(); // the sheet groups are accordions, closed unless current
     } else {
       const btn = page.getByRole('button', { name: /For companies/ });
       await btn.click();
       await expect(btn).toHaveAttribute('aria-expanded', 'true');
       scope = page.locator('#menu-for-companies');
     }
-    for (const [name, href] of [['Overview', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']]) {
+    for (const [name, href] of [['Which offer fits you', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']]) {
       await expect(scope.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', BASE + href);
     }
     await expect(scope.getByRole('link')).toHaveCount(5);
@@ -338,9 +339,12 @@ test.describe('What changed', () => {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem('seeded')) { localStorage.setItem('are-graph-seen', '0.0.0-old'); sessionStorage.setItem('seeded', '1'); }
     });
+    // "Rule changes" sits in the "Rules & standards" group; on the mobile sheet that group is an accordion
     const openToolsMenu = async () => {
-      if (info.project.name === 'mobile') await page.getByRole('button', { name: 'Open menu' }).click();
-      else await page.getByRole('button', { name: /Tools/ }).click();
+      if (info.project.name === 'mobile') {
+        await page.getByRole('button', { name: 'Open menu' }).click();
+        await page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /Rules & standards/ }).click();
+      } else await page.getByRole('button', { name: /Rules & standards/ }).click();
     };
     await page.goto(BASE + 'about/');
     await page.locator('.search-btn').waitFor();
@@ -361,8 +365,10 @@ test.describe('What changed', () => {
     await page.goto(BASE + 'about/');
     await page.locator('.search-btn').waitFor();
     await expect(page.locator('.nav-dot')).toHaveCount(0);
-    if (info.project.name === 'mobile') await page.getByRole('button', { name: 'Open menu' }).click();
-    else await page.getByRole('button', { name: /Tools/ }).click();
+    if (info.project.name === 'mobile') {
+      await page.getByRole('button', { name: 'Open menu' }).click();
+      await page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /Rules & standards/ }).click();
+    } else await page.getByRole('button', { name: /Rules & standards/ }).click();
     await expect(page.locator('.nav-new')).toHaveCount(0);
     await expect(page.locator('.new-badge')).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('are-graph-seen'))).toBeTruthy(); // remembered silently
@@ -370,11 +376,11 @@ test.describe('What changed', () => {
   });
 });
 
-test('Site updates: footer link and the page', async ({ page }) => {
+test('Site news: footer link and the page', async ({ page }) => {
   await page.goto(BASE + 'updates/');
   await expect(page.locator('h1')).toHaveText('Site updates');
-  await expect(page.locator('footer').getByRole('link', { name: 'Site updates' })).toHaveAttribute('href', BASE + 'updates/');
-  await expect(page.locator('footer').getByRole('link', { name: /^Updates$/ })).toHaveCount(0);
+  await expect(page.locator('footer').getByRole('link', { name: 'Site news' })).toHaveAttribute('href', BASE + 'updates/');
+  await expect(page.locator('footer').getByRole('link', { name: /^(Updates|Site updates)$/ })).toHaveCount(0);
 });
 
 test('no cookies after using the new pages', async ({ page }) => {

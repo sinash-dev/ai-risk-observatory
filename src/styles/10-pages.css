@@ -3,8 +3,8 @@
 .viz-skeleton { min-height: 360px; border-radius: 10px; background: linear-gradient(90deg, var(--wash-1) 25%, var(--wash-2) 37%, var(--wash-1) 63%); background-size: 400% 100%; animation: skel 1.4s ease infinite; }
 @keyframes skel { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 @media (min-width: 1200px) {
-  .with-rail > .rail-main { grid-column: 1; grid-row: 1; min-width: 0; }
-  .with-rail > .toc { grid-column: 2; grid-row: 1; }
+  .with-rail > .toc { grid-column: 1; grid-row: 1; }
+  .with-rail > .rail-main { grid-column: 2; grid-row: 1; min-width: 0; }
 }
 section[id], [id^="m"] { scroll-margin-top: 8px; }
 
@@ -675,7 +675,6 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
    Charts keep left-to-right order; Chinese gets a little more line height. */
 [dir='rtl'] *, [dir='rtl'] *::before, [dir='rtl'] *::after { letter-spacing: 0 !important; }
 [dir='rtl'] svg, [dir='rtl'] canvas, [dir='rtl'] .figure .stats { direction: ltr; }
-[dir='rtl'] .with-rail .toc-pill { box-shadow: inset -2px 0 0 var(--accent); }
 [dir='rtl'] .tk-stage:not(:last-child)::after { inset-inline-end: -10px; }
 :lang(zh) body, :lang(zh) p, :lang(zh) li { line-height: 1.75; }
 :lang(zh) em, :lang(zh) i { font-style: normal; }

@@ -14,21 +14,21 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--fs-copy);
   line-height: 1.5;
   container-type: inline-size;
   min-inline-size: 0;
 }
 .fcv * { box-sizing: border-box; }
 .fcv-title { font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.3; margin: 0 0 var(--space-3); }
-.fcv-cap { margin-block-start: var(--space-4); font-size: 14px; color: var(--muted); max-inline-size: var(--measure); }
+.fcv-cap { margin-block-start: var(--space-4); font-size: var(--fs-copy); color: var(--muted); max-inline-size: var(--measure); }
 .fcv-muted { color: var(--muted); }
-.fcv-note { margin: 0 0 var(--space-3); padding: 8px 12px; border: 1px dashed var(--line3); border-radius: var(--radius-s); font-size: 14px; background: var(--wash-1); }
+.fcv-note { margin: 0 0 var(--space-3); padding: 8px 12px; border: 1px dashed var(--line3); border-radius: var(--radius-s); font-size: var(--fs-copy); background: var(--wash-1); }
 .fcv-empty { margin: 0; padding: var(--space-4); border: 1px dashed var(--line2); border-radius: var(--radius-s); color: var(--muted); }
-.fcv-more { margin: var(--space-2) 0 0; font-size: 14px; color: var(--muted); }
+.fcv-more { margin: var(--space-2) 0 0; font-size: var(--fs-copy); color: var(--muted); }
 .fcv-lead-in { margin: 0 0 var(--space-2); font-weight: 700; font-size: 14px; }
 .fcv-headline { margin: 0; font-family: var(--serif); font-weight: 600; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.25; }
-.fcv-sub { margin: 4px 0 var(--space-3); color: var(--muted); font-size: 14px; }
+.fcv-sub { margin: 4px 0 var(--space-3); color: var(--muted); font-size: var(--fs-copy); }
 .fcv-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 
 .fcv-pill { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; line-height: 1.4; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line3); color: var(--ink); background: var(--wash-1); white-space: nowrap; }
@@ -43,14 +43,14 @@
 .fcv-details > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fcv-scroll { overflow-x: auto; max-inline-size: 100%; }
 .fcv-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.fcv-table { inline-size: 100%; border-collapse: collapse; font-size: 14px; margin-block-end: var(--space-4); }
+.fcv-table { inline-size: 100%; border-collapse: collapse; font-size: var(--fs-copy); margin-block-end: var(--space-4); }
 .fcv-table th, .fcv-table td { text-align: start; padding: 8px 10px; border-block-end: 1px solid var(--line); vertical-align: top; }
 .fcv-table thead th { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .fcv-table tbody th { font-weight: 600; }
 .fcv-tcap { text-align: start; font-weight: 700; font-size: 14px; padding: 4px 0 8px; caption-side: top; }
 
 /* legends */
-.fcv-legend { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); font-size: 14px; }
+.fcv-legend { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); font-size: var(--fs-copy); }
 .fcv-legend li { display: flex; align-items: center; gap: 10px; }
 .fcv-legend-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; }
 .fcv-legend-row li { gap: 8px; }
@@ -158,7 +158,7 @@
 .fcv-g-covered-key { border-inline-start-style: solid; border-color: var(--fcv-now); }
 .fcv-g-partial-key { border-inline-start-style: dashed; border-color: var(--fcv-next); }
 .fcv-g-missing-key { border-inline-start-style: dotted; border-color: var(--bad); }
-.fcv-items { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.fcv-items { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-copy); }
 .fcv-item { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 0; border-block-end: 1px solid var(--line); }
 .fcv-item-st { font-size: 13px; color: var(--muted); }
 
@@ -169,11 +169,11 @@
 .fcv-j-current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .fcv-j-num { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; border: 2px solid var(--accent); font: 700 14px var(--serif); color: var(--accent); flex: none; }
 .fcv-j-name { font-family: var(--serif); font-weight: 600; font-size: 18px; }
-.fcv-j-offer { font-weight: 600; font-size: 14px; color: var(--ink2); }
-.fcv-j-text { font-size: 14px; color: var(--muted); margin-block-start: 4px; }
+.fcv-j-offer { font-weight: 600; font-size: var(--fs-copy); color: var(--ink2); }
+.fcv-j-text { font-size: var(--fs-copy); color: var(--muted); margin-block-start: 4px; }
 .fcv-j-layer { margin-block-start: var(--space-5); display: grid; gap: 4px; justify-items: start; padding: 14px 16px; border: 2px dashed var(--accent); border-radius: var(--radius-m); background: var(--accent-soft); }
 .fcv-j-layer-name { font-family: var(--serif); font-weight: 600; font-size: 16px; }
-.fcv-j-layer-text { font-size: 14px; }
+.fcv-j-layer-text { font-size: var(--fs-copy); }
 @container (min-width: 760px) {
   .fcv-j-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
   .fcv-j-step:not(:last-child)::after { inset-inline-start: 100%; inset-block-start: 34px; inline-size: 28px; block-size: 2px; }
@@ -189,7 +189,7 @@
 .fcv-dm-item { position: relative; display: grid; }
 .fcv-dm-card { display: grid; align-content: start; gap: 6px; padding: 14px 16px; border: 1px solid var(--line2); border-radius: var(--radius-m); background: var(--paper2); min-inline-size: 0; }
 .fcv-dm-head { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 16px; }
-.fcv-dm-plain { font-size: 14px; }
+.fcv-dm-plain { font-size: var(--fs-copy); }
 .fcv-dm-fields { display: flex; flex-wrap: wrap; gap: 4px; }
 .fcv-dm-fields code { font: 500 12px var(--mono); padding: 1px 6px; border-radius: 4px; background: var(--wash-2); border: 1px solid var(--line); overflow-wrap: anywhere; }
 .fcv-dm-arrow { display: flex; align-items: center; gap: 8px; min-block-size: 44px; padding-inline-start: 24px; position: relative; font-size: 13px; font-weight: 700; color: var(--muted); }
@@ -225,8 +225,8 @@
 .fcv-vt-callout { padding: 14px 16px; border: 2px solid var(--fcv-next); border-radius: var(--radius-m); background: color-mix(in srgb, var(--fcv-next) 10%, var(--paper)); display: grid; gap: var(--space-2); }
 .fcv-vt-callout p { margin: 0; }
 .fcv-vt-ctitle { font-family: var(--serif); font-weight: 600; font-size: 16px; line-height: 1.3; }
-.fcv-vt-dl { margin: 0; display: grid; gap: 4px; font-size: 14px; }
+.fcv-vt-dl { margin: 0; display: grid; gap: 4px; font-size: var(--fs-copy); }
 .fcv-vt-dl > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .fcv-vt-dl dt { color: var(--muted); min-inline-size: 96px; }
 .fcv-vt-dl dd { margin: 0; font-weight: 700; }
-.fcv-vt-sum { font-size: 14px; }
+.fcv-vt-sum { font-size: var(--fs-copy); }

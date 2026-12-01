@@ -254,7 +254,7 @@ function gridPng() {
   const g = cv.getContext('2d')!;
   g.scale(k, k);
   g.fillStyle = '#0c0e11'; g.fillRect(0, 0, W, H);
-  g.font = '600 15px Sora Variable, Sora, sans-serif'; g.fillStyle = '#eceef1';
+  g.font = '600 15px "Source Serif 4 Variable", Georgia, serif'; g.fillStyle = '#eceef1';
   g.fillText('AI Risk Explorer · how firmly each framework addresses each topic', pad, 32);
   g.font = '700 12px Manrope Variable, Manrope, sans-serif';
   FRAMEWORKS.forEach((f, i) => { g.fillStyle = '#c8ccd3'; g.textAlign = 'center'; g.fillText(f.short.length > 12 ? f.short.slice(0, 11) + '…' : f.short, pad + lw + cw * i + cw / 2, top - 12); });

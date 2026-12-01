@@ -82,7 +82,7 @@ function Menu({ menu, items, page, param }: { menu: NavMenu; items: NavItem[]; p
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const on = groupOfPage(page, true) === menu.group;
+  const on = groupOfPage(page) === menu.group;
   const id = `menu-${slug(menu.label)}`;
   const changed = useGraphChanged(page === 'changes') && items.some((i) => i.path === CHANGES_PATH);
 
@@ -154,7 +154,7 @@ function SheetBody({ page, param, onClose }: { page: string; param?: string; onC
   const theme = useTheme();
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const changed = useGraphChanged(page === 'changes');
-  const [openGroups, setOpenGroups] = useState<string[]>(() => { const g = groupOfPage(page, true); return g ? [g] : []; });
+  const [openGroups, setOpenGroups] = useState<string[]>(() => { const g = groupOfPage(page); return g ? [g] : []; });
   const toggle = (g: string) => setOpenGroups((o) => (o.includes(g) ? o.filter((x) => x !== g) : [...o, g]));
   return (
     <>
