@@ -74,3 +74,15 @@ describe('next dates', () => {
     expect(awayWords(0)).toBe('today');
   });
 });
+
+describe('phaseSteps (V-09)', () => {
+  it('adds the counts up date by date and marks what is in effect', async () => {
+    const { phaseSteps } = await import('../guideModel');
+    const { deadlineGroupsLite } = await import('../../../lib/graphLite');
+    const steps = phaseSteps(deadlineGroupsLite('eu-ai-act'), '2026-12-01');
+    expect(steps.map((s) => s.total)).toEqual([9, 19, 23, 25, 71, 110]);
+    expect(steps.map((s) => s.inEffect)).toEqual([true, true, true, false, false, false]);
+    expect(steps.reduce((n, s) => n + s.added, 0)).toBe(110);
+    expect(phaseSteps([], '2026-12-01')).toEqual([]);
+  });
+});

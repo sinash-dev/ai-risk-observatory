@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { CtaCard } from '../../components/Cta';
 import { CTA_EVENTS } from '../../lib/ctaEvents';
-import { RiskPyramid } from '../../components/RiskPyramid';
+import { RiskLadder } from '../../components/RiskPyramid';
 import { BindMeter, ExamplesTable, firstExamples } from '../../components/GuideParts';
 import { HeadedRail } from '../../components/companies/OfferPage';
 import { Roadmap, VTimeline } from '../../components/Timeline';
@@ -13,7 +13,6 @@ import { MarginNote, WithMargin } from '../../components/ui/MarginNote';
 import { PageHeader } from '../../components/ui/PageHeader';
 import type { Fact } from '../../components/ui/FactStrip';
 import { countOf, holdsKeyFact } from '../../components/ui/logic';
-import { tierOfCategory } from '../../data/euTiers';
 import { FW_GUIDE } from '../../data/fwGuide';
 import { allRoutes } from '../../data/routes';
 import { FW_BY_ID, fwName, type FwId, type Framework } from '../../data/frameworks';
@@ -25,7 +24,10 @@ import { dutiesText } from '../../lib/graphText';
 import { todayUtc } from '../../lib/graphCore';
 import { setLens, useLens } from '../../lib/lens';
 import { go, splitOpening, url } from '../../lib/util';
-import { awayWords, daysAway, extraSlot, guideSlots, guideToc, nextDates, splitRef, type DateRow, type SlotId } from './guideModel';
+import { DateLadder, marksFromGraph, type LadderMark } from '../../components/ui/Ladder';
+import { bracketOf } from '../../components/ui/ladderLogic';
+import { PhaseSteps } from './PhaseSteps';
+import { extraSlot, guideSlots, guideToc, nextDates, splitRef, type DateRow, type SlotId } from './guideModel';
 import './guide.css';
 
 type Extra = NonNullable<Framework['extras']>[number];
@@ -70,30 +72,13 @@ function ExtraBlock({ x, id, panel }: { x: Extra; id: string; panel: boolean }) 
   );
 }
 
+/** The next dates as the shared ladder: graph dates are days, the guide's own "Dec 2026" dates are month brackets. */
 function DateItems({ rows, source, today }: { rows: DateRow[]; source: 'graph' | 'guide'; today: string }) {
   if (rows.length === 0) return null;
-  return (
-    <ol className="g-dates" aria-label="The next dates">
-      {rows.map((d) => (
-        <li key={d.date + (d.shortName ?? d.text)}>
-          {source === 'graph' ? (
-            <>
-              <b className="g-d mono">{fmtDate(d.date)}</b>
-              <span className="g-away">{awayWords(daysAway(d.date, today))}</span>
-              <span>{d.shortName}, {dutiesText(d.count ?? 0)}</span>
-              <ReviewBadge status={d.reviewStatus ?? ''} />
-            </>
-          ) : (
-            <>
-              <b className="g-d mono">{d.date}</b>
-              {d.words && <span className="g-away">{d.words}</span>}
-              <span>{d.text}</span>
-            </>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
+  const marks: LadderMark[] = source === 'graph'
+    ? marksFromGraph(rows.map((d) => ({ date: d.date, instrumentId: `${d.shortName}`, shortName: d.shortName ?? '', count: d.count ?? 0, reviewStatus: d.reviewStatus ?? '' })))
+    : rows.map((d) => ({ key: d.date + d.text, ...bracketOf(d.date), dateText: d.date, title: <span>{d.text}</span> }));
+  return <DateLadder marks={marks} today={today} listClassName="g-dates" />;
 }
 
 export function FrameworkPage({ id }: { id: string }) {
@@ -203,24 +188,27 @@ export function FrameworkPage({ id }: { id: string }) {
               {n('categories') > 0 && (
                 <Slot id="categories" n={n('categories')} title={title('categories')}>
                   <h3>{f.catsTitle}</h3>
-                  {f.id === 'eu' && (
-                    <RiskPyramid examples={LABS.flatMap((l) => { const k = tierOfCategory(fwEntry('eu', l.id).cat); return k ? [{ id: l.id, app: l.app, tier: k }] : []; })} />
+                  {f.id === 'eu' ? (
+                    <RiskLadder total={total} today={today} cats={f.cats.map((c) => ({ id: c.id, label: c.label, color: c.color, desc: c.desc, examples: LABS.filter((l) => fwEntry(f.id, l.id).cat === c.id).map((l) => ({ id: l.id, app: l.app })) }))} />
+                  ) : (
+                    <>
+                      <p className="muted small g-intro">How the {total} examples on this site are distributed:</p>
+                      <div className="g-bar" aria-hidden>
+                        {f.cats.map((c, i) => counts[i] ? <span key={c.id} title={`${c.label}: ${counts[i]}`} style={{ width: `${(counts[i] / total) * 100}%`, background: c.color }} /> : null)}
+                      </div>
+                      <EntryList label={f.catsTitle}>
+                        {f.cats.map((c) => {
+                          const labs = LABS.filter((l) => fwEntry(f.id, l.id).cat === c.id);
+                          return (
+                            <Entry key={c.id} as="h4" reference={countOf(labs.length, 'example', 'examples')} title={<><span className="swatch" style={{ background: c.color }} aria-hidden /> {c.label}</>} id={`level-${c.id}`}>
+                              <p>{c.desc}</p>
+                              {labs.length > 0 && <p className="small g-links">{labs.map((l, k) => <span key={l.id}>{k ? ' · ' : ''}<a href={url(`/model/${l.id}`)}>{l.app}</a></span>)}</p>}
+                            </Entry>
+                          );
+                        })}
+                      </EntryList>
+                    </>
                   )}
-                  <p className="muted small g-intro">How the {total} examples on this site are distributed:</p>
-                  <div className="g-bar" aria-hidden>
-                    {f.cats.map((c, i) => counts[i] ? <span key={c.id} title={`${c.label}: ${counts[i]}`} style={{ width: `${(counts[i] / total) * 100}%`, background: c.color }} /> : null)}
-                  </div>
-                  <EntryList label={f.catsTitle}>
-                    {f.cats.map((c) => {
-                      const labs = LABS.filter((l) => fwEntry(f.id, l.id).cat === c.id);
-                      return (
-                        <Entry key={c.id} as="h4" reference={countOf(labs.length, 'example', 'examples')} title={<><span className="swatch" style={{ background: c.color }} aria-hidden /> {c.label}</>} id={`level-${c.id}`}>
-                          <p>{c.desc}</p>
-                          {labs.length > 0 && <p className="small g-links">{labs.map((l, k) => <span key={l.id}>{k ? ' · ' : ''}<a href={url(`/model/${l.id}`)}>{l.app}</a></span>)}</p>}
-                        </Entry>
-                      );
-                    })}
-                  </EntryList>
                 </Slot>
               )}
 
@@ -246,6 +234,7 @@ export function FrameworkPage({ id }: { id: string }) {
                 <Slot id="timeline" n={n('timeline')} title={title('timeline')}>
                   <DateItems rows={dates.rows} source={dates.source} today={today} />
                   {dates.source === 'graph' && dates.rows.length > 0 && <p className="small muted g-intro">Dates from the Obligation Graph.</p>}
+                  {f.id === 'eu' && <PhaseSteps instrumentId="eu-ai-act" today={today} />}
                   {f.timeline.length > 0 && (
                     <Disclosure summary="Full timeline" count={countOf(f.timeline.length, 'event', 'events')} open={holdsKeyFact(...timelineText)}>
                       <VTimeline events={f.timeline} />

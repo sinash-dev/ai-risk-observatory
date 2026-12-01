@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Disclosure } from '../components/ui/Disclosure';
-import { Entry, EntryList } from '../components/ui/Entry';
+import { DateLadder, marksFromGraph } from '../components/ui/Ladder';
 import { countLabs, filterGroups } from './home/homeLogic';
 import './home/home.css';
 import { UPDATES } from '../data/updates';
 import { fmtDate } from '../data/site';
 import { Ring } from '../components/model/Panels';
-import { ReviewBadge } from '../components/ReviewBadge';
 import { fwOfInstrument, nextDeadlinesLite } from '../lib/graphLite';
-import { dutiesText } from '../lib/graphText';
 import { todayUtc } from '../lib/graphCore';
 import { SceneShell, useOnScreen } from '../three/SceneShell';
 import type { UniverseNode } from '../three/Universe';
@@ -188,7 +186,8 @@ export function Home() {
   const sceneProps = useMemo(() => ({ nodes, rings: TIERS.map((t) => (lens === 'all' ? solid(t.color) : '#8a919c')), onPick: pick }), [nodes, lens, pick]);
   const exploredN = LABS.filter((l) => progress.labs?.[l.id]).length;
   const cases = LABS.reduce((n, l) => n + l.incidents.length, 0);
-  const upcoming = useMemo(() => nextDeadlinesLite(4, todayUtc()), []);
+  const today = todayUtc();
+  const upcoming = useMemo(() => nextDeadlinesLite(4, today), [today]);
   return (
     <div className="home">
       <section className="home-hero">
@@ -213,21 +212,11 @@ export function Home() {
               <span className="home-next-l">Coming up</span>
               <h2 className="home-next-h">What starts next</h2>
               <p className="home-next-src">From the Obligation Graph.</p>
-              <EntryList label="Next dates">
-                {upcoming.map((d) => {
-                  const fwId = fwOfInstrument(d.instrumentId);
-                  return (
-                    <Entry
-                      key={d.instrumentId + d.date}
-                      reference={<span className="mono ticker-d">{fmtDate(d.date)}</span>}
-                      date
-                      title={fwId ? <a href={url(`/rules/${fwId}`)}>{d.shortName}</a> : <span className="ticker-plain">{d.shortName}</span>}
-                    >
-                      <span className="muted">{dutiesText(d.count)}</span> <ReviewBadge status={d.reviewStatus} />
-                    </Entry>
-                  );
-                })}
-              </EntryList>
+              <DateLadder
+                today={today}
+                label="Next dates"
+                marks={marksFromGraph(upcoming, (iid) => { const fwId = fwOfInstrument(iid); return fwId ? url(`/rules/${fwId}`) : undefined; })}
+              />
               <p className="home-next-more"><a href={url('/changes')}>All rule changes</a></p>
             </section>
           )}

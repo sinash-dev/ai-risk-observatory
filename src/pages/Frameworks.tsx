@@ -4,6 +4,9 @@ import { WorldTimeline } from '../components/WorldTimeline';
 import { solid } from '../data/palette';
 import { Entry, EntryList } from '../components/ui/Entry';
 import { PageHeader } from '../components/ui/PageHeader';
+import { DateLadder, marksFromGraph } from '../components/ui/Ladder';
+import { fwOfInstrument, nextDeadlinesLite } from '../lib/graphLite';
+import { todayUtc } from '../lib/graphCore';
 import { COMPARE, TOPICS } from '../data/compare';
 import { KIND_COLOR, fwColor, fwKind, type FwKind } from '../data/fwKind';
 import { SceneShell } from '../three/SceneShell';
@@ -164,6 +167,20 @@ function GlanceTable() {
   );
 }
 
+/** The next dates across all frameworks, as the shared ladder (V-01). */
+function NextDates() {
+  const today = todayUtc();
+  const next = useMemo(() => nextDeadlinesLite(4, today), [today]);
+  if (next.length === 0) return null;
+  return (
+    <section className="g-index-sec g-next" aria-labelledby="next-dates-h">
+      <h2 id="next-dates-h">What starts next</h2>
+      <p className="muted small">Dates from the Obligation Graph.</p>
+      <DateLadder today={today} label="Next dates" marks={marksFromGraph(next, (iid) => { const id = fwOfInstrument(iid); return id ? url(`/rules/${id}`) : undefined; })} />
+    </section>
+  );
+}
+
 export function Frameworks() {
   return (
     <div className="wrap g-index">
@@ -192,6 +209,8 @@ export function Frameworks() {
           </section>
         ))}
       </div>
+
+      <NextDates />
 
       <section className="g-index-sec">
         <h2>At a glance</h2>
