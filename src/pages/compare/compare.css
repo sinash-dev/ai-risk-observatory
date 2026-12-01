@@ -15,6 +15,7 @@
 .cmp-key-i { display: inline-flex; align-items: center; gap: var(--space-2); }
 .cmp-status { margin: 0; font-size: var(--fs-copy); color: var(--muted); }
 .cmp-fig { margin: 0; display: grid; gap: var(--space-3); }
+.cmp-fig figcaption { max-inline-size: var(--measure); }
 
 /* marks: circle "A" (filled), square "B" (outlined); shape and letter carry the difference */
 .cmp-mk { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; flex: none; border: 2px solid var(--ink); font: 700 var(--fs-label) var(--mono); line-height: 1; }
