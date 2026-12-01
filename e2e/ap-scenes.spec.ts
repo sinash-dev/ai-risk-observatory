@@ -66,6 +66,7 @@ test.describe('T-15 guide contents', () => {
   test('the EU guide lists at most 10 untruncated items', async ({ page }) => {
     await page.goto(`${BASE}rules/eu/`);
     const links = page.locator('nav.toc a');
+    await links.first().waitFor({ state: 'attached' });
     const n = await links.count();
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThanOrEqual(10);
