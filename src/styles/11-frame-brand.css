@@ -1,0 +1,7 @@
+/* Brand line ("by Name") and company pages */
+.brand-by { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.brand-by a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.brand-wrap { display: flex; flex-direction: column; justify-content: center; flex: none; line-height: 1.2; }
+.header-by { margin-inline-start: 38px; margin-block-start: -2px; font-size: 12px; max-width: 200px; }
+.header-by .brand-name { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.footer-brand .brand-by { display: block; margin-block-start: 4px; }
