@@ -158,6 +158,8 @@ for (const [w, h] of [[1366, 768], [390, 844]] as const) {
       expect(await inView(page, '.q-verdict')).toBe(true);
       // V-03: the strip (sentence first) now sits between the verdict and the reasons, so the second reasons column starts below the first screen; the sentence must be on it
       expect(await inView(page, '.vs-sentence')).toBe(true);
+      // the first action is on the first screen at 1366x768 (the strip uses the right third of the band)
+      if (w === 1366) expect(await inView(page, '.q-actions .btn-primary')).toBe(true);
       // one primary button; the other actions are in "More"
       await expect(page.locator('.q-actions .btn-primary')).toHaveText('Add to my register');
       await page.getByRole('button', { name: 'More', exact: true }).click();

@@ -8,8 +8,25 @@
 .vs-law { display: grid; gap: var(--space-1) var(--space-3); grid-template-columns: minmax(0, 1fr); align-items: center; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); min-inline-size: 0; font-size: var(--fs-copy); line-height: var(--lh-copy); }
 .vs-name { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; }
 .vs-cap { margin: 0; }
+/* the page's `.res ul` rule (grid, indent) is more specific than a single class: restate the strip's own lists */
+.vs .vs-chips, .vs .vs-laws { margin: 0; padding: 0; }
+.vs .vs-chips { display: flex; }
+.vs .vs-laws { display: grid; }
 @media (min-width: 860px) {
   .vs-law { grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) auto; }
 }
 @media print { .vs-chip { border-color: var(--ink); } }
 @media (forced-colors: active) { .vs-chip { border-color: CanvasText; } }
+
+/* wide screens: the strip uses the empty right third of the verdict band, so the first action stays on the first screen.
+   `.vs` dissolves into the band's grid: sentence and chips under the verdict (left), the laws beside them (right). */
+@media (min-width: 1100px) {
+  .q-band { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); grid-template-rows: auto auto auto 1fr auto; column-gap: var(--space-5); align-items: start; }
+  .q-band > .q-band-law, .q-band > .q-verdict, .q-band > .q-band-note, .q-band .vs-sentence, .q-band .vs-chips, .q-band > .vs-hold { grid-column: 1; }
+  .q-band .vs { display: contents; }
+  .q-band .vs-sentence { padding-block-start: var(--space-2); }
+  .q-band .vs-chips { flex-wrap: nowrap; align-self: start; }
+  .q-band .vs-laws { grid-column: 2; grid-row: 1 / span 4; gap: var(--space-2); }
+  .q-band .vs-law { grid-template-columns: minmax(0, 1fr); }
+  .q-band .vs-cap { grid-column: 2; grid-row: 5; }
+}

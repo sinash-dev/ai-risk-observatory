@@ -34,7 +34,7 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
   return (
     <div className="wrap cmp-page" style={{ padding: '30px 0 44px' }}>
       <PageHeader
-        trail={fwHi ? [{ label: 'Rules' }, { to: '/compare', label: 'Compare' }, { label: FW_BY_ID[fwHi].short }] : [{ label: 'Rules' }, { label: 'Compare' }]}
+        trail={fwHi ? [{ to: '/compare', label: 'Compare' }, { label: FW_BY_ID[fwHi].short }] : [{ label: 'Compare' }]}
         title={<>{FRAMEWORKS.length} frameworks, {TOPICS.length} questions</>}
         lead={<p>How firmly does each framework deal with transparency, human oversight, bias and the rest? Three bars mean a detailed binding rule; no bars mean the topic is not addressed.</p>}
       />
