@@ -27,9 +27,9 @@ export function Stat({ l, v, s, tone, d = 0, suffix = '', prefix = '' }: { l: st
 /** small segmented control used inside the dark simulation panels */
 export function Seg<T extends string | number | boolean>({ options, value, onChange }: { options: { v: T; l: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div style={{ display: 'inline-flex', padding: 3, borderRadius: 8, background: 'var(--wash-2)', border: '1px solid var(--line)' }}>
+    <div style={{ display: 'inline-flex', padding: 3, borderRadius: 'var(--radius-control)', background: 'var(--wash-2)', border: '1px solid var(--line)' }}>
       {options.map((o) => (
-        <button key={String(o.v)} onClick={() => onChange(o.v)} style={{ border: 'none', padding: '5px 11px', borderRadius: 6, fontSize: 'var(--fs-meta)', fontWeight: 600, background: value === o.v ? 'var(--line2)' : 'transparent', color: value === o.v ? 'var(--ink)' : 'var(--muted)' }}>
+        <button key={String(o.v)} onClick={() => onChange(o.v)} style={{ border: 'none', padding: '5px 11px', borderRadius: 'var(--radius-label)', fontSize: 'var(--fs-meta)', fontWeight: 600, background: value === o.v ? 'var(--line2)' : 'transparent', color: value === o.v ? 'var(--ink)' : 'var(--muted)' }}>
           {o.l}
         </button>
       ))}
