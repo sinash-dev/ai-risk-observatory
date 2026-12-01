@@ -23,9 +23,10 @@ test.describe('A-05 pause motion (motion allowed, desktop)', () => {
     expect(before).toBe(true);
     await btn.click();
     await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    const canvas = page.locator('.universe canvas');
+    await canvas.screenshot(); // the map sits lower on the page and its parallax follows the scroll: let the screenshot scroll it into place first, then settle
     await page.mouse.move(5, 5);
     await page.waitForTimeout(1500); // let damping settle
-    const canvas = page.locator('.universe canvas');
     const a = await canvas.screenshot();
     await page.waitForTimeout(6000);
     const b = await canvas.screenshot();

@@ -98,6 +98,11 @@ test.describe('register: one question per screen (R-02)', () => {
       const go = page.locator('.q-nav .btn-primary');
       await go.focus();
       await page.keyboard.press('Enter');
+      // the next question slides in after the old one has left; wait for it before pressing again
+      if (i < 8) {
+        await expect(page.locator('.q-count')).toHaveText(`Question ${i + 2} of up to 10`);
+        await expect(page.locator('.wiz-q')).toBeFocused();
+      }
     }
     await expect(page.locator('.reg-editor')).toContainText('EU AI Act: Minimal risk');
     await expect(page.getByRole('heading', { name: 'Actions', level: 3 })).toBeFocused();
@@ -109,7 +114,11 @@ test.describe('register: one question per screen (R-02)', () => {
     await page.getByRole('button', { name: 'Add to the list' }).click();
     await page.getByRole('button', { name: 'Answer the questions' }).click();
     await page.getByRole('tab', { name: '2. Questions' }).click();
-    for (let i = 0; i < 4; i++) await page.locator('.q-nav .btn-primary').click();
+    for (let i = 0; i < 4; i++) {
+      await page.locator('.q-nav .btn-primary').click();
+      await expect(page.locator('.q-count')).toHaveText(`Question ${i + 2} of up to 10`);
+      await expect(page.locator('.wiz-q')).toBeFocused();
+    }
     await page.getByLabel(/Employment and management of workers/).check();
     await page.locator('.q-nav .btn-primary').click();
     await expect(page.locator('.q-count')).toHaveText('Question 6 of up to 10');

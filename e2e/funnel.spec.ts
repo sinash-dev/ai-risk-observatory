@@ -300,6 +300,7 @@ test.describe('What changed', () => {
     await page.goto(BASE + 'changes/');
     const status = page.getByRole('status').filter({ hasText: 'shown' });
     await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(page.locator('ol.chg > li').first()).toBeVisible();
     const all = await page.locator('ol.chg > li').count();
     await expect(status).toHaveText(`${all} changes shown.`);
     const sel = page.getByLabel('Jurisdiction');

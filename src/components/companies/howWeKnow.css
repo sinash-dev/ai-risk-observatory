@@ -3,3 +3,4 @@
 .hwk-version { margin: 0; font-size: var(--fs-copy); line-height: 1.6; max-inline-size: var(--measure); }
 .hwk-count { color: var(--ink2); }
 .hwk-list .ui-entry { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.hwk-draft { margin: 0 0 var(--space-3); max-inline-size: var(--measure); }

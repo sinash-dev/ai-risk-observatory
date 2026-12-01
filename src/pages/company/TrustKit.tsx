@@ -197,7 +197,7 @@ function Steps() {
       {STEP_GROUPS.map((g) => (
         <div className="fc-stepgroup" key={g.title}>
           <h3 className="fc-block-h">{g.title}</h3>
-          <ProcessTimeline steps={STEPS.slice(g.from, g.to)} start={g.from} overview={false} idPrefix="step" label={`${g.title}: steps ${g.from + 1} to ${g.to} of the AI Trust Kit`} />
+          <ProcessTimeline steps={STEPS.slice(g.from, g.to)} start={g.from} overview={false} stepHeading="h4" idPrefix="step" label={`${g.title}: steps ${g.from + 1} to ${g.to} of the AI Trust Kit`} />
         </div>
       ))}
     </div>

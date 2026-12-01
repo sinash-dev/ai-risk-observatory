@@ -32,6 +32,7 @@ test('G-01: an old anchor inside a panel opens the panel', async ({ page }) => {
 test('G-01: the other guides use the same slots and drop an empty one', async ({ page }) => {
   for (const id of ['us', 'owasp', 'gdpr']) {
     await page.goto(BASE + `rules/${id}/`);
+    await expect(page.locator('main h2.g-h').first()).toBeVisible();
     const n = await page.locator('main h2.g-h').count();
     expect(n, id).toBeGreaterThan(3);
     expect(n, id).toBeLessThanOrEqual(7);

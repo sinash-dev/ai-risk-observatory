@@ -19,7 +19,7 @@ const obligationAnchor = (changeId: string, obligationId: string) => `${changeId
 function Affected({ change, items }: { change: GraphChange; items: { o: GraphObligation; short: string }[] }) {
   if (!items.length) return null;
   return (
-    <Disclosure as="h4" summary={`Affected obligations (${items.length})`} count={countOf(items.length, 'duty', 'duties')} className="chg-det">
+    <Disclosure as="h4" watchId={change.id} summary={`Affected obligations (${items.length})`} count={countOf(items.length, 'duty', 'duties')} className="chg-det">
       <ul className="chg-ob">
         {items.map(({ o, short }) => (
           <li key={o.id} id={obligationAnchor(change.id, o.id)}>
@@ -85,7 +85,7 @@ export default function Changes() {
       {groups.map((g) => (
         <section key={g.id} className="chg-group" aria-labelledby={`chg-g-${g.id}`}>
           <h2 id={`chg-g-${g.id}`} className="chg-gh">{g.label} <span className="chg-gn">({g.items.length})</span></h2>
-          <EntryList className="chg">
+          <EntryList ordered className="chg">
             {g.items.map((c) => {
               const i = inst.get(c.instrumentId);
               const items = c.affects.flatMap((id) => {

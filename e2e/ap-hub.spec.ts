@@ -38,6 +38,7 @@ test('hub: the chooser result names the price and links to the offer', async ({ 
 test('hub: "Common to all offers" links open the existing answers', async ({ page }) => {
   await page.goto(BASE + 'for-companies/');
   const links = page.locator('#common-to-all-offers a');
+  await expect(links.first()).toBeVisible();
   expect(await links.count()).toBeGreaterThanOrEqual(4);
   await links.first().click();
   const target = await page.evaluate(() => location.hash.slice(1));

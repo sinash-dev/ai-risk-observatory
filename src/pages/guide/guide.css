@@ -71,4 +71,12 @@
 .g-other .ui-entry-ref { font-family: var(--sans); }
 @media (min-width: 860px) { .g-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .g-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* G-05: the first five guides stay above the fold at 1366 x 768. The button sits beside the lead, not under it. */
+@media (min-width: 860px) {
+  .g-index > .ui-ph { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-5); align-items: end; padding-block-end: var(--space-2); }
+  .g-index > .ui-ph > * { grid-column: 1 / -1; }
+  .g-index > .ui-ph > .ui-ph-lead { grid-column: 1; max-inline-size: 96ch; }
+  .g-index > .ui-ph > .ui-ph-actions { grid-column: 2; grid-row: 3; margin-block-start: 0; inline-size: auto; }
+  .g-index .g-region:nth-child(-n+2) { padding-block-start: 0; }
+}
 @media print { .g-glance { overflow: visible; } }

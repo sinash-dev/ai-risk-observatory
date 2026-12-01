@@ -11,6 +11,7 @@ test.describe('3D scenes (motion allowed, desktop)', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as { __universe?: U }).__universe, null, { timeout: 15000 });
+    await page.locator('.universe canvas').scrollIntoViewIfNeeded(); // the map sits below the first screen
     await expect(page.locator('.universe canvas')).toBeVisible();
     // hover: track the moving node until the tooltip shows
     let shown = false;
@@ -32,6 +33,8 @@ test.describe('3D scenes (motion allowed, desktop)', () => {
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as { __universe?: U }).__universe, null, { timeout: 15000 });
     const f = () => page.evaluate(() => (window as unknown as { __universe: U }).__universe.frames());
+    await page.locator('.universe canvas').scrollIntoViewIfNeeded(); // it renders only while on screen
+    await page.waitForTimeout(300);
     const a = await f(); await page.waitForTimeout(400);
     expect(await f()).toBeGreaterThan(a);
     await page.locator('#all-examples').scrollIntoViewIfNeeded();

@@ -22,6 +22,11 @@ describe('HowWeKnow', () => {
     expect(html).toContain('Draft – not yet reviewed');
     expect(HOW_ITEMS.map((i) => i.id)).toEqual(expect.arrayContaining(['sources', 'review']));
   });
+  it('says plainly that most items are drafts, in the assessment sentence', () => {
+    const html = r(h(HowWeKnowEntries, { facts }));
+    expect(html).toContain('Because the graph is still drafted, expect');
+    expect(html).toContain('on most of them.');
+  });
   it('reads version, date and count from the snapshot data', () => {
     expect(versionLine(facts)).toBe('Graph version 2026.11.0, as of 27 Nov 2026.');
     expect(r(h(HowWeKnowEntries, { facts }))).toContain('12 laws and standards.');

@@ -24,12 +24,14 @@ export function WhoTag({ who }: { who: Who }) {
  * on find-in-page, before printing and with "Open all steps". A step whose text holds a price, date, fine or caveat
  * starts open, so none sits only inside a closed panel.
  */
-export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = false, label = 'Process steps', start = 0, overview = true }: {
+export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = false, label = 'Process steps', start = 0, overview = true, stepHeading: StepHeading = 'h3' }: {
   steps: ProcessStep[]; idPrefix?: string; defaultExpanded?: boolean; label?: string;
   /** Number of steps before this list, when a long process is shown in groups: the numbers continue. */
   start?: number;
   /** The strip of step links above the list. Off for a short group. */
   overview?: boolean;
+  /** Heading level of each step title: `h4` when the steps sit under a group heading that is itself an `h3`. */
+  stepHeading?: 'h3' | 'h4';
 }) {
   const goTo = (e: { preventDefault(): void }, anchor: string) => {
     e.preventDefault();
@@ -63,10 +65,10 @@ export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = fa
             <li key={s.id} id={anchor} className="fc-step">
               <span className="fc-step-n" aria-hidden="true">{start + n + 1}</span>
               <div className="fc-step-card">
-                <h3 className="fc-step-h">
+                <StepHeading className="fc-step-h">
                   <span className="sr-only">Step {start + n + 1}: </span>
                   <span className="fc-step-title">{s.title}</span>
-                </h3>
+                </StepHeading>
                 <ul className="fc-step-meta">
                   <li><WhoTag who={s.who} /></li>
                   <li className="fc-dur"><Icon name="clock" size={16} /><span className="sr-only">Typical duration: </span>{s.duration}</li>

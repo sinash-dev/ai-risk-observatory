@@ -5,11 +5,11 @@ const desktopOnly = (name: string) => test.skip(name !== 'desktop', 'checked at 
 
 test('home hero: one primary action, to the register', async ({ page }) => {
   await page.goto(BASE);
-  const primary = page.locator('.hero .btn-primary');
+  const primary = page.locator('.home-hero .btn-primary');
   await expect(primary).toHaveCount(1);
   await expect(primary).toHaveText('Check your first AI system');
   expect(await primary.getAttribute('href')).toMatch(/\/register\/$/);
-  await expect(page.locator('.hero h1')).toContainText('which AI rules apply');
+  await expect(page.locator('.home-hero h1')).toContainText('which AI rules apply');
   // the prerendered first paint carries the same headline
   const html = await (await page.request.get(BASE)).text();
   expect(html).toContain('<h1>Find out which AI rules apply to you, and what to do about them.</h1>');
@@ -19,7 +19,7 @@ test('home headline fits in three lines at 1440 px', async ({ page }, info) => {
   desktopOnly(info.project.name);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE);
-  const h1 = page.locator('.hero h1');
+  const h1 = page.locator('.home-hero h1');
   const lh = await h1.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
   expect((await h1.boundingBox())!.height).toBeLessThan(3.3 * lh);
 });
@@ -28,7 +28,7 @@ test('nothing fixed covers the hero buttons on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE);
   await page.waitForTimeout(1500); // the old tour pill appeared after 1.2 s
-  const box = (await page.locator('.hero .btn-primary').boundingBox())!;
+  const box = (await page.locator('.home-hero .btn-primary').boundingBox())!;
   const hits = await page.evaluate((b) => [...document.querySelectorAll('*')].filter((e) => {
     if (getComputedStyle(e).position !== 'fixed') return false;
     const r = e.getBoundingClientRect();

@@ -1,6 +1,13 @@
 /* The example page (/model/<id>/): "the annotated page". Tokens only, logical properties, breakpoints 860 and 1200 px. */
 .m-page { padding-block-end: var(--space-7); }
 .m-wrap { min-width: 0; }
+/* the header spans the whole wrap, like the offer pages (HeadedRail); the contents rail starts level with the first section */
+.m-head { width: min(1200px, 100% - 48px); margin-inline: auto; padding-block-start: var(--space-4); min-width: 0; }
+@media (min-width: 1200px) { .m-head { width: min(1240px, 100% - 48px); } }
+@media (max-width: 859px) { .m-head { width: calc(100% - 32px); } }
+.m-head .ui-ph { padding-block-end: var(--space-4); }
+.m-head .ui-ph-title { max-inline-size: none; }
+.m-head + .with-rail > .toc { margin-block-start: var(--space-5); }
 .m-type { color: var(--muted); font-size: var(--fs-body); }
 .m-short { max-inline-size: 68ch; }
 .m-fact { display: inline-flex; align-items: baseline; gap: var(--space-2); }
@@ -62,3 +69,5 @@
 /* anchors inside the simulation section land below the sticky result line as well */
 #results, #residual { scroll-margin-block-start: calc(var(--space-8) + var(--space-3)); }
 .m-chips { margin-block-start: 0; }
+.m-head .ui-ph-lead > .m-chips { margin-block-start: var(--space-3); }
+.m-head .ui-ph-lead > .m-short { margin-block-start: var(--space-4); }
