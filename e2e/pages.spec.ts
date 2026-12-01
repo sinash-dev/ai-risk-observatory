@@ -69,17 +69,20 @@ test('crosswalk: popover and column toggle', async ({ page }) => {
   await page.locator('.xw-cell').first().click();
   await expect(page.getByRole('dialog')).toContainText('See it in the simulations');
   await page.keyboard.press('Escape');
-  const cols = await page.locator('.xw thead th').count();
+  // four framework columns by default (plus the control column); a chip adds one, "Show all" the rest
+  const cols = await page.locator('.xw thead th:visible').count();
+  expect(cols).toBe(5);
   await page.locator('.xw-tools .chip-btn', { hasText: 'OWASP' }).click();
-  expect(await page.locator('.xw thead th').count()).toBe(cols - 1);
+  expect(await page.locator('.xw thead th:visible').count()).toBe(cols + 1);
 });
 
 test('cases: filters narrow the list', async ({ page }) => {
   await page.goto(BASE + 'cases/');
+  await page.locator('.case-lib').first().waitFor();
   const all = await page.locator('.case-lib').count();
   await page.locator('.chips', { hasText: 'Outcome' }).getByRole('button', { name: 'Fine or settlement' }).click();
   await expect(async () => expect(await page.locator('.case-lib').count()).toBeLessThan(all)).toPass();
-  await page.getByRole('tab', { name: 'Timeline' }).click();
+  await page.getByRole('button', { name: 'Timeline' }).click();
   await expect(page.locator('.case-year').first()).toBeVisible();
 });
 

@@ -22,6 +22,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const assets = readdirSync(join(DIST, 'assets'));
 const manrope = assets.find((f) => /^manrope-latin-wght-normal-.*\.woff2$/.test(f));
+const serif = assets.find((f) => /^source-serif-4-latin-wght-normal-.*\.woff2$/.test(f));
 const base = template.match(/src="([^"]*)assets\//)?.[1] ?? CONFIG.base;
 
 /* ---- per-route modulepreload of the page chunk (and the model's simulation chunk) ---- */
@@ -80,11 +81,12 @@ function page(r: RouteMeta, opts: { noindex?: boolean } = {}, l: LocaleInfo = EN
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="theme-color" content="#0c0e11" />`,
+    `<meta name="theme-color" content="#0f1216" />`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: updates" href="${base}updates.xml" />`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: what changed" href="${base}changes.xml" />`,
     `<link rel="alternate" type="application/feed+json" title="${SITE.name}: what changed" href="${base}changes.json" />`,
     manrope ? `<link rel="preload" href="${base}assets/${manrope}" as="font" type="font/woff2" crossorigin />` : '',
+    serif ? `<link rel="preload" href="${base}assets/${serif}" as="font" type="font/woff2" crossorigin />` : '',
     opts.noindex ? `<meta name="robots" content="noindex" />` : '',
     ...preloadsFor(r.path),
   ].filter(Boolean).join('\n    ');

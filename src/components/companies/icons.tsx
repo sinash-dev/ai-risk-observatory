@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import type { IconName } from './types';
+import './icons.css';
 
-/** Inline line icons, 24 x 24, drawn with currentColor and hidden from assistive technology. */
+/** Inline line icons: 24-unit drawing grid shown at 20 px by default, 1.5 px stroke at every size, round joins, currentColor, hidden from assistive technology.
+ * Always beside a word or inside a control that has its own accessible name. Directional icons mirror in right-to-left. */
+const MIRROR = new Set<IconName>(['arrow', 'back', 'chevronRight']);
+
 const PATHS: Record<IconName, ReactNode> = {
   person: <><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.6-3.7 3.4-5.8 7-5.8s6.4 2.1 7 5.8" /></>,
   building: <><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20" /><path d="M14 10h3.5A1.5 1.5 0 0 1 19 11.5V20" /><path d="M3.5 20h17" /><path d="M8.5 8h2M8.5 12h2M8.5 16h2" /></>,
@@ -32,13 +36,31 @@ const PATHS: Record<IconName, ReactNode> = {
   refresh: <><path d="M19.5 12a7.5 7.5 0 0 1-13 5" /><path d="M4.5 12a7.5 7.5 0 0 1 13-5" /><path d="M17.8 3.5v3.8h-3.8M6.2 20.5v-3.8h3.8" /></>,
   lock: <><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
   window: <><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9.5h17" /></>,
+  arrow: <path d="M4.5 12h15M13.5 6l6 6-6 6" />,
+  back: <path d="M19.5 12h-15M10.5 6l-6 6 6 6" />,
+  external: <path d="M7 17 17 7M9 7h8v8" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
+  sun: <><circle cx="12" cy="12" r="3.8" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  moon: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  chevronRight: <path d="m9.5 6 6 6-6 6" />,
+  cross: <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
+  sort: <path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4" />,
+  sortUp: <path d="m7 14.5 5-5 5 5" />,
+  sortDown: <path d="m7 9.5 5 5 5-5" />,
+  swap: <path d="M5 8h14M15.5 4.5 19 8l-3.5 3.5M19 16H5M8.5 12.5 5 16l3.5 3.5" />,
+  partial: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" /></>,
+  circle: <circle cx="12" cy="12" r="8" />,
+  star: <path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4L12 16.2 7.2 18.9l1-5.4-4-3.8 5.4-.7L12 4Z" />,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 7.9v.1" /></>,
 };
 
 export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
   return (
-    <svg className={['fc-ico', className].filter(Boolean).join(' ')} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg className={['fc-ico', MIRROR.has(name) ? 'fc-ico-dir' : '', className].filter(Boolean).join(' ')} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {PATHS[name]}
     </svg>
   );
@@ -46,3 +68,5 @@ export function Icon({ name, size = 20, className }: { name: IconName; size?: nu
 
 export const WHO_ICON = { you: 'person', us: 'building', together: 'together' } as const;
 export const WHO_LABEL = { you: 'You', us: 'Us', together: 'Together' } as const;
+
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];

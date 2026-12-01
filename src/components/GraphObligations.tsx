@@ -5,6 +5,7 @@ import { graphBundle, graphMeta, instruments } from '../lib/graph';
 import { todayUtc } from '../lib/graphCore';
 import { applicableObligations, fromAnswers, groupByInstrument, uncoveredMarketNames, usStateLaws, warningText, WARNING_US } from '../lib/graphApplicability';
 import { ReviewBadge } from './ReviewBadge';
+import { Icon } from './companies/icons';
 
 const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}`);
 
@@ -48,7 +49,7 @@ export default function GraphObligations({ answers, today: fixedToday }: { answe
                       {status === 'in_effect' ? `In effect since ${fmtDate(o.effectiveFrom)}` : `Applies from ${fmtDate(o.effectiveFrom)}`}
                       {o.effectiveUntil ? `. Ends ${fmtDate(o.effectiveUntil)}` : ''}
                       {'. '}
-                      <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {o.title} (opens in a new tab)</span> ↗</a>
+                      <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {o.title} (opens in a new tab)</span><Icon name="external" size={16} className="ico-end" /></a>
                     </div>
                   </li>
                 ))}

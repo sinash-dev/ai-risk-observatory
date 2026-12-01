@@ -98,6 +98,7 @@ test('team training: plan link, learner record, team record', async ({ page }) =
 test('workshop slides: keyboard, notes and deep link', async ({ page }) => {
   await page.goto(BASE + 'workshop/');
   await expect(page.locator('.ws-title')).toContainText('When AI gets it wrong');
+  await page.waitForTimeout(300); // the key handler is attached after the first paint
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.ws-title')).toContainText('By the end of the hour');
   await expect(page).toHaveURL(/#2$/);

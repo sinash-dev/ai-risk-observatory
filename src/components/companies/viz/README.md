@@ -27,7 +27,7 @@ Pages still need their own "Not legal advice" note and an "Illustrative example 
 |---|---|---|
 | `JourneyDiagram` | `hrefs?: Partial<Record<'learn'\|'assess'\|'prove'\|'stay', string>>`, `current?`, `caption?` | none (pure) |
 | `ApplicabilityGrid` | `rows` (`demo.grid`), `markets` (`demo.markets`), `marketNames?` (use `MARKET_LABELS` from `companiesDemo`), `isPlaceholder?`, `reviewStatus?`, `caption?` | `demo.grid` |
-| `DeadlineTimeline` | `deadlines` (`demo.deadlines`), `today` (`demo.today`), `max?` (6), `isPlaceholder?`, `reviewStatus?`, `caption?` | `demo.deadlines` |
+| `DeadlineTimeline` | `deadlines` (`demo.deadlines`), `today` (`demo.today`), `max?` (4, never more), `isPlaceholder?`, `reviewStatus?` (ignored: each date carries its own label), `caption?` | `demo.deadlines` |
 | `ComplyOnceFlow` | `complyOnce`, `obligations` (`demo.obligations`), `maxControls?` (8), `isPlaceholder?`, `reviewStatus?`, `caption?` | `demo.complyOnce` |
 | `BeforeAfterBars` | `rows?` (`BeforeAfterRow[]`, default `ILLUSTRATIVE_ROWS`), `unit?`, `beforeLabel?`, `afterLabel?`, `company?`, `caption?` | made-up example numbers, labelled "Illustrative" |
 | `ReadinessGauge` | `readiness` (`demo.readiness`), `listMax?` (6), `isPlaceholder?`, `reviewStatus?`, `caption?` | `demo.readiness` (illustrative) |

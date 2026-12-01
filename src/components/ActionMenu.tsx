@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Icon } from './companies/icons';
 
 export interface MenuAction { label: string; onSelect: () => void; disabled?: boolean }
 
@@ -36,7 +37,7 @@ export function ActionMenu({ label, items, primary = false }: { label: string; i
   return (
     <div className="act-menu" ref={box} onKeyDown={onKey}>
       <button ref={btn} type="button" className={`btn ${primary ? 'btn-primary' : ''}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        {label} <span className={`caret ${open ? 'up' : ''}`} aria-hidden>▾</span>
+        {label} <span className={`caret ${open ? 'up' : ''}`} aria-hidden><Icon name="chevron" size={14} /></span>
       </button>
       {open && (
         <ul id={id} className="act-pop">

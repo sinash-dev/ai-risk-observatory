@@ -14,8 +14,10 @@ for (const r of routes()) {
     await expect(page.locator('h1').first()).toBeVisible();
     if (r.title) await expect(page).toHaveTitle(r.title);
     await page.waitForTimeout(1200);
-    const axe = await new AxeBuilder({ page }).disableRules(['color-contrast-enhanced']).analyze();
-    const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    const scan = async () => (await new AxeBuilder({ page }).disableRules(['color-contrast-enhanced']).analyze()).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    let serious = await scan();
+    // agent simulations fade each step in (0.35 s): only a contrast finding caught in mid-fade is scanned again; one that stays still fails
+    for (let i = 0; i < 4 && serious.length > 0 && serious.every((v) => v.id === 'color-contrast' && v.nodes.every((n) => /stage|figure|div:nth-child/.test(n.target.join(' ')))); i++) { await page.waitForTimeout(400); serious = await scan(); }
     expect(serious.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + (v.id === 'color-contrast' ? ' [' + (n.any[0]?.message ?? '').slice(0, 90) + ']' : '')).join(' | ')}`)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -35,7 +37,7 @@ test('credit simulation reacts to problem and safeguard', async ({ page }) => {
 test('old hash links redirect to real paths', async ({ page }) => {
   await page.goto(BASE + '#/model/credit');
   await expect(page).toHaveURL(new RegExp(BASE + 'model/credit/$'));
-  await expect(page.locator('h1').first()).toContainText('Logistic Regression');
+  await expect(page.locator('h1').first()).toContainText('Credit scoring');
 });
 
 test('client-side navigation and back/forward', async ({ page }) => {

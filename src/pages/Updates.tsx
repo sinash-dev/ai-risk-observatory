@@ -5,6 +5,7 @@ import { FW_BY_ID } from '../data/frameworks';
 import { fmtDate } from '../data/site';
 import { UPDATES } from '../data/updates';
 import { BASE, url } from '../lib/util';
+import { Icon } from '../components/companies/icons';
 
 export default function Updates() {
   return (
@@ -23,7 +24,7 @@ export default function Updates() {
             <p className="muted">{u.body}</p>
             <p className="small upd-links">
               {u.fw?.map((f) => <span key={f} className="tag">{FW_BY_ID[f].short}</span>)}
-              {u.links?.map((l) => <a key={l.to} href={url(l.to)}>{l.label} →</a>)}
+              {u.links?.map((l) => <a key={l.to} href={url(l.to)}>{l.label}<Icon name="arrow" size={16} className="ico-end" /></a>)}
             </p>
           </motion.li>
         ))}

@@ -1,6 +1,7 @@
 import { Link } from '../../components/Link';
+import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import {
-  ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHero, OfferPage, OfferSection,
+  ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection,
   PriceCard, PriceGrid, ProcessTimeline, RichText, SampleOutputFrame, SoundsLikeYou,
 } from '../../components/companies';
 import { ContactCta, LinkButton } from '../../components/companies/parts';
@@ -9,6 +10,9 @@ import {
   PRICE_TABLE, QUOTE_SECTION, START_SECTION, TOC, TRAIL, priceCards,
 } from '../../data/companies/pricing';
 import { PRICING, fmtEur } from '../../data/site';
+import { AppliesToAll } from './pricing/AppliesToAll';
+import { CommonLine } from './pricing/CommonLine';
+import './pricing.css';
 
 /*
  * TODO(owner): have a lawyer review the wording about legal opinions and tax (RDG, see docs/STRATEGY.md §6).
@@ -46,19 +50,19 @@ function OutlineSample({ sample }: { sample: { title: string; note: string; fact
 export default function Pricing() {
   const rows = priceRows();
   return (
-    <OfferPage trail={TRAIL} toc={TOC}>
-      <OfferHero {...HERO} />
+    <HeadedRail header={<OfferHeader trail={TRAIL} hero={HERO} />} toc={TOC} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
+      <OfferSection id="offers" title="The three offers" lead="What each one includes, how it is delivered and how to ask about it. Prices are founding prices in euro.">
+        <div className="fp-pr-grid">
+          <PriceGrid>
+            {priceCards().map((c) => <PriceCard key={c.id} card={c} />)}
+          </PriceGrid>
+        </div>
+        <NotLegalAdvice>{NLA_NEAR_OUTPUTS}</NotLegalAdvice>
+      </OfferSection>
 
       <OfferSection id="founding" title={FOUNDING_SECTION.title} lead={FOUNDING_SECTION.lead}>
         {FOUNDING_SECTION.body.map((p) => <RichText key={p} text={p} />)}
-        <DeliverablesList items={FOUNDING_SECTION.glance} />
-      </OfferSection>
-
-      <OfferSection id="offers" title="The three offers" lead="What each one includes, how it is delivered and how to ask about it. Prices are founding prices in euro.">
-        <PriceGrid>
-          {priceCards().map((c) => <PriceCard key={c.id} card={c} />)}
-        </PriceGrid>
-        <NotLegalAdvice>{NLA_NEAR_OUTPUTS}</NotLegalAdvice>
+        <AppliesToAll />
       </OfferSection>
 
       <OfferSection id="compare" title={COMPARE.title} lead={COMPARE.lead}>
@@ -95,6 +99,12 @@ export default function Pricing() {
         <DeliverablesList items={MOVES_SECTION.items} />
       </OfferSection>
 
+      <OfferSection id="payment" title={PAYMENT_SECTION.title} lead={PAYMENT_SECTION.lead}>
+        <DeliverablesList items={PAYMENT_SECTION.items} />
+      </OfferSection>
+
+      <HowWeKnow />
+
       <OfferSection id="quote" title={QUOTE_SECTION.title} lead={QUOTE_SECTION.lead}>
         <ProcessTimeline steps={QUOTE_SECTION.steps} idPrefix="quote" label="Assessment quote steps" />
         <OutlineSample sample={QUOTE_SECTION.sample} />
@@ -105,16 +115,13 @@ export default function Pricing() {
         <OutlineSample sample={PILOT_SECTION.sample} />
       </OfferSection>
 
-      <OfferSection id="payment" title={PAYMENT_SECTION.title} lead={PAYMENT_SECTION.lead}>
-        <DeliverablesList items={PAYMENT_SECTION.items} />
-      </OfferSection>
-
       <OfferSection id="faq" title="Questions about pricing" lead="Short answers about prices, payment, scope and contracts. Where something is open, we say it is agreed in writing or ask you to ask us.">
         <FaqAccordion items={FAQ} />
+        <CommonLine />
         <NotLegalAdvice />
       </OfferSection>
 
       <CtaBand {...CTA} />
-    </OfferPage>
+    </HeadedRail>
   );
 }

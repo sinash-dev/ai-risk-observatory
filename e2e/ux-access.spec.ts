@@ -26,7 +26,7 @@ test('at 320px the theme button is in the menu sheet and still works', async ({ 
   await page.goto(BASE);
   await expect(page.locator('.header-right .theme-btn')).toBeHidden();
   await page.getByRole('button', { name: 'Open menu' }).click();
-  const btn = page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /^.\s*Switch to (dark|light) theme$/ });
+  const btn = page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /^Switch to (dark|light) theme$/ });
   await expect(btn).toBeVisible();
   const before = await page.locator('html').getAttribute('data-theme');
   await btn.click();

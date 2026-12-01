@@ -21,6 +21,8 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   await page.getByLabel('Name of the system').fill('CV screening tool');
   await page.getByLabel('Owner').fill('HR, team "talent"');
   await page.getByRole('tab', { name: '2. Questions' }).click();
+  // the questions tab asks one question per screen; "Show all questions" is the long form
+  await page.getByRole('button', { name: 'Show all questions' }).click();
   await page.getByLabel(/Employment and management of workers/).check();
   await page.locator('fieldset', { hasText: 'narrow procedural' }).getByLabel('No', { exact: true }).check();
   // the other answers are still pre-selected: confirm them before the system counts as assessed
@@ -30,7 +32,7 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
 
   const editor = page.locator('.reg-editor');
   await expect(editor).toContainText('EU AI Act: High-risk (from 2 December 2027)');
-  const boxes = editor.locator('.check input');
+  const boxes = editor.locator('[role=tabpanel]:not([hidden]) .check input');
   const total = await boxes.count();
   expect(total).toBeGreaterThan(2);
   await boxes.first().check();
@@ -41,10 +43,10 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   await page.waitForTimeout(200);
   await page.reload();
   await expect(page.locator('.reg-row')).toHaveCount(1);
-  await expect(page.locator('.reg-row')).toContainText(`1/${total}`);
+  await expect(page.locator('.reg-row')).toContainText(`1 of ${total}`);
 
   // Markdown export
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   const [md] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Markdown report' }).click()]);
   const text = readFileSync((await md.path())!, 'utf8');
   expect(text).toContain('| CV screening tool | HR, team "talent" | Idea or procurement | High-risk | 1/');
@@ -52,7 +54,7 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   expect(text).toContain('## Summary for management');
 
   // JSON backup, then import it into an empty register
-  await page.getByRole('button', { name: 'Backup', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   const [js] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Back up (JSON)' }).click()]);
   const backup = readFileSync((await js.path())!, 'utf8');
   await page.evaluate(() => localStorage.removeItem('are-register-v1'));
@@ -60,7 +62,7 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   await expect(page.getByRole('heading', { name: 'No systems yet' })).toBeVisible();
   await page.locator('input[type=file]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
   await expect(page.locator('.reg-row')).toHaveCount(1);
-  await expect(page.locator('.reg-row')).toContainText(`1/${total}`);
+  await expect(page.locator('.reg-row')).toContainText(`1 of ${total}`);
 
   // a bad file is refused with a message
   await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
@@ -99,6 +101,7 @@ test('register: pressing "See what to do" without answers does not assess the sy
   await page.goto(BASE + 'register/');
   await page.getByRole('button', { name: 'Add your first system' }).click();
   await page.getByRole('tab', { name: '2. Questions' }).click();
+  await page.getByRole('button', { name: 'Show all questions' }).click();
   await expect(page.getByText('Pre-selected, please check').first()).toBeVisible();
   await page.getByRole('button', { name: 'See what to do' }).click();
   const msg = page.getByRole('status').filter({ hasText: 'still pre-selected' });
@@ -121,15 +124,16 @@ test('register: pressing "See what to do" without answers does not assess the sy
   await expect(page.locator('.reg-editor')).toContainText('EU AI Act: Minimal risk');
 });
 
-test('register: one button when empty, then keyboard-accessible Export and Backup menus', async ({ page }) => {
+test('register: one button when empty, then a keyboard-accessible More menu', async ({ page }) => {
   await page.goto(BASE + 'register/');
-  await expect(page.getByRole('button', { name: 'Export', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'More', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Export a report for my manager' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Add a system' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Add your first system' }).click();
   await page.getByLabel('Name of the system').fill('Chat assistant');
   // a new system is not assessed yet, so the header asks for answers instead of showing a category
   await expect(page.getByText('Answer the questions to see the category.')).toBeVisible();
-  const exp = page.getByRole('button', { name: 'Export', exact: true });
+  const exp = page.getByRole('button', { name: 'More', exact: true });
   await exp.focus();
   await page.keyboard.press('ArrowDown');
   await expect(exp).toHaveAttribute('aria-expanded', 'true');
@@ -138,7 +142,8 @@ test('register: one button when empty, then keyboard-accessible Export and Backu
   await expect(page.getByRole('button', { name: 'Word report' })).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('button', { name: 'Print' })).toBeFocused();
+  // the arrow keys wrap: up from the first item reaches the last one of the More menu
+  await expect(page.getByRole('button', { name: 'Import JSON' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(exp).toHaveAttribute('aria-expanded', 'false');
   await expect(exp).toBeFocused();

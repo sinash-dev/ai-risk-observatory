@@ -1,8 +1,12 @@
-import { useEffect } from 'react';
-import { Breadcrumbs } from '../components/Nav';
+import { useEffect, useState } from 'react';
 import { startTour } from '../components/Tour';
+import { Entry, EntryList } from '../components/ui/Entry';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Status } from '../components/ui/Status';
 import { setLens } from '../lib/lens';
 import { url } from '../lib/util';
+import { readStepStates, type StepState } from './start/startLogic';
+import './start/start.css';
 
 interface Step { t: string; d: string; to: string; lens?: 'eu' }
 interface Audience { id: string; title: string; lead: string; steps: Step[] }
@@ -15,7 +19,7 @@ export const MAIN: Audience = {
   steps: [
     { t: 'List your AI systems', d: 'Add each system to your register and answer a few questions. It stays in your browser.', to: '/register' },
     { t: 'Check one system in depth', d: 'Run the classification wizard and keep the result as a link or a Markdown file.', to: '/classify' },
-    { t: 'Read the guide for your main law', d: 'Definitions, deadlines, who enforces it and common misreadings, including the 2026 changes to the EU AI Act.', to: '/rules/eu' },
+    { t: 'Find your law', d: 'Definitions, deadlines, who enforces it and common misreadings, including the 2026 changes to the EU AI Act.', to: '/rules/eu' },
     { t: 'Reuse one control for many laws', d: 'The crosswalk shows where one control, such as human oversight, meets several frameworks at once.', to: '/crosswalk' },
     { t: 'Take the templates', d: 'Intake form, inventory, risk assessment, fundamental-rights impact assessment and more.', to: '/toolkit' },
   ],
@@ -61,55 +65,68 @@ export const OTHERS: Audience[] = [
 /** kept for anything that still imports the full list */
 export const AUDIENCES: Audience[] = [MAIN, ...OTHERS];
 
-function Steps({ a, className }: { a: Audience; className: string }) {
+/** `states`: ticks read from the register in this browser (main steps only). */
+function Steps({ a, className, states }: { a: Audience; className: string; states?: StepState[] }) {
   return (
-    <ol className={className}>
-      {a.steps.map((s, i) => (
-        <li key={s.t}>
-          <a href={url(s.to)} className="start-step" onClick={() => { if (s.lens) setLens(s.lens); }}>
-            <span className="aud-n" aria-hidden>{i + 1}</span>
-            <span><b>{s.t}</b><span className="muted small" style={{ display: 'block', marginTop: 2 }}>{s.d}</span></span>
-          </a>
-        </li>
-      ))}
-    </ol>
+    <EntryList ordered className={className}>
+      {a.steps.map((s, i) => {
+        const st = states?.[i];
+        return (
+          <Entry
+            key={s.t}
+            reference={i + 1}
+            title={<a href={url(s.to)} className="start-step" onClick={() => { if (s.lens) setLens(s.lens); }}>{s.t}</a>}
+            status={st === 'done' ? <Status tone="now" label="Done" /> : st === 'next' ? <Status tone="next" label="Next step" /> : undefined}
+          >
+            {s.d}
+          </Entry>
+        );
+      })}
+    </EntryList>
   );
 }
 
 export default function Start() {
   // old links such as /start/#trainers open the matching card
   useEffect(() => {
+    // print shows every role: open the cards first, close again afterwards
+    const reopened: HTMLDetailsElement[] = [];
+    const before = () => document.querySelectorAll<HTMLDetailsElement>('.start-other:not([open])').forEach((d) => { d.open = true; reopened.push(d); });
+    const after = () => { reopened.splice(0).forEach((d) => { d.open = false; }); };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
     const id = location.hash.slice(1);
-    if (!id) return;
-    const el = document.getElementById(id);
+    const el = id ? document.getElementById(id) : null;
     if (el instanceof HTMLDetailsElement) el.open = true;
-    setTimeout(() => el?.scrollIntoView({ block: 'start' }), 150);
+    const t = id ? setTimeout(() => el?.scrollIntoView({ block: 'start' }), 150) : undefined;
+    return () => { clearTimeout(t); window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
   }, []);
+  const [states] = useState<StepState[]>(() => readStepStates(MAIN.steps.length));
   return (
-    <div className="wrap" style={{ padding: '30px 0 44px' }}>
-      <div className="narrow stack">
-        <Breadcrumbs trail={[{ label: 'Start here' }]} />
-        <h1>Start here</h1>
-        <p className="lead">Most visitors arrive with one job. Find yours below and follow the steps.</p>
-      </div>
+    <div className="wrap start-page">
+      <PageHeader
+        trail={[{ label: 'Start here' }]}
+        title="Start here"
+        lead={<p>Most visitors arrive with one job. Find yours below and follow the steps.</p>}
+      />
 
-      <section id={MAIN.id} className="card card-pad raised start-main" aria-labelledby="start-main-h">
+      <section id={MAIN.id} className="start-main" aria-labelledby="start-main-h">
         <h2 id="start-main-h">{MAIN.title}</h2>
-        <p className="muted">{MAIN.lead}</p>
-        <Steps a={MAIN} className="start-steps" />
+        <p className="start-main-lead">{MAIN.lead}</p>
+        <Steps a={MAIN} className="start-steps" states={states} />
       </section>
 
       <section className="start-others" aria-labelledby="start-others-h">
         <h2 id="start-others-h" className="start-others-h">Here for something else?</h2>
         {OTHERS.map((a) => (
-          <details key={a.id} id={a.id} className="card start-other">
-            <summary><span><b>{a.title}</b><span className="muted small" style={{ display: 'block', marginTop: 4 }}>{a.lead}</span></span></summary>
+          <details key={a.id} id={a.id} className="start-other">
+            <summary><span><b>{a.title}</b><span className="muted start-other-lead">{a.lead}</span></span></summary>
             <Steps a={a} className="start-list" />
           </details>
         ))}
       </section>
 
-      <p className="small muted" style={{ marginTop: 22 }}>
+      <p className="start-tour">
         New to the site? <button className="link-btn" onClick={startTour}>Take the 60-second tour</button> of the examples map.
       </p>
     </div>

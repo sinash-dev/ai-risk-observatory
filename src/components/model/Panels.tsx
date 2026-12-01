@@ -1,54 +1,11 @@
-/** Model page panels: risk radar, trade-off gauges, newsroom, checklist and progress ring. */
+/** Model page panels: trade-off line, newsroom, checklist and progress ring. */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
-import { RISKS, level } from '../../data/risks';
+import { RISKS } from '../../data/risks';
 import type { LabDef, RiskKey } from '../../data/types';
-import { useTweenArray } from '../../lib/util';
 import { copyText, toast } from '../Toast';
 
 type Scores = Record<RiskKey, number>;
-
-/** 8-axis radar: ghost polygon for the baseline, current polygon morphs as toggles change. */
-export function RiskRadar({ scores, base, relevant }: { scores: Scores; base: Scores; relevant: Set<RiskKey> }) {
-  const R = 92, C = 130;
-  const vals = useTweenArray(RISKS.map((r) => scores[r.key]), 0.16);
-  const pt = (i: number, v: number) => {
-    const a = -Math.PI / 2 + (i / RISKS.length) * Math.PI * 2;
-    return [C + Math.cos(a) * (v / 100) * R, C + Math.sin(a) * (v / 100) * R] as const;
-  };
-  const poly = (vs: number[]) => vs.map((v, i) => pt(i, Math.max(4, v)).join(',')).join(' ');
-  const top = RISKS.reduce((a, r) => (scores[r.key] > scores[a.key] ? r : a), RISKS[0]);
-  const fill = level(scores[top.key]).color;
-  const summary = RISKS.map((r) => `${r.short} ${Math.round(scores[r.key])}`).join(', ');
-  return (
-    <svg viewBox="-58 -10 376 280" className="radar" role="img" aria-label={`Risk radar. ${summary}.`}>
-      {[25, 50, 75, 100].map((g) => <polygon key={g} points={poly(RISKS.map(() => g))} fill="none" stroke="var(--wash-3)" />)}
-      {RISKS.map((r, i) => { const [x, y] = pt(i, 100); return <line key={r.key} x1={C} y1={C} x2={x} y2={y} stroke="var(--wash-3)" />; })}
-      <polygon points={poly(RISKS.map((r) => base[r.key]))} fill="var(--wash-1)" stroke="var(--line3)" strokeDasharray="3 3" />
-      <polygon points={poly(vals)} fill={fill} fillOpacity={0.25} stroke={fill} strokeWidth={1.8} style={{ transition: 'fill .3s, stroke .3s' }} />
-      {RISKS.map((r, i) => {
-        const [x, y] = pt(i, 122);
-        return <text key={r.key} x={x} y={y + 4} textAnchor="middle" fontSize="13" fill={relevant.has(r.key) ? 'var(--ink2)' : 'var(--dim)'} fontFamily="Manrope Variable, Manrope, sans-serif">{r.short}</text>;
-      })}
-    </svg>
-  );
-}
-
-function Gauge({ label, v, color }: { label: string; v: number; color: string }) {
-  const [t] = useTweenArray([v], 0.14);
-  const a = Math.PI * (1 - t / 100);
-  const x = 60 + Math.cos(a) * 46, y = 60 - Math.sin(a) * 46;
-  return (
-    <div className="gauge">
-      <svg viewBox="0 0 120 70" role="img" aria-label={`${label}: ${Math.round(v)} out of 100`}>
-        <path d="M14,60 A46,46 0 0 1 106,60" fill="none" stroke="var(--wash-3)" strokeWidth="9" strokeLinecap="round" />
-        <path d={`M14,60 A46,46 0 0 1 ${x.toFixed(2)},${y.toFixed(2)}`} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" />
-        <text x="60" y="56" textAnchor="middle" fontSize="20" fontWeight="700" fill="var(--ink)" fontFamily="Sora Variable, Sora, sans-serif">{Math.round(t)}</text>
-      </svg>
-      <div className="gauge-l">{label}</div>
-    </div>
-  );
-}
 
 export function tradeOff(lab: LabDef, s: Set<string>, m: Set<string>, scores: Scores) {
   const shortcutValue = lab.stressors.filter((x) => s.has(x.id) && x.kind === 'shortcut').reduce((n, x) => n + (x.value ?? 0), 0);
@@ -59,13 +16,11 @@ export function tradeOff(lab: LabDef, s: Set<string>, m: Set<string>, scores: Sc
 }
 export const letterFor = (trust: number) => (trust >= 85 ? 'A' : trust >= 75 ? 'B' : trust >= 65 ? 'C' : trust >= 55 ? 'D' : 'E');
 
+/** E-03: Business value and Trust as one line of text (same numbers as the gauges had), then the two sentences. */
 export function TradeOff({ value, trust }: { value: number; trust: number }) {
   return (
-    <div className="tradeoff">
-      <div className="gauges">
-        <Gauge label="Business value" v={value} color="#d6c06a" />
-        <Gauge label="Trust" v={trust} color="var(--accent)" />
-      </div>
+    <div className="tradeoff tradeoff-text">
+      <p className="tradeoff-line"><b>Business value</b> {Math.round(value)} out of 100. <b>Trust</b> {Math.round(trust)} out of 100.</p>
       <p className="small muted">Shortcuts add value fast; safeguards cost effort. Governance is choosing the balance on purpose.</p>
       <p className="dim small">Indicative, for teaching.</p>
     </div>

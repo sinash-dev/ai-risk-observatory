@@ -3,17 +3,11 @@ import { Breadcrumbs } from '../components/Nav';
 import { CASES } from '../data/cases';
 import { LAB_BY_ID } from '../data/labs';
 import { SECTORS, SECTOR_BY_ID, type Sector } from '../data/sectors';
+import { SectorMatrix } from './sectors/Matrix';
 import { TEMPLATE_BY_FILE } from '../data/templates';
 import { BASE, url } from '../lib/util';
 import type { PageProps } from './registry';
-
-const COLS = [
-  { k: 'banned' as const, label: 'Banned practice to watch', sub: 'Art. 5' },
-  { k: 'high' as const, label: 'High-risk uses', sub: 'Annex III' },
-  { k: 'fria' as const, label: 'Fundamental-rights impact assessment', sub: 'Art. 27' },
-  { k: 'product' as const, label: 'Product safety route', sub: 'Annex I' },
-];
-const LEVEL = { yes: 'Applies', some: 'In some cases', no: 'Not usually' };
+import { Icon } from '../components/companies/icons';
 
 function Index() {
   return (
@@ -24,32 +18,15 @@ function Index() {
         <p className="lead">Which rules matter most in your sector, the examples on this site that match your work, real cases, and the templates to start with.</p>
       </div>
       <section className="sec-matrix-sec" aria-labelledby="mx-h">
-        <h2 id="mx-h" style={{ fontSize: 20 }}>The EU AI Act across sectors, at a glance</h2>
-        <div className="sec-matrix-scroll">
-          <table className="sec-matrix">
-            <thead>
-              <tr><th scope="col">Sector</th>{COLS.map((c) => <th key={c.k} scope="col">{c.label}<span>{c.sub}</span></th>)}</tr>
-            </thead>
-            <tbody>
-              {SECTORS.map((s) => (
-                <tr key={s.id}>
-                  <th scope="row"><a href={url(`/sectors/${s.id}`)}>{s.name}</a></th>
-                  {COLS.map((c) => { const cell = s.matrix[c.k]; return (
-                    <td key={c.k}><span className={`mx mx-${cell.level}`} aria-hidden="true" /><span className="sr-only">{LEVEL[cell.level]}: </span>{cell.note}</td>
-                  ); })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="small muted mx-key"><span className="mx mx-yes" aria-hidden="true" /> Applies across the sector <span className="mx mx-some" aria-hidden="true" /> Applies to some uses or organisations <span className="mx mx-no" aria-hidden="true" /> Not usually relevant. Open a sector for the details and sources.</p>
+        <h2 id="mx-h" style={{ fontSize: 'var(--fs-h2)' }}>The EU AI Act across sectors, at a glance</h2>
+        <SectorMatrix />
       </section>
       <div className="grid3 sec-grid">
         {SECTORS.map((s, i) => (
           <motion.a key={s.id} href={url(`/sectors/${s.id}`)} className="card card-pad lift sec-card" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.06 }}>
-            <h2 style={{ fontSize: 20 }}>{s.name}</h2>
+            <h2 style={{ fontSize: 'var(--fs-h2)' }}>{s.name}</h2>
             <p className="muted small">{s.intro}</p>
-            <span className="small accent">Open the guide →</span>
+            <span className="small accent">Open the guide<Icon name="arrow" size={16} className="ico-end" /></span>
           </motion.a>
         ))}
       </div>
@@ -71,7 +48,7 @@ function Guide({ s }: { s: Sector }) {
       <section className="section sec-sec" aria-labelledby="sec-eu">
         <h2 id="sec-eu">EU AI Act</h2>
         <ul className="sec-rules">{s.eu.map((r) => <li key={r.ref} className="card card-pad"><span className="label">{r.ref}</span><p>{r.text}</p></li>)}</ul>
-        <p className="small"><a href={url('/rules/eu')}>Read the full EU AI Act guide →</a></p>
+        <p className="small"><a href={url('/rules/eu')}>Read the full EU AI Act guide<Icon name="arrow" size={16} className="ico-end" /></a></p>
       </section>
 
       <section className="section sec-sec" aria-labelledby="sec-other">
@@ -101,7 +78,7 @@ function Guide({ s }: { s: Sector }) {
             <li key={f}><a href={`${BASE}toolkit/${f}`} download>{t.title}</a> <span className="muted small">{t.desc}</span></li>
           ); })}
         </ul>
-        <p className="small"><a href={url('/toolkit')}>All templates →</a></p>
+        <p className="small"><a href={url('/toolkit')}>All templates<Icon name="arrow" size={16} className="ico-end" /></a></p>
       </section>
 
       {cases.length > 0 && (
@@ -112,7 +89,7 @@ function Guide({ s }: { s: Sector }) {
               <li key={c.title}>
                 <span className="mono small accent">{c.year}</span> <b>{c.title}</b>
                 <span className="muted small" style={{ display: 'block' }}>{c.text}</span>
-                {c.url && <a className="small" href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''} ↗</a>}
+                {c.url && <a className="small" href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''}<Icon name="external" size={16} className="ico-end" /></a>}
               </li>
             ))}
           </ul>

@@ -52,13 +52,14 @@ test.describe('For companies pages', () => {
     if (info.project.name === 'mobile') {
       await page.getByRole('button', { name: 'Open menu' }).click();
       scope = page.getByRole('dialog', { name: 'Site menu' }).getByRole('navigation', { name: 'For companies' });
+      await scope.getByRole('button', { name: 'For companies' }).click(); // the sheet groups are accordions, closed unless current
     } else {
       const btn = page.getByRole('button', { name: /For companies/ });
       await btn.click();
       await expect(btn).toHaveAttribute('aria-expanded', 'true');
       scope = page.locator('#menu-for-companies');
     }
-    for (const [name, href] of [['Overview', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']]) {
+    for (const [name, href] of [['Which offer fits you', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']]) {
       await expect(scope.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', BASE + href);
     }
     await expect(scope.getByRole('link')).toHaveCount(5);
@@ -139,7 +140,7 @@ test('register: "Export for AI Trust Kit" downloads trust-kit-import.json', asyn
   await page.getByRole('button', { name: 'Add your first system' }).click();
   await page.getByLabel('Name of the system').fill('Chat assistant');
   await page.waitForTimeout(200);
-  await page.getByRole('button', { name: 'Backup', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export for AI Trust Kit' }).click()]);
   expect(dl.suggestedFilename()).toBe('trust-kit-import.json');
   const json = JSON.parse(readFileSync((await dl.path())!, 'utf8'));
@@ -200,17 +201,19 @@ test.describe('classifier: obligations and dates', () => {
 test.describe('framework guide summary card', () => {
   test('/rules/eu/ takes its next date from the graph', async ({ page }) => {
     await page.goto(BASE + 'rules/eu/');
-    const card = page.locator('section.one-min');
-    await expect(card.locator('dt', { hasText: 'Next date' })).toBeVisible();
-    await expect(card.locator('dt', { hasText: 'Sources' })).toBeVisible();
-    await expect(card).toContainText(/Last verified \d{1,2} \w{3} \d{4}/);
-    await expect(card.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
-    await expect(card).not.toContainText('Not yet in the Obligation Graph');
+    const facts = page.locator('.ui-facts');
+    await expect(facts.locator('dt', { hasText: 'Next date' })).toBeVisible();
+    const sources = page.locator('.ui-note', { hasText: 'Sources' });
+    await expect(sources).toBeVisible();
+    await expect(sources).toContainText(/Last verified \d{1,2} \w{3} \d{4}/);
+    await expect(sources.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
+    await expect(page.locator('#timeline .g-dates').first()).toBeVisible();
+    await expect(page.locator('.ui-note', { hasText: 'Not yet in the Obligation Graph' })).toHaveCount(0);
   });
 
   test('/rules/owasp/ says it is not yet in the graph', async ({ page }) => {
     await page.goto(BASE + 'rules/owasp/');
-    await expect(page.locator('section.one-min')).toContainText('Not yet in the Obligation Graph');
+    await expect(page.locator('.ui-note', { hasText: 'Not yet in the Obligation Graph' })).toBeVisible();
   });
 });
 
@@ -297,6 +300,7 @@ test.describe('What changed', () => {
     await page.goto(BASE + 'changes/');
     const status = page.getByRole('status').filter({ hasText: 'shown' });
     await expect(status).toHaveAttribute('aria-live', 'polite');
+    await expect(page.locator('ol.chg > li').first()).toBeVisible();
     const all = await page.locator('ol.chg > li').count();
     await expect(status).toHaveText(`${all} changes shown.`);
     const sel = page.getByLabel('Jurisdiction');
@@ -338,9 +342,12 @@ test.describe('What changed', () => {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem('seeded')) { localStorage.setItem('are-graph-seen', '0.0.0-old'); sessionStorage.setItem('seeded', '1'); }
     });
+    // "Rule changes" sits in the "Rules & standards" group; on the mobile sheet that group is an accordion
     const openToolsMenu = async () => {
-      if (info.project.name === 'mobile') await page.getByRole('button', { name: 'Open menu' }).click();
-      else await page.getByRole('button', { name: /Tools/ }).click();
+      if (info.project.name === 'mobile') {
+        await page.getByRole('button', { name: 'Open menu' }).click();
+        await page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /Rules & standards/ }).click();
+      } else await page.getByRole('button', { name: /Rules & standards/ }).click();
     };
     await page.goto(BASE + 'about/');
     await page.locator('.search-btn').waitFor();
@@ -361,8 +368,10 @@ test.describe('What changed', () => {
     await page.goto(BASE + 'about/');
     await page.locator('.search-btn').waitFor();
     await expect(page.locator('.nav-dot')).toHaveCount(0);
-    if (info.project.name === 'mobile') await page.getByRole('button', { name: 'Open menu' }).click();
-    else await page.getByRole('button', { name: /Tools/ }).click();
+    if (info.project.name === 'mobile') {
+      await page.getByRole('button', { name: 'Open menu' }).click();
+      await page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /Rules & standards/ }).click();
+    } else await page.getByRole('button', { name: /Rules & standards/ }).click();
     await expect(page.locator('.nav-new')).toHaveCount(0);
     await expect(page.locator('.new-badge')).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('are-graph-seen'))).toBeTruthy(); // remembered silently
@@ -370,11 +379,11 @@ test.describe('What changed', () => {
   });
 });
 
-test('Site updates: footer link and the page', async ({ page }) => {
+test('Site news: footer link and the page', async ({ page }) => {
   await page.goto(BASE + 'updates/');
   await expect(page.locator('h1')).toHaveText('Site updates');
-  await expect(page.locator('footer').getByRole('link', { name: 'Site updates' })).toHaveAttribute('href', BASE + 'updates/');
-  await expect(page.locator('footer').getByRole('link', { name: /^Updates$/ })).toHaveCount(0);
+  await expect(page.locator('footer').getByRole('link', { name: 'Site news' })).toHaveAttribute('href', BASE + 'updates/');
+  await expect(page.locator('footer').getByRole('link', { name: /^(Updates|Site updates)$/ })).toHaveCount(0);
 });
 
 test('no cookies after using the new pages', async ({ page }) => {

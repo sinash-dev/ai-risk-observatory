@@ -11,6 +11,7 @@ test.describe('3D scenes (motion allowed, desktop)', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as { __universe?: U }).__universe, null, { timeout: 15000 });
+    await page.locator('.universe canvas').scrollIntoViewIfNeeded(); // the map sits below the first screen
     await expect(page.locator('.universe canvas')).toBeVisible();
     // hover: track the moving node until the tooltip shows
     let shown = false;
@@ -32,6 +33,8 @@ test.describe('3D scenes (motion allowed, desktop)', () => {
     await page.goto(BASE);
     await page.waitForFunction(() => !!(window as unknown as { __universe?: U }).__universe, null, { timeout: 15000 });
     const f = () => page.evaluate(() => (window as unknown as { __universe: U }).__universe.frames());
+    await page.locator('.universe canvas').scrollIntoViewIfNeeded(); // it renders only while on screen
+    await page.waitForTimeout(300);
     const a = await f(); await page.waitForTimeout(400);
     expect(await f()).toBeGreaterThan(a);
     await page.locator('#all-examples').scrollIntoViewIfNeeded();
@@ -50,6 +53,7 @@ test.describe('Frameworks globe and timeline (motion allowed, desktop)', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE + 'rules/');
+    await page.locator('.globe-section').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => !!(window as unknown as { __globe?: G }).__globe, null, { timeout: 15000 });
     await page.waitForTimeout(800);
     const cam0 = await page.evaluate(() => (window as unknown as { __globe: G }).__globe.camera());
@@ -69,19 +73,19 @@ test.describe('Frameworks globe and timeline (motion allowed, desktop)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('timeline track is pinned and moves sideways while scrolling', async ({ page }) => {
+  test('timeline is a vertical list by year: nothing pins the scroll, nothing is clamped', async ({ page }) => {
     await page.goto(BASE + 'rules/');
-    const track = page.locator('.wt-track');
-    await track.scrollIntoViewIfNeeded();
-    const outer = page.locator('.wt-outer');
-    const top = await outer.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    await page.evaluate((y) => window.scrollTo(0, y + 10), top);
-    await page.waitForTimeout(300);
-    const x0 = await track.evaluate((el) => el.getBoundingClientRect().left);
-    await page.evaluate((y) => window.scrollTo(0, y + 900), top);
-    await page.waitForTimeout(400);
-    const x1 = await track.evaluate((el) => el.getBoundingClientRect().left);
-    expect(x1).toBeLessThan(x0 - 300);
+    const list = page.locator('.wt2');
+    await list.scrollIntoViewIfNeeded();
+    await expect(page.locator('.wt-outer, .wt-sticky, .wt-track')).toHaveCount(0);
+    await expect(list.locator('.wt2-years a').first()).toBeVisible();
+    const first = list.locator('.tl-list .ui-entry-title').first();
+    expect(await first.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    expect(await first.evaluate((el) => getComputedStyle(el).webkitLineClamp)).not.toMatch(/^[0-9]+$/);
+    const y0 = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 400);
   });
 });
 

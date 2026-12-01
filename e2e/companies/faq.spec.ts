@@ -1,14 +1,17 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { BASE, COMPANY_PAGES, expectInView, gotoPage, watchErrors } from './helpers';
 
 const items = (page: Page) => page.locator('li.fc-faq-item');
-const buttons = (page: Page) => page.locator('button.fc-faq-btn');
+// each question is a native <details id="faq-<id>"> with an <summary>; `open` is the state
+const disc = (page: Page) => page.locator('li.fc-faq-item > details');
+const sums = (page: Page) => page.locator('li.fc-faq-item > details > summary');
+const isOpen = (d: Locator) => d.evaluate((el) => (el as HTMLDetailsElement).open);
 const status = (page: Page) => page.locator('.fc-faq-tools [role=status]');
 
 /** Ids of every FAQ item, read from a page with no filter or hash. */
 async function faqIds(page: Page, path: string): Promise<string[]> {
   await gotoPage(page, path);
-  return page.locator('li.fc-faq-item').evaluateAll((els) => els.map((e) => e.id.replace(/^faq-/, '')));
+  return page.locator('li.fc-faq-item > details').evaluateAll((els) => els.map((e) => e.id.replace(/^faq-/, '')));
 }
 
 for (const pg of COMPANY_PAGES) {
@@ -17,30 +20,40 @@ for (const pg of COMPANY_PAGES) {
       await gotoPage(page, pg.path);
       const n = await items(page).count();
       expect(n).toBeGreaterThanOrEqual(pg.faqMin);
-      for (let i = 0; i < n; i++) expect((await items(page).nth(i).locator('.fc-faq-a').innerText()).trim().length).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) expect((await items(page).nth(i).locator('.fc-faq-a').textContent())!.trim().length).toBeGreaterThan(0);
     });
 
-    test('one item expands and collapses (aria-expanded and visibility)', async ({ page }) => {
+    test('one item opens and closes (details open state and visibility)', async ({ page }) => {
       await gotoPage(page, pg.path);
-      const btn = buttons(page).first();
-      const panel = items(page).first().locator('.fc-faq-a');
-      await expect(btn).toHaveAttribute('aria-expanded', 'false');
+      // an answer that holds a price, date, fine or caveat starts open; test the first one that starts closed
+      const n = await disc(page).count();
+      let k = -1;
+      for (let i = 0; i < n; i++) if (!(await isOpen(disc(page).nth(i)))) { k = i; break; }
+      expect(k, 'at least one answer starts closed').toBeGreaterThanOrEqual(0);
+      const d = disc(page).nth(k);
+      const panel = d.locator('.fc-faq-a');
       await expect(panel).toBeHidden();
-      await btn.click();
-      await expect(btn).toHaveAttribute('aria-expanded', 'true');
+      await d.locator('> summary').click();
+      expect(await isOpen(d)).toBe(true);
       await expect(panel).toBeVisible();
-      await btn.click();
-      await expect(btn).toHaveAttribute('aria-expanded', 'false');
+      await d.locator('> summary').click();
+      expect(await isOpen(d)).toBe(false);
       await expect(panel).toBeHidden();
     });
 
-    test('expand all opens every shown item, then collapses them', async ({ page }) => {
+    test('open all opens every shown item, then close all closes them', async ({ page }) => {
       await gotoPage(page, pg.path);
-      const total = await buttons(page).count();
-      await page.getByRole('button', { name: 'Expand all', exact: true }).click();
-      for (let i = 0; i < total; i++) await expect(buttons(page).nth(i)).toHaveAttribute('aria-expanded', 'true');
-      await page.getByRole('button', { name: 'Collapse all', exact: true }).click();
-      for (let i = 0; i < total; i++) await expect(buttons(page).nth(i)).toHaveAttribute('aria-expanded', 'false');
+      const total = await disc(page).count();
+      await page.getByRole('button', { name: 'Open all', exact: true }).click();
+      for (let i = 0; i < total; i++) await expect(disc(page).nth(i)).toHaveAttribute('open', '');
+      await page.getByRole('button', { name: 'Close all', exact: true }).click();
+      for (let i = 0; i < total; i++) await expect(disc(page).nth(i)).not.toHaveAttribute('open', '');
+    });
+
+    test('every answer is in the DOM while closed (find-in-page, copy)', async ({ page }) => {
+      await gotoPage(page, pg.path);
+      const n = await disc(page).count();
+      for (let i = 0; i < n; i++) expect((await disc(page).nth(i).locator('.fc-faq-a').evaluate((el) => el.textContent ?? '')).trim().length).toBeGreaterThan(0);
     });
 
     test('search filters, shows a live count and a no-result state, and clears', async ({ page }) => {
@@ -75,11 +88,11 @@ for (const pg of COMPANY_PAGES) {
       const ids = await faqIds(page, pg.path);
       const id = ids[Math.floor(ids.length * 0.6)];
       await page.goto(`${BASE}${pg.path}#faq-${id}`);
-      const li = page.locator(`li#faq-${id}`);
+      const li = page.locator(`details#faq-${id}`);
       await expect(li).toHaveCount(1);
-      await expect(li.locator('button.fc-faq-btn')).toHaveAttribute('aria-expanded', 'true');
+      await expect(li).toHaveAttribute('open', '');
       await expectInView(page, li);
-      await expect(li.locator('button.fc-faq-btn')).toBeFocused();
+      await expect(li.locator('> summary')).toBeFocused();
     });
 
     test('hash change to an item hidden by a filter clears the filter, opens and focuses it', async ({ page }) => {
@@ -89,11 +102,11 @@ for (const pg of COMPANY_PAGES) {
       await page.getByRole('searchbox').fill('zzqxjwv');
       await expect(items(page)).toHaveCount(0);
       await page.evaluate((h) => { location.hash = h; }, `#faq-${id}`);
-      const li = page.locator(`li#faq-${id}`);
+      const li = page.locator(`details#faq-${id}`);
       await expect(li).toHaveCount(1);
-      await expect(li.locator('button.fc-faq-btn')).toHaveAttribute('aria-expanded', 'true');
+      await expect(li).toHaveAttribute('open', '');
       await expectInView(page, li);
-      await expect(li.locator('button.fc-faq-btn')).toBeFocused();
+      await expect(li.locator('> summary')).toBeFocused();
     });
   });
 }
@@ -108,10 +121,10 @@ test('an in-app link to the assessment FAQ anchor (pushState + routechange) open
     window.dispatchEvent(new Event('routechange'));
   }, `${BASE}services/assessment/#faq-${id}`);
   await expect(page).toHaveURL(new RegExp(`services/assessment/#faq-${id}$`));
-  const li = page.locator(`li#faq-${id}`);
+  const li = page.locator(`details#faq-${id}`);
   await expect(li).toHaveCount(1);
-  await expect(li.locator('button.fc-faq-btn')).toHaveAttribute('aria-expanded', 'true');
+  await expect(li).toHaveAttribute('open', '');
   await expectInView(page, li);
-  await expect(li.locator('button.fc-faq-btn')).toBeFocused();
+  await expect(li.locator('> summary')).toBeFocused();
   expect(errors).toEqual([]);
 });

@@ -11,9 +11,9 @@ const base = { title: 'T', promise: 'P', secondary: { label: 'See a sample repor
 describe('FactStrip', () => {
   it('is a real dl with dt and dd', () => {
     const html = r(h(FactStrip, { facts }));
-    expect(html).toContain('<dl class="fc-fstrip"');
+    expect(html).toContain('<dl class="ui-facts"');
     expect(html).toContain('<dt>Price</dt>');
-    expect(html).toContain('<dd class="fc-fstat-value">From X</dd>');
+    expect(html).toContain('<dd class="ui-fact-value">From X</dd>');
     expect(html).toContain('per system');
   });
   it('renders nothing without facts', () => {
@@ -25,12 +25,12 @@ describe('FactStrip', () => {
 describe('OfferHero with facts', () => {
   it('no facts: no strip, secondary stays plain', () => {
     const html = r(h(OfferHero, base));
-    expect(html).not.toContain('fc-fstrip');
+    expect(html).not.toContain('ui-facts');
     expect(html).not.toContain('btn-primary');
   });
   it('facts without a contact route: the sample link is the only solid button, no contact CTA', () => {
     const html = r(h(OfferHero, { ...base, facts, factsNote: 'Founding note.', contact: { form: '', email: '' } }));
-    expect(html).toContain('fc-fstrip');
+    expect(html).toContain('ui-facts');
     expect(html).toContain('Founding note.');
     expect(html).toContain('<a href="#sample" class="btn btn-primary">See a sample report</a>');
     expect(html).not.toContain('Request</a>');

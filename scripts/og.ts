@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RouteMeta } from '../src/data/routes';
 
-const ACCENT = '#7da0f3';
+const ACCENT = '#8fadf6';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Greedy word wrap by approximate character width. */
@@ -28,11 +28,11 @@ function svg(title: string, subtitle: string, bar: string) {
   <defs>
     <radialGradient id="g" cx="50%" cy="-20%" r="85%"><stop offset="0" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="1200" height="630" fill="#0c0e11"/>
+  <rect width="1200" height="630" fill="#0f1216"/>
   <rect width="1200" height="630" fill="url(#g)"/>
   <rect x="0" y="0" width="14" height="630" fill="${bar}"/>
   <g transform="translate(80 70)">
-    <rect width="64" height="64" rx="14" fill="#14171c" stroke="#ffffff" stroke-opacity=".15"/>
+    <rect width="64" height="64" rx="14" fill="#171b21" stroke="#ffffff" stroke-opacity=".15"/>
     <circle cx="32" cy="32" r="17" fill="none" stroke="${ACCENT}" stroke-width="3" stroke-dasharray="6 4"/>
     <circle cx="32" cy="32" r="6" fill="#eceef1"/>
     <circle cx="47" cy="22" r="4" fill="#d9a441"/>
@@ -41,7 +41,7 @@ function svg(title: string, subtitle: string, bar: string) {
   ${t.map((l, i) => `<text x="80" y="${ty + i * 68}" font-size="58" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('\n  ')}
   ${st.map((l, i) => `<text x="80" y="${ty + t.length * 68 + 30 + i * 40}" font-size="28" fill="#c8ccd3">${esc(l)}</text>`).join('\n  ')}
   <line x1="80" y1="548" x2="1120" y2="548" stroke="#ffffff" stroke-opacity=".1"/>
-  <text x="80" y="590" font-size="24" fill="#9298a3">AI Risk Explorer · Training resource</text>
+  <text x="80" y="590" font-size="24" fill="#a3a9b4">AI Risk Explorer · Training resource</text>
 </svg>`;
 }
 

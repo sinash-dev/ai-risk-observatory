@@ -39,22 +39,22 @@ export const HERO: HeroContent = {
 
 export const TOC: TocItem[] = [
   { id: 'fit', label: 'Does this sound like you' },
-  { id: 'what', label: 'What an assessment is' },
-  { id: 'example', label: 'A worked example' },
-  { id: 'process', label: 'The process, step by step' },
-  { id: 'intake', label: 'What we ask you' },
-  { id: 'deliverables', label: 'What you get' },
+  { id: 'what', label: 'What it is, and is not' },
+  { id: 'process', label: 'How it works' },
   { id: 'sample', label: 'A sample report' },
-  { id: 'price', label: 'Price' },
+  { id: 'intake', label: 'What we ask you' },
+  { id: 'price', label: 'Price and what changes it' },
+  { id: 'how-we-know', label: 'How we know' },
+  { id: 'example', label: 'A worked example' },
   { id: 'coverage', label: 'Laws and standards covered' },
   { id: 'faq', label: 'Questions and answers' },
 ];
 
 export const SECTION_TITLES = {
   fit: 'Does this sound like you',
-  what: 'What an applicability assessment is',
+  what: 'What it is, and is not',
   example: 'A worked example',
-  process: 'The process, step by step',
+  process: 'How it works',
   intake: 'Exactly what we ask you',
   deliverables: 'What you get',
   sample: 'A sample report',

@@ -2,18 +2,23 @@
 import Fuse from 'fuse.js';
 import { TOPICS } from '../data/compare';
 import { FRAMEWORKS } from '../data/frameworks';
+import type { IconName } from '../components/companies/types';
 import { FW_DATA, LABS } from '../data/labs';
 import { CASES } from '../data/cases';
 import { GLOSSARY } from '../data/glossary';
 import { liveNav } from '../data/routes';
 import { SECTORS } from '../data/sectors';
 
-export type HitType = 'Page' | 'Model' | 'Framework' | 'Sector' | 'Requirement' | 'Topic' | 'Term' | 'Case';
-export interface SearchItem { type: HitType; title: string; snippet: string; to: string; keys: string; body?: string }
+export type HitType = 'Page' | 'Model' | 'Framework' | 'Sector' | 'Requirement' | 'Topic' | 'Term' | 'Case' | 'Template' | 'Quiz' | 'Change' | 'Offer' | 'Question';
+export interface SearchItem {
+  type: HitType; title: string; snippet: string; to: string; keys: string; body?: string;
+  /** ranking bonus that replaces the one of the type (a section of a guide ranks below the guide itself) */
+  bonus?: number;
+}
 
 /**
  * Everyday words that should find a page. Single words and short phrases are exact aliases (they rank like a title).
- * Page names and menu labels are not changed; plain and old names live here.
+ * Old menu labels are aliases too: they live in `data/nav.ts` (`aliases`), plain words live here.
  */
 const PAGE_ALIASES: Record<string, string[]> = {
   '/pricing': ['price', 'prices', 'cost', 'costs', 'fees', 'euro', 'quote', 'how much'],
@@ -52,13 +57,21 @@ const SECTOR_ALIASES: Record<string, { exact: string[]; loose: string }> = {
 
 const clip = (s: string, n = 110) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 
-/** Extra sources register themselves here (glossary, cases) so this file has no hard dependency on them. */
+/**
+ * Extra sources register themselves here so this file has no hard dependency on them. `lib/searchSources.ts` registers the
+ * big ones (offer sections, questions, rule changes, templates, quizzes, guide sections) when the dialog first opens.
+ */
 const extra: (() => SearchItem[])[] = [];
-export function registerSearchSource(f: () => SearchItem[]) { extra.push(f); }
+export function registerSearchSource(f: () => SearchItem[]) { if (!extra.includes(f)) extra.push(f); }
 
 export function buildIndex(): SearchItem[] {
   const items: SearchItem[] = [];
-  for (const n of liveNav()) items.push({ type: 'Page', title: n.path === '/for-companies' ? 'For companies: overview' : n.label, snippet: n.desc, to: n.path, keys: (PAGE_ALIASES[n.path] ?? []).join(' · ') });
+  // "/rules/eu" is a menu entry too, but the framework entries below already cover it
+  for (const n of liveNav()) {
+    if (n.path.startsWith('/rules/')) continue;
+    const keys = [...new Set([...(n.aliases ?? []), ...(PAGE_ALIASES[n.path] ?? [])])];
+    items.push({ type: 'Page', title: n.searchLabel ?? n.label, snippet: n.desc, to: n.to ?? n.path, keys: keys.join(' · ') });
+  }
   for (const s of SECTORS) {
     const a = SECTOR_ALIASES[s.id];
     items.push({ type: 'Sector', title: s.name, snippet: clip(s.intro), to: `/sectors/${s.id}`, keys: [...(a?.exact ?? []), a?.loose ?? '', ...s.uses].filter(Boolean).join(' · ') });
@@ -108,13 +121,16 @@ export const GROUP_ORDER: { type: HitType; label: string }[] = [
   { type: 'Case', label: 'Cases' },
   { type: 'Requirement', label: 'Clauses' },
 ];
-export const TYPE_LABEL: Record<HitType, string> = { Page: 'Page', Model: 'Example', Framework: 'Framework', Sector: 'Sector guide', Requirement: 'Clause', Topic: 'Topic', Term: 'Term', Case: 'Case' };
-export const TYPE_ICON: Record<HitType, string> = { Page: '▤', Model: '◉', Framework: '§', Sector: '▦', Requirement: '¶', Topic: '⇄', Term: 'Aa', Case: '!' };
+export const TYPE_LABEL: Record<HitType, string> = { Page: 'Page', Model: 'Example', Framework: 'Framework', Sector: 'Sector guide', Requirement: 'Clause', Topic: 'Topic', Term: 'Term', Case: 'Case', Template: 'Template', Quiz: 'Quiz', Change: 'Rule change', Offer: 'Offer section', Question: 'Question' };
+export const TYPE_ICON: Record<HitType, IconName> = { Page: 'file', Model: 'box', Framework: 'layers', Sector: 'building', Requirement: 'clipboard', Topic: 'route', Term: 'chat', Case: 'alert', Template: 'table', Quiz: 'question', Change: 'refresh', Offer: 'file', Question: 'question' };
+/** The fixed groups of the dialog (spec 3.2) hold the newer kinds of result too: templates, quizzes and offer sections are pages, questions and rule changes are topics. */
+const GROUP_OF: Partial<Record<HitType, HitType>> = { Template: 'Page', Quiz: 'Page', Offer: 'Page', Question: 'Topic', Change: 'Topic' };
+const groupOf = (t: HitType): HitType => GROUP_OF[t] ?? t;
 export const MAX_PER_GROUP = 6;
 export const MAX_CLAUSES = 3;
 
 /** Whole pages and guides outrank single clauses and cases. */
-const TYPE_BONUS: Record<HitType, number> = { Page: 10, Framework: 9, Model: 9, Sector: 6, Topic: 2, Term: 3, Case: -5, Requirement: -10 };
+const TYPE_BONUS: Record<HitType, number> = { Page: 10, Framework: 9, Model: 9, Sector: 6, Topic: 2, Term: 3, Case: -5, Requirement: -10, Template: 4, Quiz: 2, Change: 3, Offer: 0, Question: -3 };
 
 export interface ResultGroup { key: string; label: string; items: SearchItem[]; /** clauses left out of the list */ hidden: number }
 
@@ -138,7 +154,7 @@ export function scoreItem(it: SearchItem, q: string): number {
   }
   if (best < 58 && hasAll(toks, words(it.snippet))) best = 38;
   if (best < 38 && it.body && hasAll(toks, words(it.body))) best = 22;
-  return best ? best + TYPE_BONUS[it.type] : 0;
+  return best ? best + (it.bonus ?? TYPE_BONUS[it.type]) : 0;
 }
 
 const fuseCache = new WeakMap<SearchItem[], Fuse<SearchItem>>();
@@ -161,7 +177,7 @@ export function rankItems(items: SearchItem[], query: string): SearchItem[] {
   if (q.length >= 4 && !scored.some((r) => r.s >= 58)) {
     const seen = new Set(scored.map((r) => r.it));
     for (const r of fuseFor(items).search(q, { limit: 8 })) {
-      if (!seen.has(r.item)) scored.push({ it: r.item, s: 30 - 25 * (r.score ?? 1) + TYPE_BONUS[r.item.type] / 5, i: items.indexOf(r.item) });
+      if (!seen.has(r.item)) scored.push({ it: r.item, s: 30 - 25 * (r.score ?? 1) + (r.item.bonus ?? TYPE_BONUS[r.item.type]) / 5, i: items.indexOf(r.item) });
     }
   }
   return scored.sort((a, b) => b.s - a.s || a.i - b.i).map((r) => r.it);
@@ -174,7 +190,7 @@ export function buildGroups(items: SearchItem[], query: string, showAllClauses =
   const [best, ...rest] = ranked;
   const groups: ResultGroup[] = [{ key: 'best', label: 'Best match', items: [best], hidden: 0 }];
   for (const g of GROUP_ORDER) {
-    const all = rest.filter((r) => r.type === g.type);
+    const all = rest.filter((r) => groupOf(r.type) === g.type);
     if (!all.length) continue;
     const clauses = g.type === 'Requirement';
     const cap = clauses ? (showAllClauses ? all.length : MAX_CLAUSES) : MAX_PER_GROUP;

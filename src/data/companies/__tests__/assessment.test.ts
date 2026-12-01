@@ -90,7 +90,7 @@ describe('assessment page', () => {
     for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
   });
   it('puts the illustrative badge on the story and on every sample frame', () => {
-    const frames = (html.match(/class="fc-frame"/g) ?? []).length;
+    const frames = (html.match(/class="ui-fv-frame"/g) ?? []).length;
     expect(frames).toBeGreaterThanOrEqual(9);
     const badges = (html.match(/Illustrative example – fictional company/g) ?? []).length;
     expect(badges).toBeGreaterThanOrEqual(frames + 1);

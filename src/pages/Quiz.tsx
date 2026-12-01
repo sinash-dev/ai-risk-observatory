@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Ring } from '../components/model/Panels';
 import { Breadcrumbs } from '../components/Nav';
 import { QUIZZES, QUIZ_BY_ID, type Quiz } from '../data/quizzes';
@@ -8,6 +8,9 @@ import { track } from '../lib/track';
 import { url } from '../lib/util';
 import type { PageProps } from './registry';
 import { exportFile } from '../lib/exportFile';
+import { useFocusOnMount } from '../components/ui/toolsLogic';
+import '../components/ui/tools.css';
+import { Icon } from '../components/companies/icons';
 
 function Index() {
   const results = useQuizResults();
@@ -23,14 +26,14 @@ function Index() {
       </div>
       {groups.map(([g, qs]) => (
         <section key={g} className="section" style={{ paddingBottom: 0 }}>
-          <h2 style={{ fontSize: 20 }}>{g}</h2>
+          <h2 style={{ fontSize: 'var(--fs-h2)' }}>{g}</h2>
           <div className="grid3" style={{ marginTop: 14 }}>
             {qs.map((q) => {
               const r = results[q.id];
               return (
                 <a key={q.id} href={url(`/quiz/${q.id}`)} className="card card-pad lift quiz-card" style={{ color: 'inherit' }}>
                   <span><b>{q.title}</b><span className="muted small" style={{ display: 'block' }}>{q.questions.length} questions</span></span>
-                  {r ? <span className={`tag ${passed(r) ? 'explored' : ''}`}>{passed(r) ? 'Passed' : 'Best'} {r.score}/{r.total}</span> : <span className="small accent">Start →</span>}
+                  {r ? <span className={`tag ${passed(r) ? 'explored' : ''}`}>{passed(r) ? 'Passed' : 'Best'} {r.score}/{r.total}</span> : <span className="small accent">Start<Icon name="arrow" size={16} className="ico-end" /></span>}
                 </a>
               );
             })}
@@ -52,7 +55,7 @@ function Lms() {
   return (
     <section className="section" id="lms" style={{ paddingBottom: 0 }}>
       <div className="narrow stack">
-        <h2 style={{ fontSize: 20 }}>Use these quizzes in your learning platform</h2>
+        <h2 style={{ fontSize: 'var(--fs-h2)' }}>Use these quizzes in your learning platform</h2>
         <p className="muted">Each quiz is available as a SCORM 1.2 package that you can upload to a learning management system such as Moodle, Cornerstone or Docebo. The platform then records each person's score and whether they passed (80% or more), with their best attempt counting. The questions, explanations and links are the same as on this site.</p>
         <p className="small muted">The packages contain only the quiz; the hands-on examples stay on this site and are linked from each explanation. We have tested the packages against the SCORM 1.2 run-time interface, but every platform behaves a little differently, so try one in a test course before you assign it to staff.</p>
       </div>
@@ -68,10 +71,10 @@ function Run({ quiz }: { quiz: Quiz }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
-  const head = useRef<HTMLHeadingElement>(null);
+  // focus moves to each new question heading and to the result, but not on the first load
+  const head = useFocusOnMount<HTMLHeadingElement>();
   const q = quiz.questions[i];
   const perm = order(quiz.id + q.q);
-  useEffect(() => { head.current?.focus({ preventScroll: true }); }, [i, done]);
 
   const choose = (k: number) => {
     if (picked !== null) return;
@@ -109,8 +112,8 @@ function Run({ quiz }: { quiz: Quiz }) {
                       <motion.button key={k} type="button" className={`opt quiz-opt ${state}`} onClick={() => choose(k)} aria-disabled={picked !== null} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * n }}>
                         <span className="quiz-key" aria-hidden>{'ABCD'[n]}</span>
                         <span>{q.options[k]}</span>
-                        {state === 'right' && <span className="sr-only"> (correct answer)</span>}
-                        {state === 'wrong' && <span className="sr-only"> (your answer, incorrect)</span>}
+                        {state === 'right' && <><span className="quiz-mark" aria-hidden><Icon name="check" size={18} /></span><span className="sr-only"> (correct answer)</span></>}
+                        {state === 'wrong' && <><span className="quiz-mark" aria-hidden><Icon name="cross" size={18} /></span><span className="sr-only"> (your answer, incorrect)</span></>}
                       </motion.button>
                     );
                   })}
@@ -118,7 +121,7 @@ function Run({ quiz }: { quiz: Quiz }) {
                 <div aria-live="polite">
                   {picked !== null && (
                     <motion.div className={`quiz-explain ${picked === q.answer ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-                      <b>{picked === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.explain} <a href={url(q.link)}>Learn more →</a>
+                      <b>{picked === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.explain} <a href={url(q.link)}>Learn more<Icon name="arrow" size={16} className="ico-end" /></a>
                     </motion.div>
                   )}
                 </div>

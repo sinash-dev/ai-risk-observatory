@@ -5,6 +5,7 @@ import { STATIC_PAGES } from '../../routes';
 import Hub, { Chooser, ChooserResult } from '../../../pages/company/Hub';
 import { stripRich } from '../../../components/companies';
 import * as C from '../hub';
+import { ASSESSMENT_PRICE_FROM, TRUSTKIT_MONTHLY_PRICE, TRUSTKIT_PACK_PRICE, fmtEur } from '../../site';
 import { ALL_ANSWERS, COMPARISON, FAQ, HERO, HOW_ITEMS, JOURNEY_STAGES, OFFERS, PROBLEM, TOC, decide, isComplete } from '../hub';
 
 const internalLinks = (s: string) => [...s.matchAll(/\]\((\/[^)\s#]*)/g)].map((m) => m[1]);
@@ -207,4 +208,47 @@ describe('ChooserResult', () => {
       else expect(html).not.toContain('Also worth a look');
     });
   }
+});
+
+describe('offer columns, shared price line, common group (O-02, O-04, O-05)', () => {
+  const html = renderToStaticMarkup(h(Hub));
+  it('puts the offers first, with three columns that carry status, price and three inclusions', () => {
+    expect(TOC.map((t) => t.id).slice(0, 3)).toEqual(['offers', 'chooser', 'compare']);
+    expect(C.OFFER_COLUMNS).toHaveLength(3);
+    expect(html.indexOf('id="offers"')).toBeLessThan(html.indexOf('id="chooser"'));
+    expect(html.match(/class="fp-hub-col"/g)).toHaveLength(3);
+    for (const c of C.OFFER_COLUMNS) {
+      expect(c.includes).toHaveLength(3);
+      expect(html).toContain(OFFERS[c.id].name);
+      expect(html).toContain(c.price.value);
+    }
+  });
+  it('reads the prices from site.ts', () => {
+    expect(C.OFFER_COLUMNS[0].price.value).toBe(`From ${fmtEur(ASSESSMENT_PRICE_FROM)}`);
+    expect(C.OFFER_COLUMNS[1].price.value).toBe(`From ${fmtEur(TRUSTKIT_PACK_PRICE)}`);
+    expect(C.OFFER_COLUMNS[1].price.note).toContain(fmtEur(TRUSTKIT_MONTHLY_PRICE));
+  });
+  it('has the "Applies to every price" line with the full sentences, and keeps the table note', () => {
+    expect(html).toContain('Applies to every price.');
+    const note = C.COMPARE_NOTE.replace(/'/g, '&#x27;');
+    expect(html.split(note).length - 1).toBeGreaterThanOrEqual(2);
+  });
+  it('groups common questions as links to existing answers, with none removed', () => {
+    expect(html).toContain('id="common-to-all-offers"');
+    for (const id of C.COMMON_FAQ_IDS) {
+      expect(FAQ.map((f) => f.id)).toContain(id);
+      expect(html).toContain(`href="#faq-${id}"`);
+    }
+    expect(FAQ).toHaveLength(14);
+  });
+  it('names price and link in every chooser result', () => {
+    for (const a of ALL_ANSWERS) {
+      const r = renderToStaticMarkup(h(ChooserResult, { answers: a }));
+      expect(r).toContain(C.offerPrice(decide(a).offer).value);
+      expect(r).toContain('fp-hub-res-price');
+    }
+  });
+  it('keeps every old anchor', () => {
+    for (const id of ['problem', 'journey', 'chooser', 'compare', 'how-we-work', 'faq', 'cta']) expect(html, id).toContain(`id="${id}"`);
+  });
 });

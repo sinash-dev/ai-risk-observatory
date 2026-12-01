@@ -1,3 +1,4 @@
+import { HowWeKnow } from '../components/companies/HowWeKnow';
 import { Breadcrumbs } from '../components/Nav';
 import { copyText, toast } from '../components/Toast';
 import { FRAMEWORKS } from '../data/frameworks';
@@ -5,6 +6,7 @@ import { LABS } from '../data/labs';
 import { contactPrivacy, correctionLink, whoRuns } from '../data/aboutText';
 import { BRAND_NAME, BRAND_URL, SITE, fmtDate } from '../data/site';
 import { url } from '../lib/util';
+import { Icon } from '../components/companies/icons';
 
 const CITATION = `Shafaei, S. (2026). AI Risk Explorer. ${SITE.url}`;
 
@@ -34,7 +36,7 @@ export default function About() {
         <p>Most AI governance training is either abstract or legal. This site starts from the system instead: {LABS.length} realistic uses of AI, from a spam filter to a team of purchasing agents, each with problems you can switch on and safeguards you can test. The rules are then mapped onto the same examples, so the link between a legal duty and a practical control is visible.</p>
 
         <h2>Who runs this site</h2>
-        <p>{whoRuns()}{BRAND_NAME && BRAND_URL && <> <a href={BRAND_URL} target="_blank" rel="noopener noreferrer">Visit {BRAND_NAME} ↗<span className="sr-only"> (opens in a new tab)</span></a></>}</p>
+        <p>{whoRuns()}{BRAND_NAME && BRAND_URL && <> <a href={BRAND_URL} target="_blank" rel="noopener noreferrer">Visit {BRAND_NAME}<Icon name="external" size={16} className="ico-end" /><span className="sr-only"> (opens in a new tab)</span></a></>}</p>
         {/* TODO(owner): add the author's name, role and a short bio when you want them shown. Do not invent details. */}
 
         <h2>How it works</h2>
@@ -50,8 +52,10 @@ export default function About() {
         <p>The facts about the rules come from official sources, and every guide lists them. The rules data will come from the operator’s AI Obligation Graph. Every item in it carries a review status. Items marked “Draft – not yet reviewed” were drafted with AI help and have not yet been checked by a person.</p>
         <p>The content was last reviewed on {fmtDate(SITE.reviewed)}. It is reviewed at least quarterly and after major legal changes. Changes are listed on the <a href={url('/updates')}>site updates page</a>.</p>
 
+        <HowWeKnow plain />
+
         <h2>Corrections policy</h2>
-        <p>Spotted something wrong or out of date? Tell us which page, what is wrong and, if you can, a source. <a href={fix.href} {...(fix.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{fix.label}{fix.href.startsWith('mailto:') ? '' : <> ↗<span className="sr-only"> (opens in a new tab)</span></>}</a>.</p>
+        <p>Spotted something wrong or out of date? Tell us which page, what is wrong and, if you can, a source. <a href={fix.href} {...(fix.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{fix.label}{fix.href.startsWith('mailto:') ? '' : <><Icon name="external" size={16} className="ico-end" /><span className="sr-only"> (opens in a new tab)</span></>}</a>.</p>
         <p>After a report, we check it against the official source. If it is right, we correct the page and add a line to the site updates page. If we disagree, we say why where we can. We do not promise a response time.</p>
 
         <h2>Not legal advice</h2>

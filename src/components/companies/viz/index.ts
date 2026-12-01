@@ -4,7 +4,7 @@ export { JourneyDiagram, JOURNEY_STAGES } from './JourneyDiagram';
 export type { JourneyDiagramProps, JourneyStage } from './JourneyDiagram';
 export { ApplicabilityGrid, cellDetail } from './ApplicabilityGrid';
 export type { ApplicabilityGridProps } from './ApplicabilityGrid';
-export { DeadlineTimeline, layoutDeadlines } from './DeadlineTimeline';
+export { DeadlineTimeline } from './DeadlineTimeline';
 export type { DeadlineTimelineProps } from './DeadlineTimeline';
 export { ComplyOnceFlow, lawSummaries, flowLinks } from './ComplyOnceFlow';
 export type { ComplyOnceFlowProps } from './ComplyOnceFlow';

@@ -1,5 +1,6 @@
 import '@fontsource-variable/manrope';
-import '@fontsource-variable/sora';
+// headings (Latin, Latin extended and others load only when the text needs them)
+import '@fontsource-variable/source-serif-4';
 // Arabic and Persian letters; the browser downloads the Arabic subset only when such text appears
 import '@fontsource-variable/vazirmatn';
 import '@fontsource/ibm-plex-mono/400.css';

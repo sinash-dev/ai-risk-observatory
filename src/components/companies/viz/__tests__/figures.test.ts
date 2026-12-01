@@ -9,7 +9,7 @@ import { ApplicabilityGrid, cellDetail } from '../ApplicabilityGrid';
 import { BeforeAfterBars, ILLUSTRATIVE_ROWS, barWidths } from '../BeforeAfterBars';
 import { ComplyOnceFlow, flowLinks, lawSummaries, layoutLaws, litSet } from '../ComplyOnceFlow';
 import { DataModelDiagram, RELATIONS } from '../DataModelDiagram';
-import { DeadlineTimeline, layoutDeadlines } from '../DeadlineTimeline';
+import { DeadlineTimeline } from '../DeadlineTimeline';
 import { JOURNEY_STAGES, JourneyDiagram } from '../JourneyDiagram';
 import { ReadinessGauge, arcPath, polar, segments } from '../ReadinessGauge';
 import { VersionTimeline } from '../VersionTimeline';
@@ -63,11 +63,12 @@ describe.each([['live', live], ['placeholder', ph]] as const)('every figure, %s 
 
 describe('graph items carry a review badge', () => {
   const all = figures(live);
-  it('shows Draft on figures with graph content, once per figure', () => {
-    for (const k of ['grid', 'deadline', 'flow', 'gauge']) {
+  it('shows Draft on figures with graph content, once per figure (the date ladder: once per date)', () => {
+    for (const k of ['grid', 'flow', 'gauge']) {
       expect(all[k]).toContain('Draft – not yet reviewed');
       expect(all[k].match(/Draft – not yet reviewed/g)).toHaveLength(1);
     }
+    expect(all.deadline.match(/Draft – not yet reviewed/g)).toHaveLength(Math.min(4, live.deadlines.length));
     expect(all.version).toContain('Draft – not yet reviewed');
   });
 });
@@ -112,17 +113,14 @@ describe('ApplicabilityGrid', () => {
 
 describe('DeadlineTimeline', () => {
   const dl = (kind: 'starts' | 'ends', date: string, i = 0) => ({ kind, date, instrumentId: `i${i}`, shortName: `Law ${i}`, count: 1, obligationIds: ['x'], reviewStatus: 'machine_draft', daysAway: 1 });
-  it('places by date and puts crowded labels in separate lanes', () => {
-    const placed = layoutDeadlines([dl('starts', '2027-01-01', 1), dl('ends', '2027-01-01', 2), dl('starts', '2027-12-02', 3)], '2026-11-30', 720);
-    expect(placed).toHaveLength(3);
-    expect(placed[0].x).toBe(placed[1].x);
-    expect(placed[0].lane).not.toBe(placed[1].lane);
-    expect(placed[2].x).toBeGreaterThan(placed[0].x);
-    expect(placed[2].anchor).toBe('end');
-    for (const p of placed) { expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(720); }
-  });
-  it('handles no items', () => {
-    expect(layoutDeadlines([], '2026-11-30', 720)).toEqual([]);
+  it('draws at most four dates, each with the days away and its own review label', () => {
+    const many = [dl('starts', '2026-12-01', 1), dl('starts', '2027-01-01', 2), dl('ends', '2027-12-02', 3), dl('starts', '2028-08-02', 4), dl('starts', '2028-09-02', 5)];
+    const html = renderToStaticMarkup(h(DeadlineTimeline, { deadlines: many, today: '2026-11-30', max: 9 }));
+    expect(html.match(/<li class="ldr-li/g)).toHaveLength(4);
+    expect(html.match(/Draft – not yet reviewed/g)).toHaveLength(4);
+    expect(html).toContain('tomorrow');
+    expect(html).toContain('in 32 days');
+    expect(html).toContain('and 1 more date in the table');
   });
   it('draws today and says how many dates are not drawn', () => {
     const html = renderToStaticMarkup(h(DeadlineTimeline, { deadlines: live.deadlines, today: TODAY, max: 1 }));
@@ -258,7 +256,7 @@ describe('VersionTimeline', () => {
   it('lists the version, the events and the moved date with its own text', () => {
     expect(html).toContain(`Graph version ${live.graphVersion}`);
     expect(html).toContain('A date that moved');
-    expect(html).toContain('</span> Moves a date');
+    expect(html).toContain('</svg>Moves a date');
     expect(live.movedDate).not.toBeNull();
     expect(html).toContain(live.movedDate?.title ?? 'x');
     expect(html).toContain('<table');

@@ -10,6 +10,9 @@ import { BASE, url } from '../lib/util';
 import type { PageProps } from './registry';
 import { exportFile, textBlob } from '../lib/exportFile';
 import { PremiumSlot } from '../components/Premium';
+import { Tabs } from '../components/ui/Tabs';
+import '../components/ui/tools.css';
+import { Icon } from '../components/companies/icons';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 const minutes = (p: TeamPlan) => p.tracks.reduce((a, id) => a + TRACK_BY_ID[id].steps.reduce((b, s) => b + s.min, 0), 0) + p.quizzes.length * 4;
@@ -218,18 +221,24 @@ export default function Team({ query }: PageProps) {
         ) : (
           <>
             <p className="lead">Set up AI literacy training for a team in a few minutes. Choose tracks and quizzes, send one link, and collect a record of who completed what.</p>
-            <p className="small muted">Under EU AI Act Art. 4, providers and deployers must take measures to support their staff's AI literacy. The Commission's Q&A says there is no need for a certificate, that the law does not oblige you to measure your staff's knowledge, and that you can keep an internal record of training. Since the 2026 Omnibus, no particular level of literacy is required. <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers" target="_blank" rel="noopener noreferrer">Read the Q&A ↗</a></p>
+            <p className="small muted">Under EU AI Act Art. 4, providers and deployers must take measures to support their staff's AI literacy. The Commission's Q&A says there is no need for a certificate, that the law does not oblige you to measure your staff's knowledge, and that you can keep an internal record of training. Since the 2026 Omnibus, no particular level of literacy is required. <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers" target="_blank" rel="noopener noreferrer">Read the Q&A<Icon name="external" size={16} className="ico-end" /></a></p>
           </>
         )}
         {raw && !plan && <div className="banner" role="alert">This plan link is incomplete or damaged. Ask for the link again, or set up a new plan below.</div>}
       </div>
       {plan ? <Learner key={planId(plan)} plan={plan} /> : (
         <>
-          <div className="tabs" role="tablist" aria-label="Team training" style={{ marginTop: 22 }}>
-            <button role="tab" aria-selected={tab === 'plan'} className={tab === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>1. Set up a plan</button>
-            <button role="tab" aria-selected={tab === 'record'} className={tab === 'record' ? 'on' : ''} onClick={() => setTab('record')}>2. Team record</button>
-          </div>
-          <div role="tabpanel" style={{ marginTop: 18 }}>{tab === 'plan' ? <PlanBuilder /> : <PremiumSlot feature="team.shared-workspace"><TeamRecord /></PremiumSlot>}</div>
+          <Tabs
+            label="Team training"
+            style={{ marginTop: 22 }}
+            panelStyle={{ marginTop: 18 }}
+            active={tab}
+            onChange={(t) => setTab(t as 'plan' | 'record')}
+            tabs={[
+              { id: 'plan', label: '1. Set up a plan', panel: <PlanBuilder /> },
+              { id: 'record', label: '2. Team record', panel: <PremiumSlot feature="team.shared-workspace"><TeamRecord /></PremiumSlot> },
+            ]}
+          />
           <p className="small muted" style={{ marginTop: 22 }}>Running a live session instead? Use the <a href={url('/workshop')}>workshop slides</a>.</p>
         </>
       )}
