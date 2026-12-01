@@ -27,7 +27,9 @@ const bundleIds = new Set<string>([
 
 test('sample obligations table: at least 10 rows, and each row date matches the graph bundle', async ({ page }) => {
   await gotoPage(page, 'services/assessment/');
-  const frame = page.locator('figure.fc-frame').filter({ has: page.locator('figcaption', { hasText: 'Obligations with dates' }) });
+  // the frames of the sample report show one at a time: "Show all" makes this one visible
+  await page.getByRole('button', { name: 'Show all' }).click();
+  const frame = page.locator('section#frame-obligations');
   await expect(frame).toHaveCount(1);
   const rows = frame.locator('table tbody tr');
   const n = await rows.count();
@@ -61,7 +63,7 @@ test('assessment coverage table has one row per instrument in the bundle', async
 
 test('API coverage table has one row per instrument in the bundle', async ({ page }) => {
   await gotoPage(page, 'api/');
-  const table = page.locator('table.fp-api-table');
+  const table = page.locator('section#coverage table.fc-itable');
   await expect(table).toHaveCount(1);
   await expect(table.locator('tbody tr')).toHaveCount(bundle.instruments.length);
 });

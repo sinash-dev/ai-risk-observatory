@@ -3,15 +3,20 @@
  * kit takes real customers (RDG, see docs/STRATEGY.md §6). Everything here is structured information to
  * prepare decisions; the legal opinion stays with the company's own lawyer.
  */
+import type { ReactNode } from 'react';
 import '../../components/companies/companies.css';
 import {
-  CtaBand, DeliverablesList, FaqAccordion, GraphMissingNote, Icon, NotLegalAdvice, OfferHero, OfferPage, OfferSection, PriceCard, PriceGrid,
-  ProcessTimeline, RichText, SampleOutputFrame, SoundsLikeYou, StoryCard,
+  AppliesToEveryPrice, CtaBand, DeliverablesList, FaqAccordion, FrameBody, FrameLabels, GraphMissingNote, Icon, ItemEntries, LayeredStory,
+  NotLegalAdvice, OfferHeader, OfferLayout, OfferSection, PriceCard, PriceGrid, ProcessTimeline, RichText,
 } from '../../components/companies';
 import { BeforeAfterBars, ReadinessGauge } from '../../components/companies/viz';
 import { kindLabel } from '../../components/companies/viz/labels';
 import { useDemo } from '../../components/companies/viz/useDemo';
+import { Link } from '../../components/Link';
 import { ReviewBadge } from '../../components/ReviewBadge';
+import { Disclosure } from '../../components/ui/Disclosure';
+import { FrameViewer, type ViewerFrame } from '../../components/ui/FrameViewer';
+import { holdsKeyFact } from '../../components/ui/logic';
 import type { Demo } from '../../lib/companiesDemo';
 import { reviewLabel } from '../../lib/graphCore';
 import { fmtDate } from '../../data/site';
@@ -23,111 +28,113 @@ import './trustKit.css';
 
 const isDraft = (demo: Demo) => !demo.isPlaceholder && reviewLabel(demo.reviewStatus) !== null;
 
+/** Sample frames for the viewer: ids are the deep links. `heading` is the lettered title shown in the contents and above the frame. */
+const frame = (id: string, heading: string, title: string, draft: boolean, body: ReactNode, how: ReactNode): ViewerFrame => ({
+  id, title: heading, labels: <FrameLabels draft={draft} />, how,
+  body: <FrameBody label={heading}><p className="fc-ftitle">{title}</p>{body}</FrameBody>,
+});
+
 /** Sample (b): the readiness figure. Takes the demo as a prop so the placeholder can be tested. */
-export function ReadinessSample({ demo }: { demo: Demo }) {
-  return (
-    <SampleOutputFrame title={READINESS.title} icon="chart" draft={isDraft(demo)} note={<RichText text={READINESS.note} />}>
-      <ReadinessGauge readiness={demo.readiness} isPlaceholder={demo.isPlaceholder} reviewStatus={demo.reviewStatus} />
-    </SampleOutputFrame>
-  );
+export function readinessFrame(demo: Demo): ViewerFrame {
+  return frame('sample-readiness', 'B. Readiness score and coverage', READINESS.title, isDraft(demo),
+    <ReadinessGauge readiness={demo.readiness} isPlaceholder={demo.isPlaceholder} reviewStatus={demo.reviewStatus} />,
+    <RichText text={READINESS.note} />);
 }
 
 /** Sample (e): the "What changed for your product" alert, built from the graph's change events. */
-export function ChangeAlertSample({ demo }: { demo: Demo }) {
+export function changeFrame(demo: Demo): ViewerFrame {
   const moved = demo.movedDate;
   const event = moved ? demo.changes.find((c) => c.id === moved.changeId) : undefined;
   const lead = moved ?? demo.changes[0];
   const leadId = moved?.changeId ?? demo.changes[0]?.id;
   const others = demo.changes.filter((c) => c.id !== leadId).slice(0, 3);
   const system = demo.systems[0];
-  return (
-    <SampleOutputFrame title={CHANGE_ALERT.title} icon="alert" draft={isDraft(demo)} note={<RichText text={CHANGE_ALERT.note} />}>
-      {demo.isPlaceholder || !lead ? (
-        <GraphMissingNote />
-      ) : (
-        <div className="fp-trustkit-alert">
-          <p className="fp-trustkit-alert-h">
-            <span className="fp-trustkit-alert-kind">{kindLabel(lead.kind)}</span>
-            <span>{lead.shortName}</span>
-            <ReviewBadge status={event?.reviewStatus ?? demo.reviewStatus} />
-          </p>
-          <p className="fp-trustkit-alert-title">{lead.title}</p>
-          <p>{CHANGE_ALERT.intro}</p>
-          <p>Shown for {system.name}, a fictional product: its profile is the demo profile used across this website, not Lumen Chat's.</p>
-          <dl className="fp-trustkit-dates">
-            <div><dt>Recorded in the graph</dt><dd>{fmtDate(lead.date)}</dd></div>
-            {lead.effectiveDate && <div><dt>Effective date</dt><dd>{fmtDate(lead.effectiveDate)}</dd></div>}
-            {event && <div><dt>Duties touched</dt><dd>{event.relevantCount} of {event.affectsCount} apply to this profile</dd></div>}
-          </dl>
-          <p>{lead.summary}</p>
-          {lead.sourceUrl && <p><a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer">Official source</a></p>}
-          <p className="fp-trustkit-label">Documents flagged as possibly outdated</p>
-          <ul className="fp-trustkit-flag">{CHANGE_ALERT.flagged.map((d) => <li key={d}>{d}</li>)}</ul>
-          {others.length > 0 && (
-            <>
-              <p className="fp-trustkit-label">Other changes that touch this profile</p>
-              <ul className="fp-trustkit-more">
-                {others.map((c) => <li key={c.id}>{kindLabel(c.kind)}: {c.title} ({c.shortName}, {fmtDate(c.date)})</li>)}
-              </ul>
-            </>
-          )}
-        </div>
+  return frame('sample-changes', 'E. What changed for your product', CHANGE_ALERT.title, isDraft(demo), demo.isPlaceholder || !lead ? (
+    <GraphMissingNote />
+  ) : (
+    <div className="fp-trustkit-alert">
+      <p className="fp-trustkit-alert-h">
+        <span className="fp-trustkit-alert-kind">{kindLabel(lead.kind)}</span>
+        <span>{lead.shortName}</span>
+        <ReviewBadge status={event?.reviewStatus ?? demo.reviewStatus} />
+      </p>
+      <p className="fp-trustkit-alert-title">{lead.title}</p>
+      <p>{CHANGE_ALERT.intro}</p>
+      <p>Shown for {system.name}, a fictional product: its profile is the demo profile used across this website, not Lumen Chat's.</p>
+      <dl className="fp-trustkit-dates">
+        <div><dt>Recorded in the graph</dt><dd>{fmtDate(lead.date)}</dd></div>
+        {lead.effectiveDate && <div><dt>Effective date</dt><dd>{fmtDate(lead.effectiveDate)}</dd></div>}
+        {event && <div><dt>Duties touched</dt><dd>{event.relevantCount} of {event.affectsCount} apply to this profile</dd></div>}
+      </dl>
+      <p>{lead.summary}</p>
+      {lead.sourceUrl && <p><a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer">Official source</a></p>}
+      <p className="fp-trustkit-label">Documents flagged as possibly outdated</p>
+      <ul className="fp-trustkit-flag">{CHANGE_ALERT.flagged.map((d) => <li key={d}>{d}</li>)}</ul>
+      {others.length > 0 && (
+        <>
+          <p className="fp-trustkit-label">Other changes that touch this profile</p>
+          <ul className="fp-trustkit-more">
+            {others.map((c) => <li key={c.id}>{kindLabel(c.kind)}: {c.title} ({c.shortName}, {fmtDate(c.date)})</li>)}
+          </ul>
+        </>
       )}
-    </SampleOutputFrame>
-  );
+    </div>
+  ), <RichText text={CHANGE_ALERT.note} />);
 }
 
-function QuestionnaireSample() {
+/** Single-frame wrappers, kept for the tests of the graph-driven samples. */
+export function ReadinessSample({ demo }: { demo: Demo }) { return <FrameViewer frames={[readinessFrame(demo)]} />; }
+export function ChangeAlertSample({ demo }: { demo: Demo }) { return <FrameViewer frames={[changeFrame(demo)]} />; }
+
+function questionnaireFrame(): ViewerFrame {
   const q = QUESTIONNAIRE;
-  return (
-    <SampleOutputFrame title={q.title} icon="table" note={<RichText text={q.note} />}>
-      <table className="fp-trustkit-table">
-        <caption>Two rows from a fictional bank questionnaire, as the kit drafts them</caption>
-        <thead>
-          <tr><th scope="col">{q.columns.number}</th><th scope="col">{q.columns.question}</th><th scope="col">{q.columns.answer}</th><th scope="col">{q.columns.basis}</th></tr>
-        </thead>
-        <tbody>
-          {q.rows.map((r) => (
-            <tr key={r.id}>
-              <td className="fp-trustkit-num">{r.number}</td>
-              <td>{r.question}</td>
-              <td>
-                {r.status === 'approved' ? (
-                  <>
-                    <span className="fp-trustkit-state fp-trustkit-state-ok"><Icon name="check" size={14} />Approved</span>
-                    <p>{r.answer}</p>
-                  </>
-                ) : (
-                  <>
-                    <span className="fp-trustkit-state fp-trustkit-state-need"><Icon name="question" size={14} />Needs input</span>
-                    <p className="fp-trustkit-label">What is missing</p>
-                    <ul className="fp-trustkit-miss">{r.missing?.map((m) => <li key={m}>{m}</li>)}</ul>
-                    <p className="fp-trustkit-label">Evidence that would satisfy it</p>
-                    <ul className="fp-trustkit-miss">{r.evidenceWouldSatisfy?.map((m) => <li key={m}>{m}</li>)}</ul>
-                  </>
-                )}
-              </td>
-              <td>
-                {r.citations.length > 0 ? (
-                  <>
-                    <ul className="fp-trustkit-chips" aria-label="Citations">{r.citations.map((c) => <li key={c} className="fp-trustkit-chip">{c}</li>)}</ul>
-                    <p className="fp-trustkit-conf">Confidence: {r.confidence}</p>
-                  </>
-                ) : (
-                  <p className="fp-trustkit-conf">No citations. No confidence given, because nothing was drafted.</p>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </SampleOutputFrame>
-  );
+  return frame('sample-questionnaire', 'A. Questionnaire answers: one approved, one needing input', q.title, false, (
+    <table className="fp-trustkit-table">
+      <caption>Two rows from a fictional bank questionnaire, as the kit drafts them</caption>
+      <thead>
+        <tr><th scope="col">{q.columns.number}</th><th scope="col">{q.columns.question}</th><th scope="col">{q.columns.answer}</th><th scope="col">{q.columns.basis}</th></tr>
+      </thead>
+      <tbody>
+        {q.rows.map((r) => (
+          <tr key={r.id}>
+            <td className="fp-trustkit-num">{r.number}</td>
+            <td>{r.question}</td>
+            <td>
+              {r.status === 'approved' ? (
+                <>
+                  <span className="fp-trustkit-state fp-trustkit-state-ok"><Icon name="check" size={14} />Approved</span>
+                  <p>{r.answer}</p>
+                </>
+              ) : (
+                <>
+                  <span className="fp-trustkit-state fp-trustkit-state-need"><Icon name="question" size={14} />Needs input</span>
+                  <p className="fp-trustkit-label">What is missing</p>
+                  <ul className="fp-trustkit-miss">{r.missing?.map((m) => <li key={m}>{m}</li>)}</ul>
+                  <p className="fp-trustkit-label">Evidence that would satisfy it</p>
+                  <ul className="fp-trustkit-miss">{r.evidenceWouldSatisfy?.map((m) => <li key={m}>{m}</li>)}</ul>
+                </>
+              )}
+            </td>
+            <td>
+              {r.citations.length > 0 ? (
+                <>
+                  <ul className="fp-trustkit-chips" aria-label="Citations">{r.citations.map((c) => <li key={c} className="fp-trustkit-chip">{c}</li>)}</ul>
+                  <p className="fp-trustkit-conf">Confidence: {r.confidence}</p>
+                </>
+              ) : (
+                <p className="fp-trustkit-conf">No citations. No confidence given, because nothing was drafted.</p>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ), <RichText text={q.note} />);
 }
 
-function AibomSample() {
-  return (
-    <SampleOutputFrame title={AIBOM.title} icon="layers" note={<RichText text={AIBOM.note} />}>
+function aibomFrame(): ViewerFrame {
+  return frame('sample-aibom', 'C. AI-BOM excerpt from the code scan', AIBOM.title, false, (
+    <>
       <table className="fp-trustkit-table">
         <caption>AI components found by the code scan of a fictional product</caption>
         <thead><tr>{AIBOM.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
@@ -141,16 +148,18 @@ function AibomSample() {
         </tbody>
       </table>
       <p className="fp-trustkit-conf">{AIBOM.snippetTitle}</p>
-      <pre className="fp-trustkit-code" role="region" aria-label="CycloneDX sample" tabIndex={0}><code>{AIBOM.snippet}</code></pre>
-    </SampleOutputFrame>
-  );
+      <Disclosure as="span" summary="Show the file" count="CycloneDX sample">
+        <pre className="fp-trustkit-code" role="region" aria-label="CycloneDX sample" tabIndex={0}><code>{AIBOM.snippet}</code></pre>
+      </Disclosure>
+    </>
+  ), <RichText text={AIBOM.note} />);
 }
 
-function TrustPageSample() {
+function trustPageFrame(): ViewerFrame {
   const t = TRUSTPAGE;
   const docs = (access: 'public' | 'gated') => t.docs.filter((d) => d.access === access);
-  return (
-    <SampleOutputFrame title={t.title} icon="window" note={<RichText text={t.note} />}>
+  return frame('sample-trustpage', 'D. The trust page', t.title, false, (
+    <>
       <div className="fp-trustkit-mock">
         <p className="fp-trustkit-banner"><Icon name="info" size={18} />{t.banner}</p>
         <div className="fp-trustkit-mock-body">
@@ -170,50 +179,49 @@ function TrustPageSample() {
       </div>
       <p className="fp-trustkit-conf">The request form behind the real button asks for:</p>
       <ul className="fp-trustkit-fields">{t.formFields.map((f) => <li key={f}>{f}</li>)}</ul>
-    </SampleOutputFrame>
+    </>
+  ), <RichText text={t.note} />);
+}
+
+/** The nine steps in three groups (spec 3.4): Set up (1 to 4), Answer (5 to 8), Stay current (9). The numbers continue across the groups. */
+const STEP_GROUPS = [
+  { title: 'Set up', from: 0, to: 4 },
+  { title: 'Answer', from: 4, to: 8 },
+  { title: 'Stay current', from: 8, to: 9 },
+];
+
+function Steps() {
+  return (
+    <div role="group" aria-label="Nine steps of the AI Trust Kit">
+      {STEP_GROUPS.map((g) => (
+        <div className="fc-stepgroup" key={g.title}>
+          <h3 className="fc-block-h">{g.title}</h3>
+          <ProcessTimeline steps={STEPS.slice(g.from, g.to)} start={g.from} overview={false} idPrefix="step" label={`${g.title}: steps ${g.from + 1} to ${g.to} of the AI Trust Kit`} />
+        </div>
+      ))}
+    </div>
   );
 }
 
 export default function TrustKit() {
   const demo = useDemo();
+  const [firstBlock, ...otherBlocks] = PROBLEM.blocks;
   return (
-    <OfferPage trail={TRAIL} toc={TOC}>
-      <OfferHero {...HERO} />
-
+    <OfferLayout toc={TOC} current="/trust-kit" header={<OfferHeader trail={TRAIL} hero={HERO} />}>
       <OfferSection id="situations" title={SITUATIONS_HEADING} lead={SITUATIONS_LEAD}>
-        <SoundsLikeYou items={SITUATIONS} />
+        <ItemEntries items={SITUATIONS} label="Situations" />
       </OfferSection>
 
       <OfferSection id="problem" title="The problem: AI due-diligence questionnaires" lead={PROBLEM.lead}>
-        <DeliverablesList items={PROBLEM.blocks} />
+        <DeliverablesList items={[firstBlock]} />
+        {otherBlocks.map((b) => (
+          <Disclosure key={b.id} summary={b.title} open={holdsKeyFact(b.body)}><RichText text={b.body} /></Disclosure>
+        ))}
         <RichText text={PROBLEM.closing} />
       </OfferSection>
 
-      <OfferSection id="story" title="An example: Lumen Chat and a bank's 120 questions" lead="A made-up company, to show the shape of the work.">
-        <StoryCard story={STORY} />
-        <BeforeAfterBars rows={BARS.rows} unit="hours" company="Lumen Chat" caption={BARS.caption} />
-      </OfferSection>
-
       <OfferSection id="process" title="How it works, step by step" lead={PROCESS_LEAD}>
-        <ProcessTimeline steps={STEPS} idPrefix="step" label="Nine steps of the AI Trust Kit" />
-      </OfferSection>
-
-      <OfferSection id="samples" title="Sample outputs" lead={SAMPLES_LEAD}>
-        <h3 className="fp-trustkit-sub">A. Questionnaire answers: one approved, one needing input</h3>
-        <QuestionnaireSample />
-        <h3 className="fp-trustkit-sub">B. Readiness score and coverage</h3>
-        <ReadinessSample demo={demo} />
-        <h3 className="fp-trustkit-sub">C. AI-BOM excerpt from the code scan</h3>
-        <AibomSample />
-        <h3 className="fp-trustkit-sub">D. The trust page</h3>
-        <TrustPageSample />
-        <h3 className="fp-trustkit-sub">E. What changed for your product</h3>
-        <ChangeAlertSample demo={demo} />
-        <NotLegalAdvice>{NLA_TEXT}</NotLegalAdvice>
-      </OfferSection>
-
-      <OfferSection id="control" title="You stay in control" lead={CONTROL.lead}>
-        <DeliverablesList items={CONTROL.items} />
+        <Steps />
       </OfferSection>
 
       <OfferSection id="plans" title="Plans and early access" lead={PLANS.lead}>
@@ -222,18 +230,41 @@ export default function TrustKit() {
           <PriceCard card={PLANS.current} />
         </PriceGrid>
         <RichText text={PLANS.priceNote} />
-        <div className="fp-trustkit-partners">
-          <h3>{PLANS.partners.title}</h3>
+        <AppliesToEveryPrice />
+        <Disclosure id="partners" summary={PLANS.partners.title} open={holdsKeyFact(PLANS.partners.body)}>
           <RichText text={PLANS.partners.body} />
-        </div>
+        </Disclosure>
       </OfferSection>
 
+      <OfferSection id="samples" title="Sample outputs" lead={SAMPLES_LEAD}>
+        <FrameViewer
+          label="Sample outputs"
+          howTitle="How to read this"
+          frames={[questionnaireFrame(), readinessFrame(demo), aibomFrame(), trustPageFrame(), changeFrame(demo)]}
+        />
+        <NotLegalAdvice>{NLA_TEXT}</NotLegalAdvice>
+      </OfferSection>
+
+      <OfferSection id="story" title="An example: Lumen Chat and a bank's 120 questions" lead="A made-up company, to show the shape of the work.">
+        <LayeredStory story={STORY} shown={1}>
+          <Disclosure as="span" summary="Hours before and after, illustrative" open={false}>
+            <BeforeAfterBars rows={BARS.rows} unit="hours" company="Lumen Chat" caption={BARS.caption} />
+          </Disclosure>
+        </LayeredStory>
+      </OfferSection>
+
+      <OfferSection id="control" title="You stay in control" lead={CONTROL.lead}>
+        <ItemEntries items={CONTROL.items} label="What stays in your control" />
+      </OfferSection>
+
+      {/* O-10 "How we know" goes here (package trust). Sections are numbered by a counter, so nothing below needs renumbering. */}
+
       <OfferSection id="faq" title="Frequently asked questions" lead={FAQ_LEAD}>
-        <FaqAccordion items={FAQ} />
+        <FaqAccordion items={FAQ} commonLink={<>More answers that hold for every offer: <Link to="/for-companies#common-to-all-offers">Common to all offers</Link></>} />
         <NotLegalAdvice>{NLA_TEXT}</NotLegalAdvice>
       </OfferSection>
 
       <CtaBand {...BAND} />
-    </OfferPage>
+    </OfferLayout>
   );
 }

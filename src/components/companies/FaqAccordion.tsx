@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useHashTarget } from './useDeepLink';
 import { Icon } from './icons';
 import { ALL_CATEGORIES, applyFaqDeepLink, faqAnchor, faqCategories, faqCountLabel, filterFaq, idsKey, resolveAnchor } from './logic';
@@ -15,7 +15,7 @@ const GROUP = { [DISCLOSURE_GROUP]: '' };
  * that holds a price, date, fine or caveat starts open, so none sits only inside a closed panel. A deep link (on first
  * load or on hashchange) clears the filters first, so the item exists; the Disclosure then opens and scrolls to it.
  */
-export function FaqAccordion({ items, label = 'Frequently asked questions' }: { items: FaqItem[]; label?: string }) {
+export function FaqAccordion({ items, label = 'Frequently asked questions', commonLink }: { items: FaqItem[]; label?: string; commonLink?: ReactNode }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL_CATEGORIES);
   const uid = useId();
@@ -75,6 +75,7 @@ export function FaqAccordion({ items, label = 'Frequently asked questions' }: { 
           ))}
         </ul>
       )}
+      {commonLink != null && <p className="fc-faq-common">{commonLink}</p>}
     </div>
   );
 }

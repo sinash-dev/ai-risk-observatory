@@ -55,7 +55,7 @@ export function StoryCard({ story }: { story: StoryContent }) {
 }
 
 /** "What you get": each deliverable with an icon and a description. */
-export function DeliverablesList({ items }: { items: DeliverableItem[] }) {
+export function DeliverablesList({ items, links }: { items: DeliverableItem[]; links?: Record<string, { href: string; label: string }> }) {
   const fallback: IconName[] = ['file', 'table', 'check', 'route', 'shield', 'flag', 'book', 'calendar'];
   return (
     <ul className="fc-deliv">
@@ -65,6 +65,7 @@ export function DeliverablesList({ items }: { items: DeliverableItem[] }) {
           <div>
             <p className="fc-deliv-t">{d.title}</p>
             <RichText text={d.body} />
+            {links?.[d.id] && <p className="fc-deliv-link"><a href={links[d.id].href}>{links[d.id].label}</a></p>}
           </div>
         </li>
       ))}
