@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import {
-  AvailabilityBadge, ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection, RichText, SoundsLikeYou,
+  AvailabilityBadge, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection, RichText, SoundsLikeYou,
 } from '../../components/companies';
 import { JourneyDiagram } from '../../components/companies/viz';
 import { Link } from '../../components/Link';
@@ -9,6 +9,8 @@ import { track } from '../../lib/track';
 import { url } from '../../lib/util';
 import { CommonToAll } from './hub/CommonToAll';
 import { OfferColumns } from './hub/OfferColumns';
+import { CompareOffers } from './hub/CompareOffers';
+import { SUGGESTED_LABEL, suggestedStage } from './hub/suggest';
 import {
   CHOOSER, COMMON_HEADING, COMMON_LEAD, COMPARE_LEAD, COMPARE_NOTE, COMPARISON, FAQ, FAQ_LEAD, HERO, HOW_ITEMS, HOW_LEAD, JOURNEY_CAPTION, JOURNEY_HREFS, JOURNEY_LEAD, JOURNEY_STAGES,
   OFFERS, OFFERS_HEADING, PAGE_TRAIL, PROBLEM, PROBLEM_HEADING, PROBLEM_LEAD, Q_B2B, Q_MULTI, Q_NEED, TOC, decide, isComplete, offerPrice,
@@ -70,8 +72,9 @@ function Group<K extends keyof Answers>({ q, value, set }: { q: Question<K>; val
 }
 
 /** The three questions and the live result. `initial` is for tests and screenshots only. */
-export function Chooser({ initial = {} }: { initial?: Partial<Answers> }) {
+export function Chooser({ initial = {}, onChange }: { initial?: Partial<Answers>; onChange?: (a: Partial<Answers>) => void }) {
   const [a, setA] = useState<Partial<Answers>>(initial);
+  useEffect(() => { onChange?.(a); }, [a, onChange]);
   const count = [a.need, a.sellsB2B, a.multi].filter(Boolean).length;
   return (
     <div className="fp-hub-chooser" role="group" aria-label={CHOOSER.formLabel}>
@@ -88,6 +91,7 @@ export function Chooser({ initial = {} }: { initial?: Partial<Answers> }) {
 }
 
 export default function Hub() {
+  const [answers, setAnswers] = useState<Partial<Answers>>({});
   const hrefs = { learn: url(JOURNEY_HREFS.learn), assess: url(JOURNEY_HREFS.assess), prove: url(JOURNEY_HREFS.prove) };
   return (
     <HeadedRail header={<OfferHeader trail={PAGE_TRAIL} hero={HERO} />} toc={TOC} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
@@ -96,12 +100,12 @@ export default function Hub() {
       </OfferSection>
 
       <OfferSection id="chooser" title={CHOOSER.heading} lead={CHOOSER.lead}>
-        <Chooser />
+        <Chooser onChange={setAnswers} />
         <NotLegalAdvice />
       </OfferSection>
 
       <OfferSection id="compare" title="The three offers side by side" lead={COMPARE_LEAD}>
-        <ComparisonTable table={COMPARISON} />
+        <CompareOffers table={COMPARISON} />
         <RichText text={COMPARE_NOTE} className="small muted" />
         <p className="co-actions">
           <OfferLink offer="assessment" className="btn" />
@@ -115,7 +119,7 @@ export default function Hub() {
       </OfferSection>
 
       <OfferSection id="journey" title="From learning the rules to staying current" lead={JOURNEY_LEAD}>
-        <JourneyDiagram hrefs={hrefs} caption={JOURNEY_CAPTION} />
+        <JourneyDiagram hrefs={hrefs} caption={JOURNEY_CAPTION} current={suggestedStage(answers)} currentLabel={SUGGESTED_LABEL} />
         <DeliverablesList items={JOURNEY_STAGES} />
       </OfferSection>
 
