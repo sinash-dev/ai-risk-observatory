@@ -1,6 +1,7 @@
 /* ---------- breadcrumbs and table of contents ---------- */
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); padding: 0; margin: 0; }
-.crumbs li + li::before { content: "/"; margin-inline-end: var(--space-1); color: var(--muted); }
+.crumbs li + li::before { content: ""; display: inline-block; inline-size: 14px; block-size: 14px; vertical-align: -2px; margin-inline-end: var(--space-1); color: var(--muted); background: currentColor; -webkit-mask: var(--ico-right) center / contain no-repeat; mask: var(--ico-right) center / contain no-repeat; }
+[dir='rtl'] .crumbs li + li::before { transform: scaleX(-1); }
 
 /* Contents: below 1200 px a disclosure, "On this page (7)", closed at first, full labels, not sticky. */
 .toc { background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -8,7 +9,7 @@
 .toc-sum { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--fs-label); font-weight: 600; color: var(--ink); }
 .toc-n { margin-inline-start: .3em; font-weight: 400; }
 .toc-sum::-webkit-details-marker { display: none; }
-.toc-sum::before { content: "▾"; display: inline-block; margin-inline-end: var(--space-2); font-size: var(--fs-meta); transform: rotate(-90deg); transition: transform var(--dur-1) var(--ease-out); }
+.toc-sum::before { content: ""; display: inline-block; inline-size: 16px; block-size: 16px; flex: none; margin-inline-end: var(--space-2); background: currentColor; -webkit-mask: var(--ico-down) center / contain no-repeat; mask: var(--ico-down) center / contain no-repeat; transform: rotate(-90deg); transition: transform var(--dur-1) var(--ease-out); }
 [dir='rtl'] .toc-sum::before { transform: rotate(90deg); }
 .toc-d[open] > .toc-sum::before, [dir='rtl'] .toc-d[open] > .toc-sum::before { transform: none; }
 .toc-d ul { list-style: none; margin: 0; padding: 0 0 var(--space-3); display: grid; }

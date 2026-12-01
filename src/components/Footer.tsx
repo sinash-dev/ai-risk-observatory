@@ -7,6 +7,7 @@ import { BrandBy } from './Brand';
 import { NewsletterLink } from './Cta';
 import { Link } from './Link';
 import { startTour } from './Tour';
+import { Icon } from './companies/icons';
 
 const GC = 'https://ai-risk-explorer.goatcounter.com';
 
@@ -50,7 +51,7 @@ export function Footer() {
           <div className="footer-h">{h}</div>
           <ul>
             {links.map((l) => (
-              <li key={l.to}>{l.ext ? <a href={l.to} target="_blank" rel="noopener noreferrer">{l.label} <span aria-hidden>↗</span></a> : <Link to={l.to}>{l.label}</Link>}</li>
+              <li key={l.to}>{l.ext ? <a href={l.to} target="_blank" rel="noopener noreferrer">{l.label} <Icon name="external" size={16} className="ico-end" /></a> : <Link to={l.to}>{l.label}</Link>}</li>
             ))}
           </ul>
         </nav>

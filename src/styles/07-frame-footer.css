@@ -18,7 +18,7 @@
 .footer-compact .footer-brand p { margin-top: 0; }
 .footer-more > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; color: var(--ink); font-weight: 600; }
 .footer-more > summary::-webkit-details-marker { display: none; }
-.footer-more > summary::before { content: "▾"; display: inline-block; margin-inline-end: var(--space-2); font-size: var(--fs-meta); transform: rotate(-90deg); transition: transform var(--dur-1) var(--ease-out); }
+.footer-more > summary::before { content: ""; display: inline-block; inline-size: 16px; block-size: 16px; flex: none; margin-inline-end: var(--space-2); background: currentColor; -webkit-mask: var(--ico-down) center / contain no-repeat; mask: var(--ico-down) center / contain no-repeat; transform: rotate(-90deg); transition: transform var(--dur-1) var(--ease-out); }
 [dir='rtl'] .footer-more > summary::before { transform: rotate(90deg); }
 .footer-more[open] > summary::before, [dir='rtl'] .footer-more[open] > summary::before { transform: none; }
 .footer-more .footer-grid { margin-top: var(--space-2); }
