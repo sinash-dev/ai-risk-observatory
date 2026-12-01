@@ -1,5 +1,5 @@
 .hwk { margin-block-start: var(--space-6); }
-.hwk .ui-entries { margin-block-start: var(--space-4); }
+.hwk .ui-entries { margin-block-start: var(--space-4); padding-inline-start: 0; }
 .hwk-version { margin: 0; font-size: var(--fs-copy); line-height: 1.6; max-inline-size: var(--measure); }
 .hwk-count { color: var(--ink2); }
 .hwk-list .ui-entry { grid-template-columns: minmax(0, 1fr); gap: 0; }
