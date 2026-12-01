@@ -1,7 +1,7 @@
 /* ---------- footer: brand block above, six equal groups that match the menu groups ---------- */
 .footer { border-top: 1px solid var(--line); padding: var(--space-7) 0; color: var(--muted); font-size: var(--fs-label); margin-top: var(--space-7); }
 .footer-brand .brand { font-size: var(--fs-body); }
-.footer-brand .brand-by { display: block; margin-block-start: 4px; }
+.footer-brand .brand-by { display: block; margin-block-start: var(--space-1); }
 .footer-brand p { margin-top: var(--space-2); max-width: var(--measure); font-size: var(--fs-copy); }
 .footer-brand .footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); font-size: var(--fs-label); }
 .footer-brand .footer-actions :is(a, .link-btn) { display: inline-flex; align-items: center; min-height: 32px; }

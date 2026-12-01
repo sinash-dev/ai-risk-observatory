@@ -1,6 +1,6 @@
 /* ---------- breadcrumbs and table of contents ---------- */
-.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0; }
-.crumbs li + li::before { content: "/"; margin-inline-end: 4px; color: var(--muted); }
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); padding: 0; margin: 0; }
+.crumbs li + li::before { content: "/"; margin-inline-end: var(--space-1); color: var(--muted); }
 
 /* Contents: below 1200 px a disclosure, "On this page (7)", closed at first, full labels, not sticky. */
 .toc { background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -19,7 +19,7 @@
 
 /* From 1200 px, inside a `with-rail` grid, it is a rail: always open, sticky below the header, on the inline start. */
 @media (min-width: 1200px) {
-  .with-rail { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 32px; width: min(1240px, 100% - 48px); margin: 0 auto; }
+  .with-rail { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: var(--space-6); width: min(1240px, 100% - 48px); margin: 0 auto; }
   .with-rail > .rail-main .wrap { width: 100%; }
   .with-rail > .toc { position: sticky; top: 76px; align-self: start; background: none; border: none; margin-top: 52px; }
   .with-rail .toc-d { width: auto; margin: 0; }
