@@ -46,6 +46,6 @@ export function gridPng() {
     });
   });
   g.fillStyle = muted; g.font = '12px Manrope Variable, Manrope, sans-serif'; g.textAlign = 'left';
-  g.fillText('Bars and digit: 0 not addressed · 1 guidance only · 2 required in some cases · 3 detailed binding rule. Editorial judgement for learning, not legal advice.', pad, H - 22);
+  g.fillText('Bars: 0 not addressed · 1 guidance only · 2 required in some cases · 3 detailed binding rule. Editorial scores for learning, not legal advice.', pad, H - 22);
   cv.toBlob((b) => b && exportFile('png', b, 'ai-risk-explorer-compare.png'), 'image/png');
 }
