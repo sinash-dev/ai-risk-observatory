@@ -8,6 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import world from 'world-atlas/countries-110m.json';
+import { haltDamping } from './motion';
 import type { SceneProps } from './SceneShell';
 
 export interface GlobeMarker { id: string; label: string; type: string; binding: string; color: string; lat?: number; lon?: number; satellite?: number }
@@ -23,7 +24,7 @@ export interface GlobeProps {
 
 const R = 1.6;
 const SAT_R = 2.1;
-const ACCENT = '#7da0f3';
+const ACCENT = '#8fadf6';
 
 export function latLon(lat: number, lon: number, r = R) {
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -83,7 +84,7 @@ function Pulse({ color, still }: { color: string; still?: boolean }) {
   );
 }
 
-function Marker({ m, pos, hovered, selected, setHover, onSelect }: { m: GlobeMarker; pos: THREE.Vector3; hovered: boolean; selected: boolean; setHover: (id: string | null) => void; onSelect: (id: string) => void }) {
+function Marker({ m, pos, hovered, selected, paused, setHover, onSelect }: { m: GlobeMarker; pos: THREE.Vector3; paused?: boolean; hovered: boolean; selected: boolean; setHover: (id: string | null) => void; onSelect: (id: string) => void }) {
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize()), [pos]);
   return (
     <group position={pos} quaternion={q}>
@@ -97,7 +98,7 @@ function Marker({ m, pos, hovered, selected, setHover, onSelect }: { m: GlobeMar
         <sphereGeometry args={[0.045, 16, 12]} />
         <meshBasicMaterial color={m.color} />
       </mesh>
-      <Pulse color={m.color} />
+      <Pulse color={m.color} still={paused} />
       {selected && (
         <mesh>
           <ringGeometry args={[0.1, 0.115, 40]} />
@@ -118,15 +119,15 @@ function Marker({ m, pos, hovered, selected, setHover, onSelect }: { m: GlobeMar
   );
 }
 
-function Arc({ from, to }: { from: THREE.Vector3; to: THREE.Vector3 }) {
+function Arc({ from, to, paused }: { from: THREE.Vector3; to: THREE.Vector3; paused?: boolean }) {
   const ref = useRef<{ material: THREE.LineDashedMaterial & { dashOffset: number } } | null>(null);
   const mid = useMemo(() => from.clone().add(to).multiplyScalar(0.5).normalize().multiplyScalar(R + from.distanceTo(to) * 0.45), [from, to]);
-  useFrame((_, dt) => { if (ref.current?.material) ref.current.material.dashOffset -= dt * 0.6; });
+  useFrame((_, dt) => { if (!paused && ref.current?.material) ref.current.material.dashOffset -= dt * 0.6; });
   return <QuadraticBezierLine ref={ref as never} start={from} end={to} mid={mid} color={ACCENT} lineWidth={1.4} dashed dashSize={0.06} gapSize={0.05} transparent opacity={0.85} />;
 }
 
 /** Turns the camera to face the selected marker (slerp over 900 ms). */
-function Focus({ target, controls }: { target: THREE.Vector3 | null; controls: React.RefObject<OrbitControlsImpl> }) {
+function Focus({ target, controls, paused }: { target: THREE.Vector3 | null; controls: React.RefObject<OrbitControlsImpl>; paused?: boolean }) {
   const { camera } = useThree();
   const anim = useRef<{ from: THREE.Vector3; to: THREE.Vector3; t: number } | null>(null);
   useEffect(() => {
@@ -134,7 +135,10 @@ function Focus({ target, controls }: { target: THREE.Vector3 | null; controls: R
     const dist = camera.position.length();
     anim.current = { from: camera.position.clone(), to: target.clone().normalize().multiplyScalar(dist), t: 0 };
   }, [target, camera]);
+  const wasPaused = useRef(false);
   useFrame((_, dt) => {
+    if (paused && !wasPaused.current && controls.current) haltDamping(controls.current);
+    wasPaused.current = !!paused;
     const a = anim.current;
     if (!a) return;
     a.t = Math.min(1, a.t + dt / 0.9);
@@ -148,7 +152,7 @@ function Focus({ target, controls }: { target: THREE.Vector3 | null; controls: R
   return null;
 }
 
-export default function Globe({ markers, others, arcs, selected, onSelect, onOther, active }: GlobeProps & SceneProps) {
+export default function Globe({ markers, others, arcs, selected, onSelect, onOther, active, paused }: GlobeProps & SceneProps) {
   const tex = useMemo(earthTexture, []);
   const atm = useMemo(atmosphere, []);
   const [hover, setHover] = useState<string | null>(null);
@@ -199,7 +203,7 @@ export default function Globe({ markers, others, arcs, selected, onSelect, onOth
       </mesh>
       <primitive object={ring} />
       {markers.map((m) => (
-        <Marker key={m.id} m={m} pos={pos[m.id]} hovered={hover === m.id} selected={selected === m.id} setHover={setHover} onSelect={(id) => { last.current = performance.now(); onSelect(id); }} />
+        <Marker key={m.id} m={m} pos={pos[m.id]} hovered={hover === m.id} selected={selected === m.id} paused={paused} setHover={setHover} onSelect={(id) => { last.current = performance.now(); onSelect(id); }} />
       ))}
       {others.map((o) => {
         const p = latLon(o.lat, o.lon, R + 0.01);
@@ -221,14 +225,14 @@ export default function Globe({ markers, others, arcs, selected, onSelect, onOth
           </group>
         );
       })}
-      {selected && (arcs[selected] ?? []).map((to) => pos[to] && <Arc key={selected + to} from={pos[selected]} to={pos[to]} />)}
-      <Focus target={selected ? pos[selected] : null} controls={controls} />
+      {selected && (arcs[selected] ?? []).map((to) => pos[to] && <Arc key={selected + to} from={pos[selected]} to={pos[to]} paused={paused} />)}
+      <Focus target={selected ? pos[selected] : null} controls={controls} paused={paused} />
       <OrbitControls
         ref={controls}
         enableZoom={false}
         enablePan={false}
         enableDamping
-        autoRotate={!selected && !hover}
+        autoRotate={!selected && !hover && !paused}
         autoRotateSpeed={0.5}
         onStart={() => { last.current = performance.now(); }}
       />

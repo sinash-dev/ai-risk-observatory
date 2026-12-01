@@ -44,16 +44,16 @@ function Slab({ i, n, tier, active, hover, onHover, onPick }: {
       onClick={(e) => { e.stopPropagation(); onPick(tier.key); }}
     >
       <meshStandardMaterial ref={mat} color={color} emissive={color} emissiveIntensity={0.07} roughness={0.45} metalness={0.1} />
-      <Edges threshold={20} color={active ? '#ffffff' : '#0c0e11'} />
+      <Edges threshold={20} color={active ? '#ffffff' : '#0f1216'} />
     </mesh>
   );
 }
 
-function Scene({ tiers, selected, onSelect, counts, active }: PyramidProps & { active: boolean }) {
+function Scene({ tiers, selected, onSelect, counts, active, paused }: PyramidProps & { active: boolean; paused?: boolean }) {
   const [hover, setHover] = useState<TierKey | null>(null);
   const spin = useRef<THREE.Group>(null);
   // turn slowly while nobody is pointing at it
-  useFrame((_, dt) => { if (spin.current && active && hover === null) spin.current.rotation.y += dt * 0.15; });
+  useFrame((_, dt) => { if (spin.current && active && !paused && hover === null) spin.current.rotation.y += dt * 0.15; });
   const n = tiers.length;
   return (
     <group position={[-1.0, -0.05, 0]}>
@@ -86,7 +86,7 @@ export default function Pyramid(props: PyramidProps & SceneProps) {
       <ambientLight intensity={0.6} />
       <directionalLight position={[3, 6, 5]} intensity={1.15} />
       <directionalLight position={[-4, 2, -3]} intensity={0.35} color="#86a7d6" />
-      <pointLight position={[0, -2.2, 2.5]} intensity={6} color="#7da0f3" distance={7} />
+      <pointLight position={[0, -2.2, 2.5]} intensity={6} color="#8fadf6" distance={7} />
       <Scene {...props} />
       <OrbitControls enableZoom={false} enablePan={false} minPolarAngle={Math.PI / 2.9} maxPolarAngle={Math.PI / 1.9} rotateSpeed={0.6} />
     </Canvas>

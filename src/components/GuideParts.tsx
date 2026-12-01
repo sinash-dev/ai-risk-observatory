@@ -52,7 +52,7 @@ export function ExamplesTable({ f }: { f: Framework }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f, cat, sort]);
   const th = (k: SortKey, label: string) => (
-    <th aria-sort={sort.k === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
+    <th scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
       <button className="th-btn" onClick={() => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : 1 }))}>
         {label} <span aria-hidden>{sort.k === k ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span>
       </button>
@@ -71,13 +71,14 @@ export function ExamplesTable({ f }: { f: Framework }) {
       </div>
       <div className="card" tabIndex={0} role="region" aria-label="How it treats each example, scrolls sideways" style={{ overflowX: 'auto' }}>
         <table className="ex-table">
-          <thead><tr>{th('example', 'Example')}{th('model', 'Model')}{th('category', 'Classification')}<th><span className="label">In short</span></th></tr></thead>
+          <caption className="sr-only">How {f.short} treats each example: model, classification and a short summary</caption>
+          <thead><tr>{th('example', 'Example')}{th('model', 'Model')}{th('category', 'Classification')}<th scope="col"><span className="label">In short</span></th></tr></thead>
           <tbody>
             {rows.map(({ l, e }) => {
               const c = f.cats.find((x) => x.id === e.cat)!;
               return (
                 <tr key={l.id}>
-                  <td><a href={url(`/model/${l.id}`)} onClick={() => setLens(f.id)}>{l.app}</a></td>
+                  <th scope="row" style={{ fontWeight: 400, borderBottom: 'none', borderTop: '1px solid var(--line)', verticalAlign: 'top', padding: '11px 14px' }}><a href={url(`/model/${l.id}`)} onClick={() => setLens(f.id)} style={{ display: 'inline-block', minHeight: 24, paddingBlock: 3 }}>{l.app}</a></th>
                   <td className="muted small">{l.model}</td>
                   <td style={{ whiteSpace: 'nowrap' }}><span className="tag"><span className="swatch" style={{ background: c.color }} />{c.label}</span></td>
                   <td className="muted small">{e.summary.split('. ')[0]}.</td>

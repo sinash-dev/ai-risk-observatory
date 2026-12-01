@@ -60,7 +60,7 @@ function Pipeline() {
                       <animate attributeName="stroke-width" values="2;10;2" dur="1.6s" repeatCount="indefinite" />
                     </rect>
                   )}
-                  <text x={x + 14} y={38} fontSize="17" fontWeight={600} fill="var(--ink)" fontFamily="Sora Variable, Sora, sans-serif">{i + 1}. {p.t}</text>
+                  <text x={x + 14} y={38} fontSize="17" fontWeight={600} fill="var(--ink)" style={{ fontFamily: 'var(--serif)' }}>{i + 1}. {p.t}</text>
                   <foreignObject x={x + 12} y={50} width={148} height={105}>
                     <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.4, fontFamily: 'Manrope Variable, Manrope, sans-serif' }}>{p.d}</div>
                   </foreignObject>
@@ -182,11 +182,12 @@ export function Basics() {
         </div>
         <div className="card" tabIndex={0} role="region" aria-label="Risk stages table, scrolls sideways" style={{ marginTop: 20, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 760 }}>
-            <thead><tr style={{ textAlign: 'start' }}>{['Stage', 'What goes wrong', 'Example', 'Typical safeguard'].map((h) => <th key={h} className="label" style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
+            <caption className="sr-only">Risk stages: what goes wrong at each stage, an example, and a typical safeguard</caption>
+            <thead><tr style={{ textAlign: 'start' }}>{['Stage', 'What goes wrong', 'Example', 'Typical safeguard'].map((h) => <th key={h} scope="col" className="label" style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
             <tbody>
               {STAGE_ROWS.map((r) => (
                 <tr key={r.s}>
-                  <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)', fontWeight: 600 }}>{r.s}</td>
+                  <th scope="row" style={{ padding: '12px 16px', borderTop: '1px solid var(--line)', fontWeight: 600, textAlign: 'start' }}>{r.s}</th>
                   <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }}>{r.what}</td>
                   <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }} className="muted">{r.ex}</td>
                   <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }}>{r.fix}</td>

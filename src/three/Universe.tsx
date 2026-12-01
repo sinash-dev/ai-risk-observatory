@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { haltDamping } from './motion';
 import type { SceneProps } from './SceneShell';
 
 export interface UniverseNode {
@@ -22,7 +23,7 @@ export interface UniverseProps { nodes: UniverseNode[]; rings: string[]; onPick:
 
 const RADII = [1.6, 2.8, 3.9, 5.0];
 const SPEED = [0.12, 0.085, 0.06, 0.045];
-const ACCENT = '#7da0f3';
+const ACCENT = '#8fadf6';
 /** lighter step for the additive glow and the core light, so the scene keeps its brightness with the bluer accent */
 const ACCENT_GLOW = '#a6bff7';
 
@@ -116,9 +117,9 @@ function Node({ n, angle, glow, hovered, setHover, onPick }: { n: UniverseNode; 
   );
 }
 
-function RingGroup({ i, nodes, color, glow, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; hover: string | null; setHover: (id: string | null) => void; onPick: (id: string) => void }) {
+function RingGroup({ i, nodes, paused, color, glow, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; hover: string | null; setHover: (id: string | null) => void; onPick: (id: string) => void; paused?: boolean }) {
   const ref = useRef<THREE.Group>(null);
-  useFrame((_, dt) => { if (ref.current && !hover) ref.current.rotation.y += SPEED[i] * dt; });
+  useFrame((_, dt) => { if (ref.current && !hover && !paused) ref.current.rotation.y += SPEED[i] * dt; });
   return (
     <group ref={ref} rotation={[0, i * 0.7, 0]}>
       <Ring r={RADII[i]} color={color} />
@@ -129,9 +130,9 @@ function RingGroup({ i, nodes, color, glow, hover, setHover, onPick }: { i: numb
   );
 }
 
-function Core({ glow }: { glow: THREE.Texture }) {
+function Core({ glow, paused }: { glow: THREE.Texture; paused?: boolean }) {
   const s = useRef<THREE.Sprite>(null);
-  useFrame(({ clock }) => { if (s.current) s.current.scale.setScalar(2.4 + Math.sin(clock.elapsedTime * 1.4) * 0.12); });
+  useFrame(({ clock }) => { if (!paused && s.current) s.current.scale.setScalar(2.4 + Math.sin(clock.elapsedTime * 1.4) * 0.12); });
   return (
     <group>
       <mesh>
@@ -145,7 +146,7 @@ function Core({ glow }: { glow: THREE.Texture }) {
   );
 }
 
-function Rig({ hover }: { hover: string | null }) {
+function Rig({ hover, paused }: { hover: string | null; paused?: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const last = useRef(0);
   const { gl } = useThree();
@@ -154,9 +155,13 @@ function Rig({ hover }: { hover: string | null }) {
     // touch screens: keep page scrolling; the scene still turns on its own
     if (coarse) gl.domElement.style.touchAction = 'pan-y';
   }, [coarse, gl]);
+  const wasPaused = useRef(false);
   useFrame(() => {
     const c = controls.current;
-    if (c) c.autoRotate = !hover && performance.now() - last.current > 4000;
+    if (!c) return;
+    c.autoRotate = !hover && !paused && performance.now() - last.current > 4000;
+    if (paused && !wasPaused.current) haltDamping(c);
+    wasPaused.current = !!paused;
   });
   return (
     <OrbitControls
@@ -165,7 +170,7 @@ function Rig({ hover }: { hover: string | null }) {
       enablePan={false}
       enableRotate={!coarse}
       enableDamping
-      autoRotate
+      autoRotate={!paused}
       autoRotateSpeed={0.35}
       minPolarAngle={MIN_POLAR}
       maxPolarAngle={MAX_POLAR}
@@ -281,7 +286,7 @@ function Parallax({ children }: { children: React.ReactNode }) {
   return <group ref={g}>{children}</group>;
 }
 
-export default function Universe({ nodes, rings, onPick, active }: UniverseProps & SceneProps) {
+export default function Universe({ nodes, rings, onPick, active, paused }: UniverseProps & SceneProps) {
   const glow = useMemo(glowTexture, []);
   const [hover, setHover] = useState<string | null>(null);
   const byRing = useMemo(() => [0, 1, 2, 3].map((i) => nodes.filter((n) => n.ring === i)), [nodes]);
@@ -307,20 +312,20 @@ export default function Universe({ nodes, rings, onPick, active }: UniverseProps
       }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      <fog attach="fog" args={['#0c0e11', 10, 22]} />
+      <fog attach="fog" args={['#0f1216', 10, 22]} />
       <ambientLight intensity={0.55} />
       <pointLight position={[0, 0, 0]} intensity={18} color={ACCENT_GLOW} distance={9} />
       <directionalLight position={[4, 6, 5]} intensity={0.9} />
       <Parallax>
         <group rotation={[TILT, 0, 0]}>
-          <Core glow={glow} />
+          <Core glow={glow} paused={paused} />
           {byRing.map((ns, i) => (
-            <RingGroup key={i} i={i} nodes={ns} color={rings[i]} glow={glow} hover={hover} setHover={setHover} onPick={onPick} />
+            <RingGroup key={i} i={i} nodes={ns} color={rings[i]} glow={glow} hover={hover} setHover={setHover} onPick={onPick} paused={paused} />
           ))}
         </group>
       </Parallax>
       <FitCamera />
-      <Rig hover={hover} />
+      <Rig hover={hover} paused={paused} />
       <Declutter ids={nodes.map((n) => n.id)} hover={hover} />
     </Canvas>
   );
