@@ -1,10 +1,15 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
-import { Breadcrumbs } from '../components/Nav';
+import { Disclosure, DISCLOSURE_GROUP, OpenAll } from '../components/ui/Disclosure';
+import { Entry, EntryList } from '../components/ui/Entry';
+import { PageHeader } from '../components/ui/PageHeader';
+import { holdsKeyFact } from '../components/ui/logic';
 import { CASES, OUTCOME_LABEL, type Case, type OutcomeType } from '../data/cases';
 import { RISK_BY_KEY, TIERS, TIER_BY_ID } from '../data/risks';
 import type { RiskKey, TierId } from '../data/types';
 import { url } from '../lib/util';
+import { caseAnchor } from './cases/logic';
+import './cases/cases.css';
 
 const uniq = <T,>(xs: T[]) => Array.from(new Set(xs));
 const YEARS = CASES.map((c) => c.y);
@@ -20,19 +25,31 @@ function Chips<T extends string>({ label, all, value, set, name }: { label: stri
   );
 }
 
-function CaseCard({ c }: { c: Case }) {
-  const tier = TIER_BY_ID[c.family];
+/** One case as a ruled row. Year, title, outcome word and place are always visible; a summary that holds a fine or a date starts open. */
+function CaseRow({ c }: { c: Case }) {
+  const id = caseAnchor(c.title);
   return (
-    <article className="card card-pad case case-lib" style={{ borderTop: `3px solid ${tier.color}` }}>
-      <div className="case-top"><span className="year">{c.year}</span><span className="dim small">{c.jur} · {OUTCOME_LABEL[c.type]}</span></div>
-      <h3>{c.title}</h3>
-      <p className="muted small">{c.text}</p>
-      <div className="case-tags">{c.harms.map((h) => <span key={h} className="tag" style={{ fontSize: 12 }}><span className="swatch" style={{ background: RISK_BY_KEY[h].color }} />{RISK_BY_KEY[h].short}</span>)}</div>
-      <div className="case-links small">
-        <a href={url(`/model/${c.lab.id}`)}>See it in: {c.lab.app} →</a>
-        {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''} ↗</a>}
+    <Entry
+      id={id}
+      date
+      reference={c.year}
+      title={c.title}
+      status={<><span className="cs-outcome">{OUTCOME_LABEL[c.type]}</span><span className="cs-jur">{c.jur}</span></>}
+    >
+      <div className="case-lib">
+        <Disclosure as="span" summary="Summary, harms and links" open={holdsKeyFact(c.text, c.title)} className="cs-disc">
+          <p>{c.text}</p>
+          <div className="case-tags">
+            <span className="tag cs-fam">{TIER_BY_ID[c.family].label}</span>
+            {c.harms.map((h) => <span key={h} className="tag"><span className="swatch" style={{ background: RISK_BY_KEY[h].color }} />{RISK_BY_KEY[h].short}</span>)}
+          </div>
+          <div className="case-links">
+            <a href={url(`/model/${c.lab.id}`)}>See it in: {c.lab.app} →</a>
+            {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''} ↗</a>}
+          </div>
+        </Disclosure>
       </div>
-    </article>
+    </Entry>
   );
 }
 
@@ -58,12 +75,19 @@ export default function Cases() {
   const pct = (y: number) => ((y - MIN) / Math.max(1, MAX - MIN)) * 100;
 
   return (
-    <div className="wrap" style={{ padding: '30px 0 44px' }}>
-      <div className="narrow stack">
-        <Breadcrumbs trail={[{ label: 'Tools' }, { label: 'Case library' }]} />
-        <h1>Case library</h1>
-        <p className="lead">{CASES.length} real incidents, rulings and reports behind the examples on this site. Filter them, then open the example that shows the same failure.</p>
-      </div>
+    <div className="wrap cs-page" style={{ padding: '30px 0 44px' }} {...{ [DISCLOSURE_GROUP]: '' }}>
+      <PageHeader
+        trail={[{ label: 'Tools' }, { label: 'Case library' }]}
+        title="Case library"
+        lead={<p>{CASES.length} real incidents, rulings and reports behind the examples on this site. Filter them, then open the example that shows the same failure.</p>}
+        facts={[
+          { label: 'Cases', value: CASES.length },
+          { label: 'Years', value: `${MIN}–${MAX}` },
+          { label: 'Places', value: uniq(CASES.map((c) => c.jur)).length },
+          { label: 'Fines and settlements', value: CASES.filter((c) => c.type === 'fine').length },
+        ]}
+        factsLabel="Case library in numbers"
+      />
 
       <div className="card card-pad filters">
         <Chips label="Harm" all={harms} value={harm} set={setHarm} name={(k) => RISK_BY_KEY[k].short} />
@@ -83,7 +107,7 @@ export default function Cases() {
           <span className="small muted" aria-live="polite">{shown.length} of {CASES.length} cases</span>
           <button className="btn btn-sm" onClick={reset}>Clear filters</button>
           <div className="tabs" role="group" aria-label="View" style={{ marginInlineStart: 'auto' }}>
-            <button type="button" aria-pressed={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>Cards</button>
+            <button type="button" aria-pressed={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>List</button>
             <button type="button" aria-pressed={view === 'timeline'} className={view === 'timeline' ? 'on' : ''} onClick={() => setView('timeline')}>Timeline</button>
           </div>
         </div>
@@ -91,15 +115,12 @@ export default function Cases() {
 
       <h2 className="sr-only">Cases ({shown.length})</h2>
       {view === 'grid' ? (
-        <div className="masonry">
-          <AnimatePresence initial={false}>
-            {shown.map((c) => (
-              <motion.div key={c.title} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                <CaseCard c={c} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
+        <>
+          <div className="cs-bar"><OpenAll openLabel="Open all summaries" closeLabel="Close all summaries" className="btn btn-sm" /></div>
+          <EntryList className="cs-list" label="Cases">
+            {shown.map((c) => <CaseRow key={c.title} c={c} />)}
+          </EntryList>
+        </>
       ) : (
         <div className="case-tl scroll-x" tabIndex={0} role="region" aria-label="Cases by year, scrolls sideways">
           <div className="case-tl-in">
