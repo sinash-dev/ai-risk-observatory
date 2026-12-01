@@ -1,7 +1,7 @@
 /** Command-palette search (⌘K / Ctrl K / "/"). Modal dialog with the ARIA combobox + listbox pattern. */
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { POPULAR, TYPE_ICON, TYPE_LABEL, buildGroups, buildIndex, type SearchItem } from '../lib/searchIndex';
+import { POPULAR, TYPE_ICON, TYPE_LABEL, buildGroups, buildIndex, rankItems, type SearchItem } from '../lib/searchIndex';
 import { closeSearch } from '../lib/searchStore';
 import { navigate } from '../lib/util';
 
@@ -22,7 +22,15 @@ function saveRecent(q: string) {
 }
 
 export default function Search() {
-  const items = useMemo(buildIndex, []);
+  // the pages and guides are searchable at once; the larger sources (questions, rule changes, templates ...) join when their chunk has loaded
+  const [sources, setSources] = useState(0);
+  useEffect(() => {
+    let on = true;
+    void import('../lib/searchSources').then((m) => m.loadSearchSources()).then(() => { if (on) setSources((n) => n + 1); });
+    return () => { on = false; };
+  }, []);
+  const items = useMemo(buildIndex, [sources]);
+  const reduce = useReducedMotion();
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const [allClauses, setAllClauses] = useState(false);
@@ -36,6 +44,10 @@ export default function Search() {
     ...g.items.map((item): Row => ({ kind: 'hit', item })),
     ...(g.hidden > 0 ? [{ kind: 'more', count: g.hidden } as Row] : []),
   ]), [groups]);
+
+  const total = useMemo(() => rankItems(items, q.trim()).length, [items, q]);
+  // announced by the live region below, so a screen reader hears the count while typing
+  const status = q.trim().length < 2 ? '' : total === 0 ? `No results for “${q.trim()}”` : `${total} result${total === 1 ? '' : 's'}`;
 
   useEffect(() => { setActive(0); setAllClauses(false); }, [q]);
   useEffect(() => {
@@ -81,9 +93,9 @@ export default function Search() {
         aria-modal="true"
         aria-label="Search the site"
         onKeyDown={onKey}
-        initial={{ opacity: 0, y: -8, scale: 0.98 }}
+        initial={reduce ? false : { opacity: 0, y: -8, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.18 }}
+        transition={{ duration: 0.22 }}
       >
         <div className="palette-in">
           <span aria-hidden className="palette-mag">⌕</span>
@@ -94,14 +106,15 @@ export default function Search() {
             placeholder="Search pages, examples, frameworks, terms…"
             role="combobox"
             aria-expanded={rows.length > 0}
-            aria-controls="search-results"
+            aria-controls={rows.length > 0 ? 'search-results' : undefined}
             aria-autocomplete="list"
             aria-activedescendant={rows.length ? `sr-${active}` : undefined}
             aria-label="Search"
           />
           <button className="palette-esc" onClick={closeSearch} aria-label="Esc: close search">Esc</button>
         </div>
-        <div className="palette-body" tabIndex={0} aria-label="Search results">
+        <div className="sr-only" role="status">{status}</div>
+        <div className="palette-body">
           {q.trim().length < 2 ? (
             <div className="palette-empty">
               {recent.length > 0 && (
@@ -116,7 +129,7 @@ export default function Search() {
               </ul>
             </div>
           ) : rows.length === 0 ? (
-            <div className="palette-empty" role="status">
+            <div className="palette-empty">
               <p className="muted" style={{ margin: 0 }}>Nothing was found for “{q.trim()}”. Try a different word, or go to one of these.</p>
               <ul className="palette-pop">
                 {NOTHING_FOUND_LINKS.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title} <span aria-hidden>→</span></button></li>)}

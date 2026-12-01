@@ -1,22 +1,28 @@
 /* ---------- breadcrumbs and table of contents ---------- */
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0; }
 .crumbs li + li::before { content: "/"; margin-inline-end: 4px; color: var(--muted); }
-.toc { position: sticky; top: 64px; z-index: 30; background: var(--glass); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.toc-label { display: none; }
-.toc ul { list-style: none; display: flex; gap: 4px; margin: 0 auto; padding: 8px 0; width: min(1200px, 100% - 48px); overflow-x: auto; scrollbar-width: none; }
-.toc a { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+/* Contents: below 1200 px a disclosure, "On this page (7)", closed at first, full labels, not sticky. */
+.toc { background: var(--bg); border-bottom: 1px solid var(--line); }
+.toc-d { width: min(1200px, 100% - 48px); margin-inline: auto; }
+.toc-sum { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--fs-label); font-weight: 600; color: var(--ink); }
+.toc-sum::-webkit-details-marker { display: none; }
+.toc-sum::before { content: "▾"; display: inline-block; margin-inline-end: var(--space-2); font-size: var(--fs-meta); transform: rotate(-90deg); transition: transform var(--dur-1) var(--ease-out); }
+[dir='rtl'] .toc-sum::before { transform: rotate(90deg); }
+.toc-d[open] > .toc-sum::before, [dir='rtl'] .toc-d[open] > .toc-sum::before { transform: none; }
+.toc-d ul { list-style: none; margin: 0; padding: 0 0 var(--space-3); display: grid; }
+.toc a { display: block; padding: var(--space-2) var(--space-3); border-inline-start: 2px solid var(--line); font-size: var(--fs-label); line-height: 1.4; font-weight: 500; color: var(--muted); }
 .toc a:hover { color: var(--ink); text-decoration: none; }
-.toc a.on { color: var(--on-accent); }
-.toc-pill { position: absolute; inset: 0; border-radius: 999px; background: var(--accent); z-index: 0; }
-.toc-t { position: relative; z-index: 1; }
+.toc a.on { color: var(--ink); font-weight: 600; border-inline-start-color: var(--ink); }
+@media (max-width: 859px) { .toc-d { width: calc(100% - 32px); } }
+
+/* From 1200 px, inside a `with-rail` grid, it is a rail: always open, sticky below the header. */
 @media (min-width: 1200px) {
   .with-rail { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 32px; width: min(1240px, 100% - 48px); margin: 0 auto; }
   .with-rail > .rail-main .wrap { width: 100%; }
-  .with-rail > .toc { position: sticky; top: 88px; align-self: start; background: none; backdrop-filter: none; border: none; margin-top: 52px; }
-  .with-rail .toc-label { display: block; margin-bottom: 8px; }
-  .with-rail .toc ul { flex-direction: column; width: auto; padding: 0; border-inline-start: 1px solid var(--line); }
-  .with-rail .toc a { border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; min-height: 34px; white-space: normal; }
-  .with-rail .toc a.on { color: var(--accent); }
-  .with-rail .toc-pill { background: var(--accent-soft); border-start-start-radius: 0; border-end-start-radius: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; box-shadow: inset 2px 0 0 var(--accent); }
+  .with-rail > .toc { position: sticky; top: 76px; align-self: start; background: none; border: none; margin-top: 52px; }
+  .with-rail .toc-d { width: auto; margin: 0; }
+  .with-rail .toc-sum { min-height: 0; margin-bottom: var(--space-2); font-weight: 400; color: var(--muted); pointer-events: none; cursor: default; }
+  .with-rail .toc-sum::before, .with-rail .toc-n { display: none; }
+  .with-rail .toc-d ul { padding: 0; }
 }
-

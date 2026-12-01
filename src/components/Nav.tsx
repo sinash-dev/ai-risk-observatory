@@ -1,16 +1,38 @@
-/** Breadcrumbs and the sticky in-page table of contents. */
-import { motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+/** Breadcrumbs and the in-page table of contents. */
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { MENU_LABEL, groupOfPage } from '../data/nav';
+import { useRoute } from '../lib/util';
 import { Link } from './Link';
 
-export function Breadcrumbs({ trail }: { trail: { to?: string; label: string }[] }) {
+type Crumb = { to?: string; label: string };
+
+/** Group names the pages used before the menu was renamed; a trail that starts with one is moved to the menu group. */
+const OLD_GROUP_LABELS = ['Learn', 'Tools', 'About', 'Explore'];
+
+/**
+ * The breadcrumb group is the menu group: "Home / Rules & standards / EU AI Act". The group comes from the page, so a trail
+ * only lists what is below it; a trail that already names the group (or an old group name) is not doubled.
+ */
+export function withGroup(trail: Crumb[], page: string): Crumb[] {
+  const g = groupOfPage(page);
+  if (!g) return trail;
+  const label = MENU_LABEL[g];
+  if (trail.some((t) => t.label === label)) return trail;
+  const [first, ...rest] = trail;
+  if (first && !first.to && OLD_GROUP_LABELS.includes(first.label)) return [{ label }, ...rest];
+  return [{ label }, ...trail];
+}
+
+export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
+  const { page } = useRoute();
+  const crumbs = withGroup(trail, page);
   return (
     <nav aria-label="Breadcrumb" className="crumbs">
       <ol>
         <li><Link to="/">Home</Link></li>
-        {trail.map((t, i) => (
+        {crumbs.map((t, i) => (
           <li key={i}>
-            {t.to && i < trail.length - 1 ? <Link to={t.to}>{t.label}</Link> : <span aria-current={i === trail.length - 1 ? 'page' : undefined}>{t.label}</span>}
+            {t.to && i < crumbs.length - 1 ? <Link to={t.to}>{t.label}</Link> : <span aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{t.label}</span>}
           </li>
         ))}
       </ol>
@@ -42,20 +64,28 @@ export function useActiveSection(ids: string[]) {
   return active;
 }
 
+const useLayout = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const WIDE = '(min-width: 1200px)';
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => { const m = matchMedia(WIDE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
+    () => matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
 /**
- * Sticky table of contents. Rendered as a horizontal chip bar under the header;
- * on wide screens (≥ 1200 px) CSS moves it into a right rail.
+ * Table of contents. Below 1200 px it is a disclosure, "On this page (7)", closed at first, with the full labels in a list.
+ * From 1200 px, inside a `with-rail` grid, CSS puts it in a rail, always open and sticky. Elsewhere it stays a disclosure.
  */
 export function Toc({ items, label = 'On this page' }: { items: { id: string; label: string }[]; label?: string }) {
   const active = useActiveSection(items.map((i) => i.id));
-  const list = useRef<HTMLUListElement>(null);
-  // keep the active chip visible in the horizontal bar
-  useEffect(() => {
-    const ul = list.current;
-    const a = ul?.querySelector<HTMLElement>('a.on');
-    if (!ul || !a || ul.scrollWidth <= ul.clientWidth) return;
-    ul.scrollTo({ left: a.offsetLeft - ul.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
-  }, [active]);
+  const nav = useRef<HTMLElement>(null);
+  const wide = useWide();
+  const [railed, setRailed] = useState(false);
+  const [open, setOpen] = useState(false);
+  useLayout(() => { setRailed(!!nav.current?.parentElement?.classList.contains('with-rail')); }, []);
+  const forced = railed && wide;
   const go = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
     const el = document.getElementById(id);
@@ -66,18 +96,19 @@ export function Toc({ items, label = 'On this page' }: { items: { id: string; la
     el.focus({ preventScroll: true });
   };
   return (
-    <nav className="toc no-print" aria-label={label}>
-      <div className="toc-label label">{label}</div>
-      <ul ref={list}>
-        {items.map((i) => (
-          <li key={i.id}>
-            <a href={`#${i.id}`} onClick={(e) => go(e, i.id)} className={active === i.id ? 'on' : ''} aria-current={active === i.id ? 'location' : undefined}>
-              {active === i.id && <motion.span layoutId="toc-pill" className="toc-pill" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
-              <span className="toc-t">{i.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <nav className="toc no-print" aria-label={label} ref={nav}>
+      <details className="toc-d" open={forced || open} onToggle={(e) => { if (!forced) setOpen(e.currentTarget.open); }}>
+        <summary className="toc-sum" tabIndex={forced ? -1 : undefined} onClick={(e) => { if (forced) e.preventDefault(); }}>
+          {label}<span className="toc-n"> ({items.length})</span>
+        </summary>
+        <ul>
+          {items.map((i) => (
+            <li key={i.id}>
+              <a href={`#${i.id}`} onClick={(e) => go(e, i.id)} className={active === i.id ? 'on' : ''} aria-current={active === i.id ? 'location' : undefined}>{i.label}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </nav>
   );
 }

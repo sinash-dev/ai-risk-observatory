@@ -1,14 +1,33 @@
 import { useEffect, useState } from 'react';
 import { FW_LIST } from '../data/fwList';
-import { liveNav } from '../data/nav';
+import { MENUS, liveNav } from '../data/nav';
 import { NEWSLETTER_URL, SITE, fmtDate } from '../data/site';
+import { useRoute } from '../lib/util';
 import { BrandBy } from './Brand';
 import { NewsletterLink } from './Cta';
 import { Link } from './Link';
 import { startTour } from './Tour';
-import { Logo } from './ui';
 
 const GC = 'https://ai-risk-explorer.goatcounter.com';
+
+/** Pages where the visitor is working with a tool: the footer shrinks to one row and keeps its links in a disclosure. */
+export const TOOL_PAGES = ['register', 'classify', 'crosswalk', 'compare', 'toolkit'];
+
+type FooterLink = { to: string; label: string; ext?: boolean };
+
+/** One group per menu entry (same names, same order), then About with the footer-only links. */
+export function footerGroups(): [string, FooterLink[]][] {
+  const groups: [string, FooterLink[]][] = MENUS.filter((m) => m.group !== 'start').map((m) => [m.label, liveNav(m.group).map((n) => ({ to: n.to ?? n.path, label: n.label }))]);
+  groups.push([
+    'About',
+    [
+      ...liveNav('footer').map((n) => ({ to: n.path, label: n.label })),
+      { to: SITE.repo, label: 'Source on GitHub', ext: true },
+      { to: `${SITE.repo}/issues/new?title=Error%20report`, label: 'Report an error', ext: true },
+    ],
+  ]);
+  return groups.filter(([, l]) => l.length);
+}
 
 /** Public total from GoatCounter. Hidden if the counter is unavailable. */
 function VisitCount() {
@@ -20,41 +39,43 @@ function VisitCount() {
 }
 
 export function Footer() {
-  const cols: [string, { to: string; label: string; ext?: boolean }[]][] = [
-    ['Explore', [...liveNav('main'), ...liveNav('more')].map((n) => ({ to: n.path, label: n.label })).concat(liveNav('tools').map((n) => ({ to: n.path, label: n.label })))],
-    ['For companies', liveNav('companies').map((n) => ({ to: n.path, label: n.label }))],
-    ['Learn', liveNav('learn').map((n) => ({ to: n.path, label: n.label }))],
-    [
-      'About',
-      [
-        ...liveNav('about').map((n) => ({ to: n.path, label: n.label })),
-        { to: SITE.repo, label: 'Source on GitHub', ext: true },
-        { to: `${SITE.repo}/issues/new?title=Error%20report`, label: 'Report an error', ext: true },
-      ],
-    ],
-  ];
+  const { page } = useRoute();
+  const compact = TOOL_PAGES.includes(page);
+  const cols = footerGroups();
+  const count = cols.reduce((n, [, l]) => n + l.length, 0);
+  const grid = (
+    <div className="footer-grid">
+      {cols.map(([h, links]) => (
+        <nav key={h} aria-label={h}>
+          <div className="footer-h">{h}</div>
+          <ul>
+            {links.map((l) => (
+              <li key={l.to}>{l.ext ? <a href={l.to} target="_blank" rel="noopener noreferrer">{l.label} <span aria-hidden>↗</span></a> : <Link to={l.to}>{l.label}</Link>}</li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+  );
   return (
-    <footer className="footer">
+    <footer className={`footer ${compact ? 'footer-compact' : ''}`}>
       <div className="wrap">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="brand"><Logo /> AI Risk Explorer</div>
-            <BrandBy />
-            <p className="muted small">Working simulations of how AI systems fail, and what {FW_LIST.length} governance frameworks say about them.</p>
-            <p className="small"><button className="link-btn" onClick={startTour}>Take the 60-second tour</button></p>
-            {NEWSLETTER_URL && <p className="small"><NewsletterLink event="footer-newsletter" /></p>}
-          </div>
-          {cols.filter(([, l]) => l.length).map(([h, links]) => (
-            <nav key={h} aria-label={h}>
-              <div className="label">{h}</div>
-              <ul>
-                {links.map((l) => (
-                  <li key={l.to}>{l.ext ? <a href={l.to} target="_blank" rel="noopener noreferrer">{l.label} <span aria-hidden>↗</span></a> : <Link to={l.to}>{l.label}</Link>}</li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+        <div className="footer-brand">
+          <div className="brand">AI Risk Explorer</div>
+          <BrandBy />
+          <p className="muted">Working simulations of how AI systems fail, and what {FW_LIST.length} governance frameworks say about them.</p>
+          <p className="footer-actions">
+            <Link to="/start">Start here</Link>
+            <button className="link-btn" onClick={startTour}>Take the 60-second tour</button>
+            {NEWSLETTER_URL && <NewsletterLink event="footer-newsletter" />}
+          </p>
         </div>
+        {compact ? (
+          <details className="footer-more">
+            <summary>All pages and links ({count})</summary>
+            {grid}
+          </details>
+        ) : grid}
         <div className="footer-fine">
           <p>AI Risk Explorer is a training resource. The organisation “Meridian” and the people and headlines in the simulations are fictional; the real cases are summarised from public reporting.</p>
           <p>Legal summaries cover {FW_LIST.length} frameworks, are simplified, and were last reviewed on {fmtDate(SITE.reviewed)}. They are not legal advice; check official sources before relying on them.</p>
