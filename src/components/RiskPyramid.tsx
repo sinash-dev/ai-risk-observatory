@@ -1,94 +1,114 @@
 /**
- * The EU AI Act risk pyramid: 3D on capable screens, a flat SVG everywhere else,
- * plus a text panel that carries all the information (the drawing is decoration on top).
+ * The EU AI Act risk levels as one ladder (G-04): four equal rows from most to least restricted, then the two
+ * categories that sit outside the levels. Each row is a native disclosure fed by `EU_TIERS` verbatim (when, covers,
+ * duties, fine, references) plus the linked examples. No width encodes a share. The file keeps its old name; the
+ * pyramid, the tabs, the bar and the cards it replaces are gone.
  */
-import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useMemo, useState } from 'react';
-import { EU_TIERS, TIER_BY_KEY, type TierKey } from '../data/euTiers';
-import { SceneShell } from '../three/SceneShell';
+import type { ReactNode } from 'react';
+import { EU_TIERS, TIER_BY_KEY, tierStatus, type EuTier, type TierKey } from '../data/euTiers';
+import { fmtDate } from '../data/site';
+import { Disclosure } from './ui/Disclosure';
+import { LadderGlyph } from './ui/Ladder';
+import { Status } from './ui/Status';
+import { holdsKeyFact } from './ui/logic';
+import { todayUtc } from '../lib/graphCore';
 import { url } from '../lib/util';
+import './riskLadder.css';
 
-const N = EU_TIERS.length;
-function trap(i: number, cx: number, w: number, top: number, h: number, gap: number) {
-  const tw = (w * (i + 0.2)) / N, bw = (w * (i + 1)) / N;
-  const y0 = top + i * (h + gap), y1 = y0 + h;
-  return { pts: `${cx - tw / 2},${y0} ${cx + tw / 2},${y0} ${cx + bw / 2},${y1} ${cx - bw / 2},${y1}`, y: (y0 + y1) / 2, right: cx + bw / 2 };
-}
-
-/** Flat pyramid. With `labels`, names sit to the right; with `onSelect`, levels are clickable (the panel buttons remain the accessible control). */
-export function PyramidSvg({ selected, onSelect, labels = false, className }: { selected?: TierKey | null; onSelect?: (k: TierKey) => void; labels?: boolean; className?: string }) {
-  const W = labels ? 520 : 200, cx = labels ? 150 : 100, w = labels ? 270 : 180, h = labels ? 52 : 30, gap = labels ? 7 : 4, top = 8;
-  const H = top * 2 + N * h + (N - 1) * gap;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={className} aria-hidden="true" focusable="false">
-      {EU_TIERS.map((t, i) => {
-        const g = trap(i, cx, w, top, h, gap);
-        const on = selected === t.key;
-        const dim = selected != null && !on;
-        return (
-          <g key={t.key} onClick={onSelect ? () => onSelect(t.key) : undefined} style={{ cursor: onSelect ? 'pointer' : undefined }}>
-            <polygon points={g.pts} fill={t.color} opacity={dim ? 0.32 : 1} stroke={on ? '#ffffff' : 'none'} strokeWidth={on ? 2 : 0} strokeLinejoin="round" />
-            {labels && (
-              <>
-                <line x1={g.right + 6} x2={300} y1={g.y} y2={g.y} stroke="rgba(255,255,255,.18)" strokeDasharray="2 4" />
-                <text x={310} y={g.y - 4} className="pyr-svg-l" opacity={dim ? 0.6 : 1}>{t.label}</text>
-                <text x={310} y={g.y + 14} className="pyr-svg-s">{t.rule}</text>
-              </>
-            )}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-/** Small marker: where one system sits, for result cards and the register. */
+/** Small marker: where one system sits, for result cards and the register. Equal rungs, the level filled. */
 export function PyramidMini({ tier }: { tier: TierKey | null }) {
   if (!tier) return null;
   return (
     <span className="pyr-mini" role="img" aria-label={`EU AI Act risk level: ${TIER_BY_KEY[tier].label}`}>
-      <PyramidSvg selected={tier} />
+      <LadderGlyph rungs={EU_TIERS.length} at={EU_TIERS.findIndex((t) => t.key === tier)} />
     </span>
   );
 }
 
-export interface PyramidExample { id: string; app: string; tier: TierKey }
+export interface LadderExample { id: string; app: string }
+/** One category of the guide (`Framework.cats`) with its linked examples. */
+export interface LadderCat { id: string; label: string; color: string; desc: string; examples: LadderExample[] }
 
-export function RiskPyramid({ examples }: { examples: PyramidExample[] }) {
-  const [sel, setSel] = useState<TierKey>('high');
-  const counts = useMemo(() => Object.fromEntries(EU_TIERS.map((t) => [t.key, examples.filter((e) => e.tier === t.key).length])) as Record<TierKey, number>, [examples]);
-  const onSelect = useCallback((k: TierKey) => setSel(k), []);
-  const load = useCallback(() => import('../three/Pyramid'), []);
-  const props = useMemo(() => ({ tiers: EU_TIERS, selected: sel, onSelect, counts }), [sel, onSelect, counts]);
-  const t = TIER_BY_KEY[sel];
-  const ex = examples.filter((e) => e.tier === sel);
+const countWords = (n: number) => `${n} ${n === 1 ? 'example' : 'examples'}`;
+
+function Examples({ items }: { items: LadderExample[] }) {
+  if (items.length === 0) return null;
+  return <p className="small rl-ex"><b>Examples here:</b> {items.map((e, k) => <span key={e.id}>{k ? ' · ' : ''}<a href={url(`/model/${e.id}`)}>{e.app}</a></span>)}</p>;
+}
+
+/** The dates of a level, as status words next to its name: always visible, never only in a closed row. */
+function TierDates({ tier, today }: { tier: EuTier; today: string }) {
+  const s = tierStatus(tier, today);
   return (
-    <div className="pyr">
-      <div className="pyr-visual stage">
-        <SceneShell className="pyr-scene" height="clamp(330px, 34vw, 420px)" load={load} props={props}
-          fallback={<PyramidSvg labels selected={sel} onSelect={setSel} className="pyr-flat" />} />
-        <p className="small muted pyr-hint">Higher up means more restrictions. Choose a level to see what it covers, when it applies and what it requires.</p>
-      </div>
-      <div className="pyr-panel">
-        <div className="pyr-tabs" role="group" aria-label="Risk levels, from most to least restricted">
-          {EU_TIERS.map((x) => (
-            <button key={x.key} className={sel === x.key ? 'on' : ''} aria-pressed={sel === x.key} onClick={() => setSel(x.key)}>
-              <span className="swatch" style={{ background: x.color }} />{x.label}
-            </button>
-          ))}
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.div key={sel} className="pyr-detail" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} aria-live="polite">
-            <h3>{t.label}: {t.rule.toLowerCase()}</h3>
-            <p className="pyr-when"><b>When:</b> {t.when}</p>
-            <p className="muted">{t.covers}</p>
-            <ul>{t.duties.map((d) => <li key={d}>{d}</li>)}</ul>
-            <p className="small"><b>Fines:</b> {t.fine} <span className="muted">({t.refs})</span></p>
-            {ex.length > 0 && <p className="small"><b>Examples here:</b> {ex.map((e, k) => <span key={e.id}>{k ? ' · ' : ''}<a href={url(`/model/${e.id}`)}>{e.app}</a></span>)}</p>}
-          </motion.div>
-        </AnimatePresence>
-        <p className="small muted">General-purpose AI models, such as large language models, have their own set of duties since 2 August 2025, alongside the pyramid. For SMEs and start-ups each fine is capped at the lower of the two amounts; the same applies to small mid-cap companies, except for banned practices (Art. 99(6) and (6a)).</p>
-      </div>
+    <>
+      {s.now && <Status tone="now" label="In effect" />}
+      {s.next && <Status tone="next" label={`${s.now ? 'Next: ' : 'Upcoming: '}${fmtDate(s.next)}`} />}
+    </>
+  );
+}
+
+function Row({ id, label, color, rule, count, status, glyph, open, children }: { id: string; label: string; color: string; rule?: string; count: number; status?: ReactNode; glyph?: number; open: boolean; children: ReactNode }) {
+  return (
+    <li className="rl-row">
+      <Disclosure
+        id={id}
+        as="h4"
+        open={open}
+        className="rl-disc"
+        summary={(
+          <span className="rl-head">
+            {glyph !== undefined && <span className="rl-glyph"><LadderGlyph rungs={EU_TIERS.length} at={glyph} /></span>}
+            <span className="swatch" style={{ background: color }} aria-hidden="true" />
+            <span className="rl-name">{label}</span>
+            {rule && <span className="rl-rule">{rule}</span>}
+            {status}
+          </span>
+        )}
+        count={countWords(count)}
+      >
+        {children}
+      </Disclosure>
+    </li>
+  );
+}
+
+export function RiskLadder({ cats, total, today = todayUtc() }: { cats: LadderCat[]; total: number; today?: string }) {
+  const byId = new Map(cats.map((c) => [c.id, c]));
+  const outside = cats.filter((c) => !EU_TIERS.some((t) => t.key === c.id));
+  return (
+    <div className="rl">
+      <p className="muted small rl-hint">Higher up means more restrictions. Choose a level to see what it covers, when it applies and what it requires.</p>
+      <p className="muted small g-intro">How the {total} examples on this site are distributed:</p>
+      <ol className="rl-list" aria-label="Risk levels, from most to least restricted">
+        {EU_TIERS.map((t, i) => {
+          const c = byId.get(t.key);
+          const open = holdsKeyFact(t.when, t.covers, c?.desc, t.fine, t.refs, ...t.duties);
+          return (
+            <Row key={t.key} id={`level-${t.key}`} label={t.label} color={t.color} rule={t.rule} count={c?.examples.length ?? 0} glyph={i} open={open} status={<TierDates tier={t} today={today} />}>
+              <p className="rl-when"><b>When:</b> {t.when}</p>
+              <p className="muted">{t.covers}</p>
+              {c && <p>{c.desc}</p>}
+              <ul className="rl-duties">{t.duties.map((d) => <li key={d}>{d}</li>)}</ul>
+              <p className="small"><b>Fines:</b> {t.fine} <span className="muted">({t.refs})</span></p>
+              {c && <Examples items={c.examples} />}
+            </Row>
+          );
+        })}
+      </ol>
+      {outside.length > 0 && (
+        <>
+          <p className="rl-sep small muted">Outside the four levels</p>
+          <ul className="rl-list rl-list--outside" aria-label="Categories outside the levels">
+            {outside.map((c) => (
+              <Row key={c.id} id={`level-${c.id}`} label={c.label} color={c.color} count={c.examples.length} open={holdsKeyFact(c.desc)}>
+                <p>{c.desc}</p>
+                <Examples items={c.examples} />
+              </Row>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="small muted">General-purpose AI models, such as large language models, have their own set of duties since 2 August 2025, alongside the levels. For SMEs and start-ups each fine is capped at the lower of the two amounts; the same applies to small mid-cap companies, except for banned practices (Art. 99(6) and (6a)).</p>
     </div>
   );
 }

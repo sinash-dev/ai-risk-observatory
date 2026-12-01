@@ -18,11 +18,7 @@
 .home-next-l { display: block; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 600; color: var(--rubric); }
 .home-next-h { margin: 0; font-family: var(--serif); font-size: var(--fs-h2); line-height: 1.25; }
 .home-next-src { margin: var(--space-1) 0 var(--space-2); font-size: var(--fs-copy); line-height: var(--lh-copy); color: var(--muted); }
-.home-next .ui-entry:first-child { border-block-start: 1px solid var(--line); }
-.home-next .ui-entry-ref .ticker-d { color: var(--rubric); font-size: var(--fs-label); }
-.home-next .ui-entry-title { font-size: var(--fs-h3); }
-.home-next .ui-entry-text { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); max-inline-size: none; }
-.home-next .ui-entry-text .muted { color: var(--ink2); }
+.home-next .ldr-what a { font-size: var(--fs-h3); }
 .home-next-more { margin: var(--space-2) 0 0; font-size: var(--fs-copy); }
 .home-next-more a { display: inline-flex; align-items: center; min-block-size: 24px; }
 

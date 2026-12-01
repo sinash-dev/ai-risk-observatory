@@ -11,7 +11,7 @@ test('G-01: the EU guide has seven numbered questions, the old anchors and at mo
   await expect(h2).toHaveCount(7);
   for (let i = 0; i < SLOTS.length; i++) await expect(h2.nth(i)).toContainText(SLOTS[i]);
   for (const id of OLD) await expect(page.locator(`#${id}`), id).toHaveCount(1);
-  expect(await page.locator('main details.ui-disc').count()).toBeLessThanOrEqual(12);
+  expect(await page.locator('main details.ui-disc:not(.rl-disc)').count()).toBeLessThanOrEqual(12); // the rows of the risk ladder (G-04) are rows, not panels
   await expect(page.locator('nav.toc a')).toHaveCount(7);
   await expect(page.locator('main .btn-primary')).toHaveCount(1);
 });

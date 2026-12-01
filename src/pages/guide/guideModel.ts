@@ -104,3 +104,23 @@ export function nextDates(f: Framework, today: string, now: Date, n = 3): { sour
     .map((e): DateRow => ({ date: e.date, text: e.text, status: e.status, words: statusWords(e.date, e.status) }));
   return { source: 'guide', rows };
 }
+
+export interface PhaseStep {
+  /** ISO date the step starts to apply */
+  date: string;
+  /** entries that start on this date */
+  added: number;
+  /** entries that have started by this date, this one included */
+  total: number;
+  reviewStatus: string;
+  /** a date on or before today is in effect */
+  inEffect: boolean;
+}
+
+/** The phase-in of one instrument as equal steps with running totals, recomputed from the graph's deadline groups. */
+export function phaseSteps(groups: readonly { date: string; count: number; reviewStatus: string }[], today: string): PhaseStep[] {
+  let total = 0;
+  return [...groups]
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .map((g) => ({ date: g.date, added: g.count, total: (total += g.count), reviewStatus: g.reviewStatus, inEffect: g.date <= today }));
+}

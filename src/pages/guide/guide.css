@@ -34,18 +34,30 @@
 .g-bar > span { display: block; block-size: 100%; }
 .g-links { margin-block-start: var(--space-2); }
 .g-links a { display: inline-block; min-block-size: 24px; padding-block: 2px; }
-.g-dates { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.g-dates > li { display: grid; gap: var(--space-1); align-content: start; justify-items: start; padding-block-start: var(--space-2); border-block-start: 3px solid var(--ink); min-width: 0; font-size: var(--fs-copy); line-height: var(--lh-copy); }
-.g-d { font-size: var(--fs-copy); color: var(--rubric); }
-.g-away { font-size: var(--fs-label); color: var(--muted); }
+.g-dates { margin-block-end: var(--space-3); }
 .g-src { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .g-sources { list-style: none; margin: 0; padding: 0; }
 .g-sources li { padding-block: var(--space-1); border-block-start: 1px solid var(--line); }
 .g-sources a { display: inline-block; min-block-size: 24px; padding-block: 2px; overflow-wrap: break-word; }
 .g-quiz .btn { margin-block-start: var(--space-1); }
 .g-learn .ui-entry-title { font-size: var(--fs-copy); }
-@media (min-width: 860px) {
-  .g-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* how far the phase-in has come: equal steps, the running total as text */
+.g-phase { margin-block: var(--space-4); }
+.g-steps { grid-auto-rows: 1fr; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.g-step { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); align-items: baseline; align-content: start; padding: var(--space-3); border: 1px solid var(--line-strong); border-block-start-width: 4px; border-radius: var(--radius-control); min-inline-size: 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+.g-step--now { border-block-start-color: var(--ink); }
+.g-step:not(.g-step--now) { border-block-start-style: dashed; }
+.g-step-d { grid-column: 1 / -1; font-size: var(--fs-label); color: var(--rubric); }
+.g-step-n { font-family: var(--serif); font-size: var(--fs-h2); font-weight: 600; line-height: 1.1; color: var(--ink); }
+.g-step-u { color: var(--muted); }
+.g-step-new, .g-step-away { grid-column: 1 / -1; }
+.g-step .ui-status { grid-column: 1 / -1; justify-self: start; }
+@container (min-width: 560px) {
+  .g-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-step { grid-template-columns: minmax(0, 1fr); }
+}
+@container (min-width: 900px) {
+  .g-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* ---------- /rules/ index ---------- */

@@ -2,30 +2,27 @@ import { expect, test } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
 
-test('EU risk pyramid: levels switch the explanation', async ({ page }) => {
+test('EU risk ladder: four equal rows from most to least restricted, each a native disclosure with its dates and fine', async ({ page }) => {
   await page.goto(BASE + 'rules/eu/');
-  const pyr = page.locator('.pyr');
-  await expect(pyr.locator('.pyr-detail h3')).toContainText('High-risk');
-  await pyr.getByRole('button', { name: 'Banned' }).click();
-  await expect(pyr.locator('.pyr-detail')).toContainText('Since 2 February 2025');
-  await expect(pyr.getByRole('button', { name: 'Banned' })).toHaveAttribute('aria-pressed', 'true');
+  const rows = page.locator('.rl-row');
+  await expect(rows).toHaveCount(6);
+  await expect(rows.nth(0)).toContainText('Banned');
+  await expect(rows.nth(0).locator('details')).toContainText('Since 2 February 2025');
+  await expect(rows.nth(1)).toContainText('High-risk');
+  await expect(rows.nth(1).locator('details')).toContainText('From 2 December 2027');
+  await expect(rows.nth(1).locator('details')).toContainText('Up to €15 million or 3%');
+  // a row closes and opens again
+  const first = rows.nth(0).locator('details');
+  await first.locator('summary').click();
+  await expect(first).not.toHaveAttribute('open', '');
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open', '');
+  // equal widths: no row is narrower than another
+  const widths = await rows.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  expect(new Set(widths).size).toBe(1);
 });
 
-test.describe('3D pyramid', () => {
-  test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
-  test('loads without errors on a WebGL screen', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error' || /3D scene/.test(m.text())) errors.push(m.text()); });
-    await page.goto(BASE + 'rules/eu/');
-    await page.locator('.pyr').scrollIntoViewIfNeeded();
-    await expect(page.locator('.pyr canvas')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('.pyr-tag')).toHaveCount(4);
-    expect(errors).toEqual([]);
-  });
-});
-
-test('classifier result shows where the system sits on the pyramid', async ({ page }) => {
+test('classifier result shows where the system sits on the ladder', async ({ page }) => {
   await page.goto(BASE + 'register/');
   await page.getByRole('button', { name: 'Add your first system' }).click();
   await page.getByRole('tab', { name: '2. Questions' }).click();
