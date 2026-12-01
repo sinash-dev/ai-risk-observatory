@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tour-done', '1'));
 });
 
-for (const name of ['Learn', 'Tools']) {
+for (const name of ['Learn', 'Rules & standards', 'Check my AI']) {
   test(`${name} menu opens, moves and closes with the keyboard`, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'menus are in the sheet on small screens');
     await page.goto(BASE);
