@@ -69,9 +69,11 @@ test('crosswalk: popover and column toggle', async ({ page }) => {
   await page.locator('.xw-cell').first().click();
   await expect(page.getByRole('dialog')).toContainText('See it in the simulations');
   await page.keyboard.press('Escape');
-  const cols = await page.locator('.xw thead th').count();
+  // four framework columns by default (plus the control column); a chip adds one, "Show all" the rest
+  const cols = await page.locator('.xw thead th:visible').count();
+  expect(cols).toBe(5);
   await page.locator('.xw-tools .chip-btn', { hasText: 'OWASP' }).click();
-  expect(await page.locator('.xw thead th').count()).toBe(cols - 1);
+  expect(await page.locator('.xw thead th:visible').count()).toBe(cols + 1);
 });
 
 test('cases: filters narrow the list', async ({ page }) => {

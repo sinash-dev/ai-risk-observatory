@@ -1,14 +1,16 @@
 import { themed } from '../data/palette';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
-import { Breadcrumbs } from '../components/Nav';
+import { PageHeader } from '../components/ui/PageHeader';
 import { ReviewBadge } from '../components/ReviewBadge';
 import { FRAMEWORKS, FW_BY_ID, type FwId } from '../data/frameworks';
 import { LAB_BY_ID } from '../data/labs';
 import { FW_INSTRUMENTS, controls, graphMeta, instruments, mappingsFor, obligationsFor } from '../lib/graph';
-import { SITE_MARK, STRENGTH_LABEL, buildCrosswalk, cellSummary, crosswalkCsv, filterGroups, refsByInstrument, type XCell, type XRow } from '../lib/crosswalkGraph';
+import { SITE_MARK, STRENGTH_LABEL, buildCrosswalk, cellSummary, cellText, crosswalkCsv, filterGroups, refsByInstrument, type XCell, type XRow } from '../lib/crosswalkGraph';
 import { url } from '../lib/util';
 import { exportFile, textBlob } from '../lib/exportFile';
+import { hiddenSummary, initialShown, readShowAll, showAllLabel, writeShowAll } from './crosswalk/logic';
+import './crosswalk/crosswalk.css';
 
 // strength 1 to 3 as an ordinal Persian blue ramp; the number in each cell carries the meaning too
 const DOT = ['var(--line2)', themed('xw1', '#567eed'), themed('xw2', '#a6bff7'), themed('xw3', '#e1eafc')];
@@ -24,12 +26,16 @@ function buildModel() {
 export default function Crosswalk() {
   const meta = graphMeta();
   const model = useMemo(buildModel, []);
-  const [shown, setShown] = useState<FwId[]>(FRAMEWORKS.map((f) => f.id));
+  const allIds = useMemo(() => FRAMEWORKS.map((f) => f.id), []);
+  const [shown, setShown] = useState<FwId[]>(() => initialShown(allIds, readShowAll()));
+  const showingAll = shown.length === allIds.length;
+  const toggleAll = () => { writeShowAll(!showingAll); setShown(initialShown(allIds, !showingAll)); };
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [pop, setPop] = useState<{ r: XRow; f: FwId } | null>(null);
   const groups = filterGroups(model.groups, q, cat);
-  const fws = FRAMEWORKS.filter((f) => shown.includes(f.id));
+  const hiddenFws = FRAMEWORKS.filter((f) => !shown.includes(f.id));
+  const coreCount = initialShown(allIds, false).length;
   const graphRows = model.rows.filter((r) => !r.legacy);
   const statuses = new Set(graphRows.map((r) => r.reviewStatus));
   const topStatus = graphRows.find((r) => r.reviewStatus === 'machine_draft')?.reviewStatus ?? graphRows[0]?.reviewStatus ?? 'machine_draft';
@@ -41,19 +47,30 @@ export default function Crosswalk() {
     return () => document.removeEventListener('keydown', esc);
   }, [pop]);
   const download = () => {
-    exportFile('csv', textBlob(crosswalkCsv(groups, fws), 'text/csv;charset=utf-8'), 'ai-risk-explorer-crosswalk.csv');
+    exportFile('csv', textBlob(crosswalkCsv(groups, FRAMEWORKS), 'text/csv;charset=utf-8'), 'ai-risk-explorer-crosswalk.csv');
   };
   const cell: XCell = pop ? pop.r.cells[pop.f] : null;
 
   return (
-    <div className="wrap" style={{ padding: '30px 0 44px' }}>
-      <div className="narrow stack">
-        <Breadcrumbs trail={[{ label: 'Tools' }, { label: 'Controls crosswalk' }]} />
-        <h1>Controls crosswalk</h1>
-        <p className="lead">{graphRows.length} governance controls from the AI Obligation Graph (version {meta.graphVersion}, as of {meta.asOf}), and where each of the {FRAMEWORKS.length} frameworks asks for them. Build a control once, then show how it meets several frameworks.</p>
-        <p className="small"><ReviewBadge status={topStatus} />{allSame ? 'All graph mappings are drafts until a person reviews them.' : 'Some graph mappings are still drafts.'}</p>
-        <p className="small muted">A dash means the graph has no mapping for that framework, not necessarily that the framework is silent. OWASP, Singapore and the UK are not in the graph yet. Their cells, and the last row, are checked by hand on this site and carry the marker “{SITE_MARK}”.</p>
-      </div>
+    <div className="wrap xw-page" style={{ padding: '30px 0 44px' }}>
+      <PageHeader
+        trail={[{ label: 'Tools' }, { label: 'Controls crosswalk' }]}
+        title="Controls crosswalk"
+        lead={<p>{graphRows.length} governance controls from the AI Obligation Graph (version {meta.graphVersion}, as of {meta.asOf}), and where each of the {FRAMEWORKS.length} frameworks asks for them. Build a control once, then show how it meets several frameworks.</p>}
+        facts={[
+          { label: 'Controls', value: graphRows.length },
+          { label: 'Frameworks', value: FRAMEWORKS.length },
+          { label: 'Graph version', value: <span className="mono">{meta.graphVersion}</span> },
+          { label: 'Data as of', value: meta.asOf },
+        ]}
+        factsLabel="Crosswalk in numbers"
+        note={(
+          <>
+            <p><ReviewBadge status={topStatus} />{allSame ? 'All graph mappings are drafts until a person reviews them.' : 'Some graph mappings are still drafts.'}</p>
+            <p>A dash means the graph has no mapping for that framework, not necessarily that the framework is silent. OWASP, Singapore and the UK are not in the graph yet. Their cells, and the last row, are checked by hand on this site and carry the marker “{SITE_MARK}”.</p>
+          </>
+        )}
+      />
 
       <div className="xw-tools">
         <input type="search" className="gl-search" placeholder="Filter controls…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter controls" />
@@ -67,6 +84,7 @@ export default function Crosswalk() {
             return <button key={f.id} className={`chip-btn ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setShown((s) => (on ? (s.length > 1 ? s.filter((x) => x !== f.id) : s) : [...s, f.id]))}>{f.short}</button>;
           })}
         </div>
+        <button type="button" className="btn btn-sm" aria-pressed={showingAll} onClick={toggleAll}>{showAllLabel(allIds.length, showingAll, coreCount)}</button>
         <button className="btn btn-sm" onClick={download}>Download CSV</button>
       </div>
 
@@ -81,24 +99,27 @@ export default function Crosswalk() {
         <table className="xw">
           <caption className="xw-cap">Governance controls (rows) by framework (columns). Each cell gives clause references and a strength from 0 to 3.</caption>
           <thead>
-            <tr><th scope="col" className="xw-corner">Control</th>{fws.map((f) => <th key={f.id} scope="col"><a href={url(`/rules/${f.id}`)}>{f.short}</a></th>)}</tr>
+            <tr><th scope="col" className="xw-corner">Control</th>{FRAMEWORKS.map((f) => <th key={f.id} scope="col" className={shown.includes(f.id) ? undefined : 'xw-off'}><a href={url(`/rules/${f.id}`)}>{f.short}</a></th>)}</tr>
           </thead>
           {groups.map((g) => (
             <tbody key={g.category}>
-              <tr><th scope="rowgroup" colSpan={fws.length + 1} className="xw-group">{g.label}</th></tr>
+              <tr><th scope="rowgroup" colSpan={FRAMEWORKS.length + 1} className="xw-group">{g.label}</th></tr>
               {g.rows.map((r) => (
                 <tr key={r.id}>
                   <th scope="row" className="xw-row">
                     <span className="xw-name">{r.name}</span>
                     <span className="xw-desc">{r.description}</span>
                     {!r.legacy && !allSame && <span className="xw-badge"><ReviewBadge status={r.reviewStatus} /></span>}
+                    {hiddenFws.length > 0 && <span className="sr-only">{hiddenSummary(r.cells, hiddenFws)}</span>}
                   </th>
-                  {fws.map((f) => <Td key={f.id} row={r} fw={f.id} short={f.short} onOpen={() => setPop({ r, f: f.id })} />)}
+                  {FRAMEWORKS.map((f) => (shown.includes(f.id)
+                    ? <Td key={f.id} row={r} fw={f.id} short={f.short} onOpen={() => setPop({ r, f: f.id })} />
+                    : <td key={f.id} className="xw-off"><span className="xw-ref">{cellText(r.cells[f.id])}</span></td>))}
                 </tr>
               ))}
             </tbody>
           ))}
-          {groups.length === 0 && <tbody><tr><td colSpan={fws.length + 1} className="xw-empty">No controls match that filter.</td></tr></tbody>}
+          {groups.length === 0 && <tbody><tr><td colSpan={FRAMEWORKS.length + 1} className="xw-empty">No controls match that filter.</td></tr></tbody>}
         </table>
       </div>
 
