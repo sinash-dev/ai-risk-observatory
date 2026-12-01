@@ -71,3 +71,25 @@
 .m-chips { margin-block-start: 0; }
 .m-head .ui-ph-lead > .m-chips { margin-block-start: var(--space-3); }
 .m-head .ui-ph-lead > .m-short { margin-block-start: var(--space-4); }
+
+/* Risk level rows (E-03): bar = now, tick = as designed. Tokens only. */
+.rr-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.rr-row { display: grid; grid-template-columns: minmax(104px, 150px) minmax(0, 1fr) minmax(88px, 128px); gap: var(--space-1) var(--space-3); align-items: center; font-size: var(--fs-label); line-height: var(--lh-label); }
+.rr-name { color: var(--ink); overflow-wrap: break-word; }
+.rr-track { position: relative; block-size: 10px; border-radius: 5px; background: var(--wash-3); }
+.rr-fill { block-size: 10px; border-radius: 5px; }
+.rr-tick { position: absolute; inset-block: -5px; inline-size: 3px; margin-inline-start: -1px; background: var(--ink); border-radius: 1px; box-shadow: 0 0 0 1px var(--paper); }
+.rr-val { display: block; color: var(--ink); }
+.rr-val b { font-weight: 700; }
+.rr-num { font-weight: 600; }
+.rr-was { color: var(--muted); }
+.rr-faded .rr-name, .rr-faded .rr-val { color: var(--muted); }
+.rr-faded .rr-track { opacity: .55; }
+.rr-was { display: block; }
+@media (max-width: 560px) {
+  .rr-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rr-track { grid-column: 1 / -1; grid-row: 2; }
+}
+.tradeoff-line { margin: 0; font-size: var(--fs-copy); line-height: var(--lh-copy); color: var(--ink); }
+.tradeoff-line b { font-weight: 700; }
+.results-side .tradeoff.tradeoff-text { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }

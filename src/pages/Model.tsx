@@ -3,14 +3,14 @@ import { CtaCard } from '../components/Cta';
 import { CTA_EVENTS } from '../lib/ctaEvents';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Checklist, Newsroom, RiskRadar, TradeOff, letterFor, tradeOff } from '../components/model/Panels';
+import { Checklist, Newsroom, TradeOff, letterFor, tradeOff } from '../components/model/Panels';
 import { Toc } from '../components/Nav';
 import { copyText, toast } from '../components/Toast';
 import { Toggle } from '../components/ui';
 import { FRAMEWORKS, FW_BY_ID, fwName, type FwId } from '../data/frameworks';
 import { fwColor } from '../data/fwKind';
 import { FW_DATA, LABS, LAB_BY_ID, fwEntry } from '../data/labs';
-import { KIND_LABEL, RISKS, STAGES, TIER_BY_ID, computeScores, isCountered, level } from '../data/risks';
+import { KIND_LABEL, RISKS, STAGES, TIER_BY_ID, computeScores, isCountered } from '../data/risks';
 import { SHORT_NAME } from '../data/shortNames';
 import type { LabDef, Mitigation, RiskKey, Stressor } from '../data/types';
 import { VIZ } from '../labs/viz';
@@ -20,6 +20,7 @@ import { Tabs } from '../components/ui/Tabs';
 import { Entry, EntryList } from '../components/ui/Entry';
 import { PageHeader } from '../components/ui/PageHeader';
 import { MODEL_TOC, classificationFacts, resultLine, type Fig } from './model/modelLogic';
+import { RiskRows } from './model/RiskRows';
 import './model/model.css';
 import '../components/ui/tools.css';
 
@@ -172,7 +173,6 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
   const live = (sid: string) => s.has(sid) && !isCountered(lab, sid, m);
   const base = computeScores(lab, new Set(), new Set()).risk;
   const relevant = new Set<RiskKey>([...(Object.keys(lab.baseRisk) as RiskKey[]), ...lab.stressors.flatMap((x) => Object.keys(x.risk) as RiskKey[])]);
-  const bars = [...RISKS].sort((a, b) => scores[b.key] - scores[a.key]);
   const active = lab.stressors.filter((x) => s.has(x.id));
   const allHandled = active.length > 0 && active.every((x) => !live(x.id));
   // the lens first (if any), then the EU AI Act, then the rest in the site's usual order; four shown until expanded
@@ -386,24 +386,8 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           <div className="results-side">
           <div className="card card-pad">
             <h3>Risk level</h3>
-            <div className="risk-split">
-              <RiskRadar scores={scores} base={base} relevant={relevant} />
-              <div className="bars">
-                {bars.map((r) => {
-                  const v = scores[r.key];
-                  const lv = level(v);
-                  const rel = relevant.has(r.key);
-                  return (
-                    <div key={r.key} className="bar-row" style={{ opacity: rel ? 1 : 0.45 }}>
-                      <span title={r.desc}>{r.label}</span>
-                      <div className="bar-track"><motion.div animate={{ width: `${Math.max(4, v)}%`, backgroundColor: lv.color }} className="bar-fill" /></div>
-                      <span style={{ color: lv.color, fontWeight: 600, fontSize: 13 }}>{lv.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <p className="dim small" style={{ marginTop: 10 }}>Dashed outline: the system as designed. Faded rows: harms this example does not mainly involve. An indicative score for teaching, not a formal assessment.</p>
+            <RiskRows scores={scores} base={base} relevant={relevant} />
+            <p className="dim small" style={{ marginTop: 10 }}>Tick: the system as designed. Faded rows: harms this example does not mainly involve. An indicative score for teaching, not a formal assessment.</p>
           </div>
           <div className="card card-pad">
             <h3>The trade-off</h3>
