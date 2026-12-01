@@ -40,8 +40,11 @@ describe('register summary', () => {
     expect(m.byCategory.find((c) => c.cat === 'high')!.n).toBe(2);
     expect(m.withOpenActions).toBe(2);
     expect(m.topActions.every((a) => a.system !== 'Old scorer' && a.system !== 'Spam filter')).toBe(true);
-    // one action per system in turn: the high-risk system first, then the chatbot
-    expect(m.topActions.slice(0, 2).map((a) => a.system)).toEqual(['Credit model', 'Chatbot']);
+    // still one action per system in turn when the five are chosen, but listed by severity (R-04): the high-risk system first, then the chatbot
+    const who = m.topActions.map((a) => a.system);
+    expect(who).toContain('Chatbot');
+    expect(who.indexOf('Chatbot')).toBeGreaterThan(who.lastIndexOf('Credit model'));
+    expect(who[0]).toBe('Credit model');
   });
 
   it('lists the next three dates in order', () => {

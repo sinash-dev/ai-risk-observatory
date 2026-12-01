@@ -84,8 +84,9 @@ export function missingKeys(s: RegSystem): QKey[] {
   return applicableKeys(s.answers).filter((k) => (k === 'narrow' || k === 'service') && s.answers[k] === undefined);
 }
 /** record new answers: marks those questions as answered and keeps `assessed` honest (see below) */
-export function withAnswers(s: RegSystem, p: Partial<Answers>): RegSystem {
-  const next: RegSystem = { ...s, answers: { ...s.answers, ...p }, touched: [...new Set([...confirmedKeys(s), ...Object.keys(p)])] };
+export function withAnswers(s: RegSystem, p: Partial<Answers>, confirm: readonly string[] = []): RegSystem {
+  // `confirm` names questions the person has passed with Next without changing them (the one-question-at-a-time form)
+  const next: RegSystem = { ...s, answers: { ...s.answers, ...p }, touched: [...new Set([...confirmedKeys(s), ...Object.keys(p), ...confirm])] };
   // assessed once everything is answered. A system that was assessed stays so, unless a question that now applies has no answer (cautious: it is not assessed until that is answered).
   const missing = missingKeys(next);
   const newlyMissing = missing.filter((k) => !missingKeys(s).includes(k));
@@ -143,6 +144,23 @@ export function deadlines(list: RegSystem[], today = new Date()): Deadline[] {
   return out.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
+/** the EU AI Act line of the page header: "1 high-risk · 2 not yet assessed", most severe first, from the labels the register already uses */
+export function categoryFact(list: RegSystem[]): string {
+  const n = new Map<RegCat, number>();
+  for (const s of list) { const c = categoryOf(s); n.set(c, (n.get(c) ?? 0) + 1); }
+  const order: RegCat[] = [...SEVERITY, 'unassessed'];
+  // lower-case the first letter of a label, but keep acronyms ("GPAI model")
+  const low = (t: string) => (/^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+  return order.filter((c) => n.has(c)).map((c) => `${n.get(c)} ${low(REG_LABEL[c])}`).join(' · ');
+}
+
+/** Names typed one per line (the "add several systems" box): trimmed, blank lines dropped, each at most 200 characters (the name limit), at most 50 at once. */
+export const MAX_NAMES = 50;
+export function parseNames(text: string): { names: string[]; extra: number } {
+  const all = text.split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim().slice(0, 200)).filter(Boolean);
+  return { names: all.slice(0, MAX_NAMES), extra: Math.max(0, all.length - MAX_NAMES) };
+}
+
 export function newSystem(now = new Date()): RegSystem {
   const d = now.toISOString().slice(0, 10);
   return { id: hash(now.toISOString() + Math.random()), name: '', owner: '', purpose: '', vendor: '', status: 'idea', answers: { ...START }, assessed: false, done: {}, notes: '', created: d, updated: d, nextReview: '' };
@@ -152,6 +170,24 @@ export function newSystem(now = new Date()): RegSystem {
 
 /** most severe EU category first; used to rank systems and their open actions */
 const SEVERITY: EuCat[] = ['banned', 'high', 'gpai-systemic', 'gpai', 'limited', 'minimal', 'outside'];
+
+/**
+ * The systems in the order a report lists them (R-04): systems not yet assessed first (they have no category), then
+ * the most severe EU category first, then the earlier EU date, then entry order. Sorting only; no line changes.
+ * The register on screen, the CSV and the JSON backup keep entry order.
+ */
+export function sortForReport(list: readonly RegSystem[]): RegSystem[] {
+  const key = (s: RegSystem) => {
+    if (!s.assessed) return [0, 0, 0];
+    const r = resultOf(s);
+    const d = r.euFrom ? parseLongDate(r.euFrom) : null;
+    return [1, SEVERITY.indexOf(r.eu), d ? d.getTime() : Number.MAX_SAFE_INTEGER];
+  };
+  return list
+    .map((s, i) => ({ s, i, k: key(s) }))
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+    .map((x) => x.s);
+}
 
 export interface Summary {
   /** systems in the register, including retired ones */
@@ -176,16 +212,20 @@ export function summary(list: RegSystem[], today = new Date()): Summary {
   const open = active
     .map((s) => { const r = resultOf(s); return { s, r, acts: actionsOf(s, r).filter((a) => !s.done[a.id]) }; })
     .filter((x) => x.acts.length > 0);
-  const ranked = [...open].sort((a, b) => SEVERITY.indexOf(a.r.eu) - SEVERITY.indexOf(b.r.eu));
-  const topActions: Summary['topActions'] = [];
+  // most severe category first, then the earlier date, then entry order (see sortForReport)
+  const order = sortForReport(active);
+  const ranked = [...open].sort((a, b) => order.indexOf(a.s) - order.indexOf(b.s));
+  const picked: { at: number; round: number; line: Summary['topActions'][number] }[] = [];
   // one action per system in turn, so a single large system does not fill the list
-  for (let round = 0; topActions.length < 5 && ranked.some((x) => x.acts.length > round); round++) {
-    for (const x of ranked) {
-      if (topActions.length >= 5) break;
+  for (let round = 0; picked.length < 5 && ranked.some((x) => x.acts.length > round); round++) {
+    ranked.forEach((x, at) => {
+      if (picked.length >= 5) return;
       const a = x.acts[round];
-      if (a) topActions.push({ system: x.s.name || 'Unnamed system', source: a.source, text: a.text });
-    }
+      if (a) picked.push({ at, round, line: { system: x.s.name || 'Unnamed system', source: a.source, text: a.text } });
+    });
   }
+  // the five are listed by system rank, so a high-risk duty never comes after a "no specific duties" line; the lines themselves are unchanged
+  const topActions = picked.sort((a, b) => a.at - b.at || a.round - b.round).map((x) => x.line);
   return {
     systems: list.length,
     retired: list.length - active.length,
@@ -266,6 +306,7 @@ function summaryMarkdown(list: RegSystem[], today: Date) {
 export function registerMarkdown(list: RegSystem[], org: string, today = new Date()) {
   const date = today.toISOString().slice(0, 10);
   const dl = deadlines(list, today);
+  const ordered = sortForReport(list);
   const head = [
     `# AI register${org.trim() ? `: ${line(org)}` : ''}`,
     '',
@@ -276,11 +317,11 @@ export function registerMarkdown(list: RegSystem[], org: string, today = new Dat
     '',
     '| System | Owner | Status | EU AI Act | Actions done |',
     '|---|---|---|---|---|',
-    ...list.map((s) => { const p = progressOf(s); return `| ${line(s.name) || 'Unnamed'} | ${line(s.owner) || '-'} | ${STATUS_LABEL[s.status]} | ${REG_LABEL[categoryOf(s)]} | ${p.done}/${p.total} |`; }),
+    ...ordered.map((s) => { const p = progressOf(s); return `| ${line(s.name) || 'Unnamed'} | ${line(s.owner) || '-'} | ${STATUS_LABEL[s.status]} | ${REG_LABEL[categoryOf(s)]} | ${p.done}/${p.total} |`; }),
     '',
   ];
   if (dl.length) { head.push('## Upcoming dates', ''); for (const d of dl) head.push(`- ${d.date.toISOString().slice(0, 10)}: ${line(d.system)}. ${d.label}`); head.push(''); }
-  return [...head, ...list.map((s) => systemMarkdown(s, today))].join('\n');
+  return [...head, ...ordered.map((s) => systemMarkdown(s, today))].join('\n');
 }
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
