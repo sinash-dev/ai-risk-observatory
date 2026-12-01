@@ -1,6 +1,7 @@
 import { Link } from '../components/Link';
 import { LABS } from '../data/labs';
 import { openSearch } from '../lib/searchStore';
+import { Icon } from '../components/companies/icons';
 
 export function NotFound() {
   const popular = ['credit', 'chatbot', 'face', 'travel-agent'];
@@ -10,7 +11,7 @@ export function NotFound() {
       <h1>Page not found</h1>
       <p className="lead">This address does not exist, or it has moved. Try one of these instead.</p>
       <button className="search-btn" style={{ width: '100%', maxWidth: 520, minHeight: 48 }} onClick={openSearch}>
-        <span aria-hidden>⌕</span><span>Search models, frameworks and terms…</span>
+        <Icon name="search" size={20} /><span>Search models, frameworks and terms…</span>
       </button>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <Link className="btn btn-primary" to="/">All examples</Link>
