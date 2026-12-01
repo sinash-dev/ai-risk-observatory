@@ -61,8 +61,8 @@
 .ui-disc { border-block-start: 1px solid var(--line); min-width: 0; }
 .ui-disc-sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-block-size: 44px; padding-block: var(--space-2); list-style: none; cursor: pointer; color: var(--ink); }
 .ui-disc-sum::-webkit-details-marker { display: none; }
-.ui-disc-sum::before { content: '+'; flex: none; inline-size: 18px; font: 18px/1 var(--mono); color: var(--muted); }
-.ui-disc[open] > .ui-disc-sum::before { content: '\2013'; }
+.ui-disc-sum::before { content: ''; flex: none; inline-size: 18px; block-size: 18px; color: var(--muted); background: currentColor; -webkit-mask: var(--ico-plus) center / contain no-repeat; mask: var(--ico-plus) center / contain no-repeat; }
+.ui-disc[open] > .ui-disc-sum::before { -webkit-mask-image: var(--ico-minus); mask-image: var(--ico-minus); }
 .ui-disc-title { display: inline; margin: 0; font-family: var(--serif); font-size: var(--fs-h3); line-height: 1.35; font-weight: 600; color: var(--ink); }
 .ui-disc-count { font-size: var(--fs-label); color: var(--muted); }
 .ui-disc-sum:hover .ui-disc-title { color: var(--accent); }
