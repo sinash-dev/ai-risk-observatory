@@ -77,7 +77,7 @@
 }
 
 /* ---------- status ---------- */
-.ui-status { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border-radius: var(--radius-label); border: 1px solid transparent; font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 600; white-space: nowrap; inline-size: fit-content; max-inline-size: 100%; vertical-align: middle; }
+.ui-status { font-family: var(--sans); display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border-radius: var(--radius-label); border: 1px solid transparent; font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 600; white-space: nowrap; inline-size: fit-content; max-inline-size: 100%; vertical-align: middle; }
 .ui-status-ico { flex: none; }
 .ui-status-word { min-width: 0; }
 @media (max-width: 479px) { .ui-status { white-space: normal; } }

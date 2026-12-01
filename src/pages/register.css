@@ -4,7 +4,7 @@
    below it as an own step with "Back to the list".
    ========================================================================== */
 .reg-page .ui-ph { padding-block-end: var(--space-4); }
-.reg-privacy { margin: 0; }
+.reg-privacy { margin: 0; font-size: var(--fs-copy); line-height: var(--lh-copy); }
 
 .reg-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); align-items: start; margin-block-start: var(--space-4); }
 .reg-left { display: grid; gap: var(--space-4); min-width: 0; }

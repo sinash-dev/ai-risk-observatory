@@ -37,7 +37,7 @@ function CaseRow({ c }: { c: Case }) {
       status={<><span className="cs-outcome">{OUTCOME_LABEL[c.type]}</span><span className="cs-jur">{c.jur}</span></>}
     >
       <div className="case-lib">
-        <Disclosure as="span" summary="Summary, harms and links" open={holdsKeyFact(c.text, c.title)} className="cs-disc">
+        <Disclosure as="span" watchId={id} summary="Summary, harms and links" open={holdsKeyFact(c.text, c.title)} className="cs-disc">
           <p>{c.text}</p>
           <div className="case-tags">
             <span className="tag cs-fam">{TIER_BY_ID[c.family].label}</span>

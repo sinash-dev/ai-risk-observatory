@@ -49,15 +49,19 @@ test.describe('home (H-01)', () => {
     await expect(rows).toHaveCount(all);
   });
 
-  test('the map keeps its Pause button and its reserved height (no layout shift)', async ({ page }) => {
-    await page.goto(BASE);
-    await expect(page.locator('.hero-map .scene-pause')).toBeAttached();
-    const shift = await page.evaluate(() => new Promise<number>((resolve) => {
-      let total = 0;
-      new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) total += e.value; }).observe({ type: 'layout-shift', buffered: true });
-      setTimeout(() => resolve(total), 2500);
-    }));
-    expect(shift).toBeLessThan(0.01);
+  // the 3D map, and with it the Pause button, exists only when motion is allowed; under reduced motion the 2D map shows
+  test.describe('with motion allowed', () => {
+    test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
+    test('the map keeps its Pause button and its reserved height (no layout shift)', async ({ page }) => {
+      await page.goto(BASE);
+      await expect(page.locator('.hero-map .scene-pause')).toBeAttached();
+      const shift = await page.evaluate(() => new Promise<number>((resolve) => {
+        let total = 0;
+        new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) total += e.value; }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(total), 2500);
+      }));
+      expect(shift).toBeLessThan(0.01);
+    });
   });
 
   test('no sideways scroll at 320 and 1920 px', async ({ page }) => {

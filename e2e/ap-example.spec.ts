@@ -21,6 +21,7 @@ test('header: use as title, model type, In short and four classifications', asyn
 test('contents: at most ten items, a rail from 1200 px, a disclosure below', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto(BASE + 'model/cv/');
+  await expect(page.locator('nav.toc li').first()).toBeAttached();
   const n = await page.locator('nav.toc li').count();
   expect(n).toBeGreaterThan(0);
   expect(n).toBeLessThanOrEqual(10);

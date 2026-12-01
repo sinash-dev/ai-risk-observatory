@@ -26,7 +26,7 @@ test('a menu closes when focus leaves it (A-14)', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'menus are in the sheet on small screens');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE);
-  const btn = page.getByRole('button', { name: 'Learn' });
+  const btn = page.getByRole('button', { name: 'Learn', exact: true });
   await btn.click();
   await expect(btn).toHaveAttribute('aria-expanded', 'true');
   await page.locator('.menu-pop a').last().focus();

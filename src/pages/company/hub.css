@@ -32,7 +32,7 @@
 .fp-hub-col-incl li { font-size: var(--fs-copy); line-height: var(--lh-copy); padding-inline-start: var(--space-4); position: relative; }
 .fp-hub-col-incl li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 0.7em; inline-size: 8px; block-size: 2px; background: var(--ink2); }
 .fp-hub-col-link { margin-block-start: auto; padding-block-start: var(--space-2); }
-.fp-hub-applies { margin: var(--space-5) 0 0; max-inline-size: 78ch; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink2); }
+.fp-hub-applies { margin: var(--space-5) 0 0; max-inline-size: var(--measure); font-size: var(--fs-copy); line-height: var(--lh-copy); color: var(--ink2); }
 @media (min-width: 860px) {
   .fp-hub-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); row-gap: 0; }
   /* Equal columns: the seven parts line up across the three offers */

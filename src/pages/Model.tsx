@@ -232,10 +232,8 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
   const owaspStatus = fwEntry('owasp', lab.id).status;
 
   return (
-    <div className="with-rail m-page">
-      <Toc items={MODEL_TOC} />
-      <div className="rail-main">
-      <div className="wrap m-wrap">
+    <div className="m-page">
+      <div className="m-head">
         <PageHeader
           trail={[{ to: '/', label: 'Models' }, { label: tier.label }, { label: lab.app }]}
           title={lab.app}
@@ -260,6 +258,9 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         />
       </div>
 
+      <div className="with-rail">
+      <Toc items={MODEL_TOC} />
+      <div className="rail-main">
       <section className="wrap m-wrap section m-sec" id="overview">
         <div className="m-two">
           <div className="stack">
@@ -479,6 +480,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
             </a>
           )}
         </nav>
+      </div>
       </div>
       </div>
     </div>

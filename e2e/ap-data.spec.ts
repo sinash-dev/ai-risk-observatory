@@ -13,6 +13,7 @@ test('changes: three groups hold all entries, each with a review label, date and
   await expect(page.getByRole('heading', { level: 2, name: /^In force/ })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: /^Earlier/ })).toBeVisible();
   const entries = page.locator('ol.chg > li');
+  await expect(entries.first()).toBeVisible();
   const n = await entries.count();
   expect(n).toBe(14);
   await expect(page.locator('ol.chg > li .pill.draft')).toHaveCount(n);
@@ -53,6 +54,7 @@ test('crosswalk: four columns by default, no sideways scroll, "Show all" is reme
 
 test('crosswalk: cell text is at least 13 px', async ({ page }) => {
   await page.goto(BASE + 'crosswalk/');
+  await page.locator('table.xw').waitFor();
   const sizes = await page.locator('.xw td:visible .xw-ref').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
   expect(sizes.length).toBeGreaterThan(20);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);

@@ -1,6 +1,6 @@
 import { themed } from '../data/palette';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ReviewBadge } from '../components/ReviewBadge';
 import { FRAMEWORKS, FW_BY_ID, type FwId } from '../data/frameworks';
@@ -96,14 +96,14 @@ export default function Crosswalk() {
       </ul>
 
       <div className="xw-wrap" tabIndex={0} role="region" aria-label="Crosswalk table, scrolls sideways">
-        <table className="xw">
+        <table className="xw" style={{ '--xw-cols': shown.length } as CSSProperties}>
           <caption className="xw-cap">Governance controls (rows) by framework (columns). Each cell gives clause references and a strength from 0 to 3.</caption>
           <thead>
             <tr><th scope="col" className="xw-corner">Control</th>{FRAMEWORKS.map((f) => <th key={f.id} scope="col" className={shown.includes(f.id) ? undefined : 'xw-off'}><a href={url(`/rules/${f.id}`)}>{f.short}</a></th>)}</tr>
           </thead>
           {groups.map((g) => (
             <tbody key={g.category}>
-              <tr><th scope="rowgroup" colSpan={FRAMEWORKS.length + 1} className="xw-group">{g.label}</th></tr>
+              <tr><th scope="rowgroup" colSpan={shown.length + 1} className="xw-group">{g.label}</th></tr>
               {g.rows.map((r) => (
                 <tr key={r.id}>
                   <th scope="row" className="xw-row">
@@ -119,7 +119,7 @@ export default function Crosswalk() {
               ))}
             </tbody>
           ))}
-          {groups.length === 0 && <tbody><tr><td colSpan={FRAMEWORKS.length + 1} className="xw-empty">No controls match that filter.</td></tr></tbody>}
+          {groups.length === 0 && <tbody><tr><td colSpan={shown.length + 1} className="xw-empty">No controls match that filter.</td></tr></tbody>}
         </table>
       </div>
 
