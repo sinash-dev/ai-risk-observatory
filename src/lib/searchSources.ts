@@ -74,10 +74,10 @@ export function loadSearchSources(): Promise<void> {
       items.push({ type: 'Quiz', title: `Quiz: ${q.title}`, snippet: `${q.questions.length} scenario questions with an explanation for every answer`, to: `/quiz/${q.id}`, keys: '' });
     }
 
-    // the rules inside each sector guide
+    // the rules inside each sector guide; ranked below the law's own clause (-10), so "Art. 27" finds the EU AI Act first
     for (const s of sectors.SECTORS) {
-      for (const r of s.eu) items.push({ type: 'Sector', title: `${s.name}: ${r.ref}`, snippet: clip(r.text), to: `/sectors/${s.id}#${ANCHORS.sector.eu}`, keys: r.ref, bonus: -8 });
-      for (const r of s.other) items.push({ type: 'Sector', title: `${s.name}: ${r.ref}`, snippet: clip(r.text), to: `/sectors/${s.id}#${ANCHORS.sector.other}`, keys: r.ref, bonus: -8 });
+      for (const r of s.eu) items.push({ type: 'Sector', title: `${s.name}: ${r.ref}`, snippet: clip(r.text), to: `/sectors/${s.id}#${ANCHORS.sector.eu}`, keys: r.ref, bonus: -12 });
+      for (const r of s.other) items.push({ type: 'Sector', title: `${s.name}: ${r.ref}`, snippet: clip(r.text), to: `/sectors/${s.id}#${ANCHORS.sector.other}`, keys: r.ref, bonus: -12 });
     }
 
     // sections of each framework guide
