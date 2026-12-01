@@ -1,3 +1,4 @@
+import { SHOW_DRAFT_LABELS, expectDraftLabel } from './drafts';
 import { expect, test } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
@@ -26,7 +27,7 @@ test.describe('V-04 the lane figure on /changes/', () => {
     await expect(fig.locator('.chl-today-label')).toHaveText('Today, 1 Dec 2026');
     await expect(fig.locator('.chl-shape--hollow')).toHaveCount(1 + 1); // one mark and one legend item
     await expect(fig.getByText('Hollow mark: no effective date stated')).toBeVisible();
-    await expect(fig.locator('figcaption .pill.draft')).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(fig.locator('figcaption .pill.draft'));
   });
 
   test('a mark opens its entry; the table lists the same 14 changes with a review label', async ({ page }) => {
@@ -36,7 +37,8 @@ test.describe('V-04 the lane figure on /changes/', () => {
     await fig.locator('summary', { hasText: 'View as a table' }).click();
     const rows = fig.locator('table tbody tr');
     await expect(rows).toHaveCount(14);
-    await expect(fig.locator('table .pill.draft')).toHaveCount(14);
+    if (SHOW_DRAFT_LABELS) await expect(fig.locator('table .pill.draft')).toHaveCount(14);
+    else await expect(fig.locator('table .pill.draft')).toHaveCount(0);
     await expect(rows.filter({ hasText: 'Not stated' })).toHaveCount(1);
     const first = fig.locator('a.chl-mk').first();
     const href = await first.getAttribute('href');

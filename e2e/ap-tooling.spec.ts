@@ -1,3 +1,4 @@
+import { expectDraftLabel } from './drafts';
 import { expect, test, type Page } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
@@ -41,7 +42,7 @@ test.describe('classify: verdict strip (V-03)', () => {
     expect(pips).toEqual(nums.map((r) => r[0]));
     // labels and caption
     await expect(strip).toContainText('One pip is one entry in the Obligation Graph');
-    await expect(strip.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
+    await expectDraftLabel(strip.locator('.pill.draft').first());
     await expect(page.locator('.q-band')).toContainText('Indicative, not legal advice.');
     await expect(strip.locator('.vs-chip').first()).toContainText('2 December 2027');
     await expect(strip.locator('.vs-chips')).toContainText('Role: Deployer');

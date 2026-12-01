@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ReviewBadge } from '../components/ReviewBadge';
+import { SHOW_DRAFT_LABELS } from '../lib/draftLabels';
 import { Disclosure, DISCLOSURE_GROUP, OpenAll } from '../components/ui/Disclosure';
 import { Entry, EntryList } from '../components/ui/Entry';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -83,7 +84,7 @@ export default function Changes() {
         lead={(
           <>
             {changedBefore && <p><span className="pill new-badge">Changed since your last visit</span></p>}
-            <p>Changes to AI rules, newest first. The data comes from the <a href={url('/about')}>operator</a>’s AI Obligation Graph. Items that a person has not yet checked are labelled as drafts.</p>
+            <p>Changes to AI rules, newest first. The data comes from the <a href={url('/about')}>operator</a>’s AI Obligation Graph. {SHOW_DRAFT_LABELS ? 'Items that a person has not yet checked are labelled as drafts.' : 'Its items were drafted with AI help and have not yet been checked by a person.'}</p>
           </>
         )}
         facts={[
@@ -124,7 +125,7 @@ export default function Changes() {
                   date
                   reference={<time dateTime={c.date}>{fmtDate(c.date)}</time>}
                   title={c.title}
-                  status={<ReviewBadge status={c.review.status} />}
+                  status={SHOW_DRAFT_LABELS ? <ReviewBadge status={c.review.status} /> : undefined}
                 >
                   <p className="chg-meta">
                     <span className="tag">{i?.shortName ?? c.instrumentId}</span>

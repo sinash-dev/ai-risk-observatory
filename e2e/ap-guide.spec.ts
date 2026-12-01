@@ -1,3 +1,4 @@
+import { expectDraftTextIn } from './drafts';
 import { expect, test } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
@@ -21,7 +22,7 @@ test('G-01: penalties, every duty and the next dates are visible without opening
   await expect(page.locator('#enforcement')).toContainText('€');
   await expect(page.locator('#requirements .ui-entry:visible')).toHaveCount(17); // ten duties and seven roadmap steps
   await expect(page.locator('#timeline .g-dates li:visible')).not.toHaveCount(0);
-  await expect(page.locator('#timeline .g-dates li').first()).toContainText('Draft – not yet reviewed');
+  await expectDraftTextIn(page.locator('#timeline .g-dates li').first());
 });
 
 test('G-01: an old anchor inside a panel opens the panel', async ({ page }) => {

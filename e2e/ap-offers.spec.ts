@@ -1,3 +1,4 @@
+import { DRAFT_TEXT, SHOW_DRAFT_LABELS } from './drafts';
 import { expect, test } from '@playwright/test';
 import { BASE, gotoPage } from './companies/helpers';
 
@@ -20,7 +21,7 @@ test.describe('sample report viewer (O-03)', () => {
     for (const id of FRAME_IDS) {
       const f = page.locator(`section#${id}`);
       await expect(f.locator('.fc-illustrative')).toHaveCount(1);
-      if (id !== 'frame-assumptions') await expect(f.getByText('Draft – not yet reviewed').first()).toHaveCount(1);
+      if (id !== 'frame-assumptions') await expect(f.getByText(DRAFT_TEXT).first()).toHaveCount(SHOW_DRAFT_LABELS ? 1 : 0);
     }
   });
 
