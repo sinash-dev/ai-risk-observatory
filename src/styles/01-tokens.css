@@ -19,8 +19,6 @@
   --good: #6cc5b0;
   --bad: #e0716b;
   --serif: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', 'Vazirmatn Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', Georgia, serif;
-  /* kept until nothing sets type in Sora any more (Home, Basics, Compare, model Panels draw SVG text in it) */
-  --font-sora: 'Sora Variable', 'Sora', 'Vazirmatn Variable', system-ui, sans-serif;
   --sans: 'Manrope Variable', 'Manrope', 'Manrope Fallback', 'Vazirmatn Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   color-scheme: dark;
@@ -108,7 +106,7 @@
 /* small colour swatches get a thin ring in the light theme so pale colours stay visible */
 .swatch, .dot { box-shadow: 0 0 0 1px var(--swatch-ring); }
 
-/* Persian and Arabic (spec 4.2): Source Serif, Sora and Manrope have no Arabic letters, so Vazirmatn sets headings (700) and text (400);
+/* Persian and Arabic (spec 4.2): Source Serif and Manrope have no Arabic letters, so Vazirmatn sets headings (700) and text (400);
    no tracking, no uppercase, line height +0.15 */
 [lang|='fa'], [lang|='ar'] {
   --serif: 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
