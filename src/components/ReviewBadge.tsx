@@ -1,4 +1,5 @@
 import { reviewLabel } from '../lib/graphCore';
+import { Status } from './ui/Status';
 
 /**
  * "Draft – not yet reviewed" for any Obligation Graph item whose review status is not
@@ -7,5 +8,6 @@ import { reviewLabel } from '../lib/graphCore';
 export function ReviewBadge({ status }: { status: string }) {
   const label = reviewLabel(status);
   if (!label) return null;
-  return <span className="pill draft" title="Drafted with AI help and not yet checked by a person">{label}</span>;
+  // `pill draft` stays: other specs and styles find the badge by it.
+  return <Status tone="draft" label={label} title="Drafted with AI help and not yet checked by a person" className="pill draft" />;
 }
