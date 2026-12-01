@@ -428,7 +428,7 @@ export function offerPrice(id: OfferId): { value: string; unit?: string; note?: 
 
 /* ---------- Common to all offers (O-04): links to existing FAQ answers only ---------- */
 export const COMMON_HEADING = 'Common to all offers';
-export const COMMON_LEAD = 'These questions have the same answer for every offer. Each link goes to the full answer in the questions below.';
+export const COMMON_LEAD = 'Each link goes to the full answer in the questions below.';
 /** Ids of existing FAQ items. No answer is moved, merged or removed. */
 export const COMMON_FAQ_IDS = ['legal-advice', 'accuracy', 'confidentiality', 'prices', 'proof-claims'] as const;
 
