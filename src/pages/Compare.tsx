@@ -32,7 +32,7 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
   const pick = (id: string, scroll = false) => { setTopic(id); if (scroll) document.getElementById('topic')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const lab = LAB_BY_ID[TOPIC_LAB[topic]];
   return (
-    <div className="wrap cmp-page" style={{ padding: '30px 0 44px' }}>
+    <div className="wrap cmp-page cmp-pad">
       <PageHeader
         trail={fwHi ? [{ to: '/compare', label: 'Compare' }, { label: FW_BY_ID[fwHi].short }] : [{ label: 'Compare' }]}
         title={<>{FRAMEWORKS.length} frameworks, {TOPICS.length} questions</>}
@@ -52,13 +52,13 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
 
       <section className="section" id="gaps">
         <h2>Gap finder</h2>
-        <p className="muted" style={{ marginTop: 6, marginBottom: 18 }}>Topics where one framework is at least two levels firmer than another: the extra work for an organisation moving between them.</p>
+        <p className="muted cmp-lead">Topics where one framework is at least two levels firmer than another: the extra work for an organisation moving between them.</p>
         <PairedRows initial={fwHi ?? 'eu'} />
       </section>
 
       <section className="section" id="grid">
         <h2>Strength grid</h2>
-        <div className="card" style={{ marginTop: 16, padding: '20px 20px 18px' }}>
+        <div className="card cmp-card">
           <div className="grid-tools">
             <div className="cmp-legend">
               {LEVEL.map((l, i) => <span key={l} className="small muted cmp-legend-i"><Bars lv={i} />{l}</span>)}
@@ -68,26 +68,26 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
               <button className="btn btn-sm" onClick={gridPng}>Download PNG</button>
             </div>
           </div>
-          <div style={{ marginTop: 14 }}><Grid topic={topic} setTopic={pick} fwHi={fwHi} /></div>
+          <div className="cmp-mt14"><Grid topic={topic} setTopic={pick} fwHi={fwHi} /></div>
         </div>
       </section>
 
       <section className="section" id="topic">
         <Tabs label="Topics" tabs={TOPICS.map((x) => ({ id: x.id, label: x.label }))} active={topic} onChange={setTopic} shared={(
           <>
-            <h2 style={{ marginTop: 22 }}>{t.label}</h2>
-            <p className="muted" style={{ marginTop: 6 }}>{t.q}</p>
-            {lab && <p className="small" style={{ marginTop: 8 }}>See this topic in a model: <a href={url(`/model/${lab.id}`)}>{lab.model}: {lab.app} →</a></p>}
-            <div className="grid2" style={{ marginTop: 20 }}>
+            <h2 className="cmp-mt22">{t.label}</h2>
+            <p className="muted cmp-mt6">{t.q}</p>
+            {lab && <p className="small cmp-mt8">See this topic in a model: <a href={url(`/model/${lab.id}`)}>{lab.model}: {lab.app} →</a></p>}
+            <div className="grid2 cmp-mt20">
               <AnimatePresence mode="popLayout">
                 {rows.map(({ f, cell }, i) => (
                   <motion.div layout key={topic + f.id} className="card card-pad" style={{ borderColor: f.id === fwHi ? 'color-mix(in srgb, var(--accent-tint) 50%, transparent)' : undefined }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: i * 0.03 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                      <h3><a href={url(`/rules/${f.id}`)} style={{ color: 'inherit' }}>{f.short}</a></h3>
-                      <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span className="dim small">{LEVEL[cell[0]]}</span><Bars lv={cell[0]} /></span>
+                    <div className="cmp-head">
+                      <h3><a href={url(`/rules/${f.id}`)} className="cmp-inherit">{f.short}</a></h3>
+                      <span className="cmp-bars"><span className="dim small">{LEVEL[cell[0]]}</span><Bars lv={cell[0]} /></span>
                     </div>
-                    <p className="muted small" style={{ marginTop: 8 }}>{cell[1]}</p>
-                    {lab && <p className="small" style={{ marginTop: 8 }}><a href={url(`/model/${lab.id}`)} onClick={() => setLens(f.id)}>See {lowerFirst(lab.app)} through {f.short} →</a></p>}
+                    <p className="muted small cmp-mt8">{cell[1]}</p>
+                    {lab && <p className="small cmp-mt8"><a href={url(`/model/${lab.id}`)} onClick={() => setLens(f.id)}>See {lowerFirst(lab.app)} through {f.short} →</a></p>}
                   </motion.div>
                 ))}
               </AnimatePresence>
