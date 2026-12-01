@@ -92,27 +92,27 @@ function GlobeSection() {
           <SceneShell className="globe-wrap stage" height="clamp(420px, 46vw, 560px)" load={() => import('../three/Globe')} props={props} fallback={null} />
           <div className="globe-legend" aria-hidden>
             {kinds.map((k) => <span key={k}><span className="swatch" style={{ background: KIND_COLOR[k] }} />{k}</span>)}
-            <span><span className="swatch" style={{ background: '#7c838e' }} />Other frameworks</span>
+            <span><span className="swatch fw-swatch-other" />Other frameworks</span>
           </div>
         </div>
         <AnimatePresence mode="wait">
           {f ? (
             <motion.aside key={f.id} className="globe-panel card card-pad stack" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.3 }} aria-live="polite">
               <div className="label" style={{ color: fwColor(f) }}>{fwKind(f)}</div>
-              <h2 style={{ fontSize: 'var(--fs-h2)' }}>{f.name}</h2>
+              <h2 className="fw-panel-h">{f.name}</h2>
               <p className="muted">{f.intro.split('. ').slice(0, 2).join('. ')}.</p>
-              {next && <p className="small"><span className="mono" style={{ color: 'var(--c-mid, #d6c06a)' }}>Next: {next.date}</span> · {next.text}</p>}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {next && <p className="small"><span className="mono fw-next">Next: {next.date}</span> · {next.text}</p>}
+              <div className="fw-actions">
                 <a className="btn" href={url(`/rules/${f.id}`)}>Open guide</a>
                 <button className="btn" onClick={() => { setLens(f.id); go('/'); }}>View site through it</button>
               </div>
               {(arcs[f.id] ?? []).length > 0 && <p className="dim small">Arcs show frameworks that set firm rules on the same topics: {arcs[f.id].map((id) => FW_BY_ID[id as FwId].short).join(', ')}.</p>}
-              <button className="tour-skip" style={{ alignSelf: 'flex-start' }} onClick={() => setSel(null)}>Clear selection</button>
+              <button className="tour-skip fw-clear" onClick={() => setSel(null)}>Clear selection</button>
             </motion.aside>
           ) : (
             <motion.aside key="intro" className="globe-panel stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="eyebrow">Rules around the world</div>
-              <h2 style={{ fontSize: 'var(--fs-h2)' }}>Where each framework comes from</h2>
+              <h2 className="fw-panel-h">Where each framework comes from</h2>
               <p className="muted">Drag the globe to turn it. Pick a marker to read about that framework; the colour shows how binding it is. ISO/IEC 42001 and the OWASP lists are international, so they circle the globe.</p>
               <p className="muted small">Every framework is also listed by region above.</p>
             </motion.aside>
