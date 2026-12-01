@@ -18,6 +18,8 @@ test('hub: three equal offer columns with status, price and inclusions end above
     const col = cols.nth(i);
     await expect(col.locator('.ui-status-word')).toBeVisible();
     await expect(col.locator('.co-price')).toBeVisible();
+    expect(await pageBottom(col.locator('.ui-status-word'))).toBeLessThanOrEqual(900);
+    expect(await pageBottom(col.locator('.co-price'))).toBeLessThanOrEqual(900);
     await expect(col.locator('.fp-hub-col-incl li')).toHaveCount(3);
     expect(await pageBottom(col.locator('.fp-hub-col-incl'))).toBeLessThanOrEqual(1000);
   }
