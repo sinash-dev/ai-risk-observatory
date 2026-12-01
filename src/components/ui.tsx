@@ -29,7 +29,7 @@ export function Seg<T extends string | number | boolean>({ options, value, onCha
   return (
     <div style={{ display: 'inline-flex', padding: 3, borderRadius: 8, background: 'var(--wash-2)', border: '1px solid var(--line)' }}>
       {options.map((o) => (
-        <button key={String(o.v)} onClick={() => onChange(o.v)} style={{ border: 'none', padding: '5px 11px', borderRadius: 6, fontSize: 12.5, fontWeight: 600, background: value === o.v ? 'var(--line2)' : 'transparent', color: value === o.v ? 'var(--ink)' : 'var(--muted)' }}>
+        <button key={String(o.v)} onClick={() => onChange(o.v)} style={{ border: 'none', padding: '5px 11px', borderRadius: 6, fontSize: 'var(--fs-meta)', fontWeight: 600, background: value === o.v ? 'var(--line2)' : 'transparent', color: value === o.v ? 'var(--ink)' : 'var(--muted)' }}>
           {o.l}
         </button>
       ))}

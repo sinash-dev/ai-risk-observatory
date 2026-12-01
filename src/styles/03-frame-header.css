@@ -5,7 +5,7 @@
 .header-in { display: flex; align-items: center; gap: 22px; height: 64px; }
 /* the header row is a little wider than the page column so the full nav, with For companies, fits */
 .wrap.header-in { width: min(1360px, 100% - 48px); }
-.brand { display: flex; align-items: center; font-family: var(--serif); font-weight: 700; font-size: 18px; color: var(--ink); white-space: nowrap; }
+.brand { display: flex; align-items: center; font-family: var(--serif); font-weight: 700; font-size: var(--fs-body); color: var(--ink); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .nav { display: flex; gap: 2px; align-items: center; }
 .nav > a, .nav-btn, .nav-link { white-space: nowrap; padding: 10px 12px; border-radius: var(--radius-control); color: var(--muted); font-size: var(--fs-label); font-weight: 500; position: relative; background: none; border: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
@@ -31,12 +31,12 @@
 .header-right { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
 .search-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 12px; border-radius: var(--radius-control); border: 1px solid var(--line-strong); background: var(--paper); color: var(--muted); font-size: var(--fs-label); transition: border-color var(--dur-1), color var(--dur-1); }
 .search-btn:hover { color: var(--ink); border-color: var(--ink); }
-.search-btn > span:first-child { font-size: 17px; line-height: 1; }
+.search-btn > span:first-child { font-size: var(--fs-body); line-height: 1; }
 kbd { font-family: var(--mono); font-size: var(--fs-meta); padding: 2px 6px; border-radius: var(--radius-label); border: 1px solid var(--line-strong); background: var(--wash-1); color: var(--muted); }
 .lens { display: flex; align-items: center; gap: 8px; font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
 .lens select { min-height: 44px; padding: 8px 32px 8px 12px; border-radius: var(--radius-control); border: 1px solid var(--line-strong); background-color: var(--paper); color: var(--ink); font-weight: 600; appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 .lens select option { background: var(--paper); }
-.icon-btn { width: 44px; height: 44px; border-radius: var(--radius-control); border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size: 18px; display: inline-grid; place-items: center; }
+.icon-btn { width: 44px; height: 44px; border-radius: var(--radius-control); border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size: var(--fs-body); display: inline-grid; place-items: center; }
 .burger { display: none; }
 .lens-bar { border-bottom: 1px solid var(--line); background: var(--accent-soft); font-size: var(--fs-label); overflow: hidden; }
 .lens-bar .wrap { display: flex; gap: 14px; align-items: center; padding: 9px 0; flex-wrap: wrap; }

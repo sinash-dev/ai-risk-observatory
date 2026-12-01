@@ -99,7 +99,7 @@ function GlobeSection() {
           {f ? (
             <motion.aside key={f.id} className="globe-panel card card-pad stack" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.3 }} aria-live="polite">
               <div className="label" style={{ color: fwColor(f) }}>{fwKind(f)}</div>
-              <h2 style={{ fontSize: 24 }}>{f.name}</h2>
+              <h2 style={{ fontSize: 'var(--fs-h2)' }}>{f.name}</h2>
               <p className="muted">{f.intro.split('. ').slice(0, 2).join('. ')}.</p>
               {next && <p className="small"><span className="mono" style={{ color: 'var(--c-mid, #d6c06a)' }}>Next: {next.date}</span> · {next.text}</p>}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -112,7 +112,7 @@ function GlobeSection() {
           ) : (
             <motion.aside key="intro" className="globe-panel stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="eyebrow">Rules around the world</div>
-              <h2 style={{ fontSize: 24 }}>Where each framework comes from</h2>
+              <h2 style={{ fontSize: 'var(--fs-h2)' }}>Where each framework comes from</h2>
               <p className="muted">Drag the globe to turn it. Pick a marker to read about that framework; the colour shows how binding it is. ISO/IEC 42001 and the OWASP lists are international, so they circle the globe.</p>
               <p className="muted small">Every framework is also listed by region above.</p>
             </motion.aside>

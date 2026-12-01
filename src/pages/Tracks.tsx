@@ -39,7 +39,7 @@ export default function Tracks() {
                 <>
                   <div className="track-head">
                     <div>
-                      <h2 style={{ fontSize: 24 }}>{tr.title}</h2>
+                      <h2 style={{ fontSize: 'var(--fs-h2)' }}>{tr.title}</h2>
                       <p className="muted">{tr.who}</p>
                       <div className="track-goals">
                         <span className="label">By the end you will be able to</span>

@@ -289,7 +289,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
                 const cat = FW_BY_ID[fw].cats.find((c) => c.id === e.cat)!;
                 return (
                   <button key={fw} className="fw-row" onClick={() => { if (lens !== 'all' && fw !== lens) setLens('all'); setTab(fw); document.getElementById('rules')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                    <span style={{ fontWeight: 600, fontSize: 14 }}>{FW_BY_ID[fw].short}</span>
+                    <span style={{ fontWeight: 600, fontSize: 'var(--fs-label)' }}>{FW_BY_ID[fw].short}</span>
                     <span className="small" style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}><span className="swatch" style={{ background: cat.color, transform: 'translateY(1px)' }} />{e.status}</span>
                   </button>
                 );

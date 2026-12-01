@@ -187,7 +187,7 @@ function Editor({ s, onChange, onDelete, onBack, startTab, headRef }: { s: RegSy
 {panelHead('actions', 'Actions')}
             {r.cards.map((c) => (
               <div key={c.id} className="reg-card">
-                <div className="res-h"><h3>{c.title}</h3><span className="res-v" style={{ fontSize: 15 }}>{c.verdict}</span></div>
+                <div className="res-h"><h3>{c.title}</h3><span className="res-v" style={{ fontSize: 'var(--fs-copy)' }}>{c.verdict}</span></div>
                 <ul className="reg-why">{c.why.map((w) => <li key={w}>{w}</li>)}</ul>
                 <fieldset>
                   <legend className="sr-only">Actions for {c.title}</legend>
@@ -364,7 +364,7 @@ export default function Register() {
 
       {systems.length === 0 ? (
         <div className="card card-pad raised reg-empty no-print">
-          <h2 style={{ fontSize: 20 }}>No systems yet</h2>
+          <h2 style={{ fontSize: 'var(--fs-h2)' }}>No systems yet</h2>
           <p className="muted">Begin with what people already use: a chatbot, a CV screener, a sales forecast. Ask around. There are usually more than you think.</p>
           {addBox}
           <label className="reg-org">Organisation<input value={data.org} onChange={(e) => setData((d) => ({ ...d, org: e.target.value }))} placeholder="Optional, appears on exports" maxLength={120} /></label>

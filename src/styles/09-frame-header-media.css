@@ -16,7 +16,7 @@
 .header-in[data-compact] .search-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 .header-in[data-compact] .search-btn { width: 44px; height: 44px; padding: 0; justify-content: center; }
 .brand-wrap { min-width: 0; }
-@media (max-width: 380px) { .brand { font-size: 16px; } .header-in { gap: 10px; } }
+@media (max-width: 380px) { .brand { font-size: var(--fs-copy); } .header-in { gap: 10px; } }
 /* long labels such as "OWASP: Agentic Top 10 (2026) + ..." wrap instead of widening a phone page */
 @media (max-width: 480px) { .tag { white-space: normal; } }
 /* 320px (400% zoom): the theme button moves from the bar into the menu so nothing sticks out (the menu has it at every width) */
