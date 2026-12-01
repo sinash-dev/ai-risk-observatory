@@ -29,6 +29,7 @@ export const TOC: TocItem[] = [
   { id: 'formats', label: 'Formats' },
   { id: 'access', label: 'Getting access' },
   { id: 'story', label: 'Example story' },
+  { id: 'how-we-know', label: 'How we know' },
   { id: 'faq', label: 'FAQ' },
 ];
 

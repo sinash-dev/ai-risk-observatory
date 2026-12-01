@@ -35,6 +35,7 @@ export const TOC: TocItem[] = [
   { id: 'start', label: 'Where should I start?' },
   { id: 'moves', label: 'What moves a price' },
   { id: 'payment', label: 'Payment and practicalities' },
+  { id: 'how-we-know', label: 'How we know' },
   { id: 'quote', label: 'How a quote works' },
   { id: 'pilot', label: 'How an API pilot works' },
   { id: 'faq', label: 'Questions' },

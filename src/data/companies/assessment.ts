@@ -44,6 +44,7 @@ export const TOC: TocItem[] = [
   { id: 'sample', label: 'A sample report' },
   { id: 'intake', label: 'What we ask you' },
   { id: 'price', label: 'Price and what changes it' },
+  { id: 'how-we-know', label: 'How we know' },
   { id: 'example', label: 'A worked example' },
   { id: 'coverage', label: 'Laws and standards covered' },
   { id: 'faq', label: 'Questions and answers' },

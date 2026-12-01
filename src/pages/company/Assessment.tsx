@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import {
   AppliesToEveryPrice, CtaBand, DeliverablesList, FaqAccordion, FrameBody, FrameLabels, GraphMissingNote, InstrumentTable, ItemEntries,
   LayeredStory, NotLegalAdvice, OfferHeader, OfferLayout, OfferSection, PriceCard, PriceGrid, ProcessTimeline, RichText, paragraphs,
@@ -323,7 +324,7 @@ export default function Assessment() {
         <RichText text={PRICE_FACTORS} />
       </OfferSection>
 
-      {/* O-10 "How we know" goes here (package trust). Sections are numbered by a counter, so nothing below needs renumbering. */}
+      <HowWeKnow />
 
       <OfferSection id="example" title={SECTION_TITLES.example} lead={SECTION_LEADS.example}>
         <LayeredStory story={STORY} shown={1} />

@@ -4,6 +4,7 @@
  * prepare decisions; the legal opinion stays with the company's own lawyer.
  */
 import type { ReactNode } from 'react';
+import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import '../../components/companies/companies.css';
 import {
   AppliesToEveryPrice, CtaBand, DeliverablesList, FaqAccordion, FrameBody, FrameLabels, GraphMissingNote, Icon, ItemEntries, LayeredStory,
@@ -257,7 +258,7 @@ export default function TrustKit() {
         <ItemEntries items={CONTROL.items} label="What stays in your control" />
       </OfferSection>
 
-      {/* O-10 "How we know" goes here (package trust). Sections are numbered by a counter, so nothing below needs renumbering. */}
+      <HowWeKnow />
 
       <OfferSection id="faq" title="Frequently asked questions" lead={FAQ_LEAD}>
         <FaqAccordion items={FAQ} commonLink={<>More answers that hold for every offer: <Link to="/for-companies#common-to-all-offers">Common to all offers</Link></>} />
