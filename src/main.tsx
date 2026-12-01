@@ -1,4 +1,7 @@
 import '@fontsource-variable/manrope';
+// headings (Latin, Latin extended and others load only when the text needs them)
+import '@fontsource-variable/source-serif-4';
+// Sora stays loaded while Home, Basics, Compare and the model panels still set SVG and canvas text in it
 import '@fontsource-variable/sora';
 // Arabic and Persian letters; the browser downloads the Arabic subset only when such text appears
 import '@fontsource-variable/vazirmatn';
