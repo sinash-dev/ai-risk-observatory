@@ -118,33 +118,39 @@ describe('StoryCard', () => {
 });
 
 describe('ProcessTimeline', () => {
-  it('collapsed: panels hidden, but title, who, duration and output still present', () => {
+  it('collapsed: native details without open, but title, who, duration and output still present', () => {
     const html = r(h(ProcessTimeline, { steps }));
-    expect(html.match(/aria-expanded="false"/g)).toHaveLength(3);
+    expect(html.match(/<details class="ui-disc fc-step-d"/g)).toHaveLength(3);
+    expect(html).not.toMatch(/<details[^>]* open=""/);
     expect(html).toContain('Intro call');
     expect(html).toContain('Together');
     expect(html).toContain('30 minutes');
     expect(html).toContain('Scope and quote');
     expect(html).toContain('<strong>confirmed</strong>');
-    // text still exists in the DOM inside hidden panels
-    expect(html).toMatch(/class="fc-panel" hidden=""/);
+    // the text is in the DOM inside the closed details (find-in-page, copy, print)
     expect(html).toContain('We analyse.');
-    expect(html).toContain('Expand all steps');
+    expect(html).toContain('Open all steps');
   });
   it('defaultExpanded opens every step', () => {
     const html = r(h(ProcessTimeline, { steps, defaultExpanded: true }));
-    expect(html.match(/aria-expanded="true"/g)).toHaveLength(3);
-    expect(html).not.toContain('hidden=""');
-    expect(html).toContain('Collapse all steps');
+    expect(html.match(/<details[^>]* open=""/g)).toHaveLength(3);
   });
-  it('links the buttons to their panels, shows an overview and uses h3', () => {
+  it('a step that holds a price, date, fine or caveat starts open; the others stay closed', () => {
+    const priced: ProcessStep[] = [
+      { ...steps[0], id: 'p', what: 'The fee is EUR 3,000 per system.' },
+      { ...steps[1], id: 'q' },
+    ];
+    const html = r(h(ProcessTimeline, { steps: priced }));
+    expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
+    expect(html).toContain('EUR 3,000');
+  });
+  it('keeps the step anchors, shows an overview and uses h3', () => {
     const html = r(h(ProcessTimeline, { steps, idPrefix: 'proc' }));
     expect(html).toContain('id="proc-ask"');
     expect(html).toContain('href="#proc-call"');
     expect(html).toContain('aria-label="Process steps, overview"');
     expect(html.match(/<h3/g)).toHaveLength(3);
-    const ctl = html.match(/aria-controls="([^"]+)"/)![1];
-    expect(html).toContain(`id="${ctl}"`);
+    expect(html).toContain('id="proc-work"');
   });
 });
 
@@ -224,14 +230,14 @@ describe('PriceCard', () => {
 });
 
 describe('FaqAccordion', () => {
-  it('renders h3 > button disclosures, collapsed, with answers still in the DOM', () => {
+  it('renders each question as a native details with an h3 summary, closed, answers still in the DOM', () => {
     const html = r(h(FaqAccordion, { items: faq }));
-    expect(html.match(/<h3><button/g)).toHaveLength(2);
-    expect(html.match(/aria-expanded="false"/g)).toHaveLength(2);
+    expect(html.match(/<summary class="ui-disc-sum"><h3/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<details[^>]* open=""/);
     expect(html).toContain('id="faq-a"');
     expect(html).toContain('id="faq-b"');
     expect(html).toContain('Answer B.');
-    expect(html).toMatch(/class="fc-panel fc-faq-a" hidden=""/);
+    expect(html).toContain('class="fc-faq-a"');
     expect(html).toMatch(/<a href="[^"]*pricing\/">link<\/a>/);
   });
   it('has search, category buttons with aria-pressed, a live count and expand all', () => {
@@ -240,8 +246,13 @@ describe('FaqAccordion', () => {
     expect(html).toContain('aria-pressed="true">All<');
     expect(html).toContain('aria-pressed="false">One<');
     expect(html).toContain('role="status" aria-live="polite">2 questions');
-    expect(html).toContain('Expand all');
+    expect(html).toContain('Open all');
     expect(html).not.toContain('Clear filters');
+  });
+  it('an answer with a price, date or fine starts open', () => {
+    const html = r(h(FaqAccordion, { items: [faq[0], { id: 'c', q: 'Cost?', a: 'It costs EUR 3,000 per system, excluding VAT.', category: 'One' }] }));
+    expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
+    expect(html).toMatch(/<details[^>]*id="faq-c"[^>]* open=""|<details[^>]* open=""[^>]*id="faq-c"/);
   });
   it('omits the category group for a single category', () => {
     expect(r(h(FaqAccordion, { items: [faq[0]] }))).not.toContain('Filter by topic');
@@ -288,7 +299,8 @@ describe('CtaBand', () => {
 describe('notes and badges', () => {
   it('IllustrativeBadge has the exact text and class', () => {
     const html = r(h(IllustrativeBadge));
-    expect(html).toContain('class="fc-illustrative"');
+    expect(html).toContain('fc-illustrative');
+    expect(html).toContain('ui-status--none');
     expect(html).toContain('Illustrative example – fictional company');
   });
   it('GraphMissingNote has the exact text', () => {

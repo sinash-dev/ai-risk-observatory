@@ -1,41 +1,41 @@
 import { useId, useMemo, useState } from 'react';
-import { useHashTarget, useScrollTo } from './useDeepLink';
+import { useHashTarget } from './useDeepLink';
 import { Icon } from './icons';
-import { ALL_CATEGORIES, allOpen, applyFaqDeepLink, faqAnchor, faqCategories, faqCountLabel, filterFaq, idsKey, resolveAnchor, toggleAll, toggleId } from './logic';
+import { ALL_CATEGORIES, applyFaqDeepLink, faqAnchor, faqCategories, faqCountLabel, filterFaq, idsKey, resolveAnchor } from './logic';
 import { RichText } from './RichText';
+import { Disclosure, DISCLOSURE_GROUP, OpenAll } from '../ui/Disclosure';
+import { holdsKeyFact } from '../ui/logic';
 import type { FaqItem } from './types';
 
+const GROUP = { [DISCLOSURE_GROUP]: '' };
+
 /**
- * Searchable, filterable FAQ. Each question is an h3 containing a disclosure button; answers are
- * collapsed with `hidden`, so the text stays in the DOM and prints expanded. Items have anchors
- * `#faq-<id>`: a deep link (on first load or on hashchange) clears the filters, opens the item and scrolls to it.
+ * Searchable, filterable FAQ. Each question is a native `<details>` (the `Disclosure`): every answer is in the DOM,
+ * opens on find-in-page, on its `#faq-<id>` link and before printing, and "Open all" opens the shown ones. An item
+ * that holds a price, date, fine or caveat starts open, so none sits only inside a closed panel. A deep link (on first
+ * load or on hashchange) clears the filters first, so the item exists; the Disclosure then opens and scrolls to it.
  */
 export function FaqAccordion({ items, label = 'Frequently asked questions' }: { items: FaqItem[]; label?: string }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL_CATEGORIES);
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
-  const [jump, setJump] = useState<string | null>(null);
   const uid = useId();
   const categories = useMemo(() => faqCategories(items), [items]);
   const shown = useMemo(() => filterFaq(items, { query, category }), [items, query, category]);
-  const shownIds = shown.map((i) => i.id);
-  const everyOpen = allOpen(open, shownIds);
 
   useHashTarget(
     (hash) => resolveAnchor(hash, items.map((i) => ({ id: i.id, anchor: faqAnchor(i.id) }))),
     idsKey(items.map((i) => i.id)),
     (id) => {
-      const next = applyFaqDeepLink({ query, category, open }, id);
-      setQuery(next.query); setCategory(next.category); setOpen(new Set(next.open)); setJump(id);
+      const next = applyFaqDeepLink({ query, category, open: new Set<string>() }, id);
+      setQuery(next.query); setCategory(next.category);
     },
   );
-  useScrollTo(jump, () => setJump(null), faqAnchor, 'button.fc-faq-btn');
 
   const filtering = query.trim() !== '' || category !== ALL_CATEGORIES;
   const clear = () => { setQuery(''); setCategory(ALL_CATEGORIES); };
 
   return (
-    <div className="fc-faq">
+    <div className="fc-faq" {...GROUP}>
       <div className="fc-faq-tools no-print">
         <div className="fc-search">
           <label htmlFor={`${uid}-q`} className="sr-only">Search the questions</label>
@@ -53,11 +53,7 @@ export function FaqAccordion({ items, label = 'Frequently asked questions' }: { 
           <p className="small muted" role="status" aria-live="polite">{faqCountLabel(shown.length, items.length)}</p>
           <div className="co-actions">
             {filtering && <button type="button" className="btn" onClick={clear}>Clear filters</button>}
-            {shown.length > 0 && (
-              <button type="button" className="btn fc-expand" onClick={() => setOpen(toggleAll(open, shownIds))}>
-                {everyOpen ? 'Collapse all' : 'Expand all'}
-              </button>
-            )}
+            {shown.length > 0 && <OpenAll className="btn fc-expand" />}
           </div>
         </div>
       </div>
@@ -65,26 +61,18 @@ export function FaqAccordion({ items, label = 'Frequently asked questions' }: { 
         <p className="fc-faq-none">No question matches your search. Try fewer words, or clear the filters.</p>
       ) : (
         <ul className="fc-faq-list" aria-label={label}>
-          {shown.map((i) => {
-            const isOpen = open.has(i.id);
-            const panel = `${uid}-${i.id}`;
-            return (
-              <li key={i.id} id={faqAnchor(i.id)} className="fc-faq-item">
-                <h3>
-                  <button type="button" className="fc-faq-btn" aria-expanded={isOpen} aria-controls={panel} onClick={() => setOpen(toggleId(open, i.id))}>
-                    <span>{i.q}</span>
-                    <Icon name="chevron" size={20} className="fc-chev" />
-                  </button>
-                </h3>
-                <div id={panel} className="fc-panel fc-faq-a" hidden={!isOpen}>
+          {shown.map((i) => (
+            <li key={i.id} className="fc-faq-item">
+              <Disclosure id={faqAnchor(i.id)} summary={i.q} open={holdsKeyFact(i.q, i.a)} className="fc-faq-d">
+                <div className="fc-faq-a">
                   <RichText text={i.a} />
                   <p className="small muted fc-faq-meta no-print">
                     {i.category} · <a href={`#${faqAnchor(i.id)}`}>Link to this answer<span className="sr-only">: {i.q}</span></a>
                   </p>
                 </div>
-              </li>
-            );
-          })}
+              </Disclosure>
+            </li>
+          ))}
         </ul>
       )}
     </div>
