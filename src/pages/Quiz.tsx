@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Ring } from '../components/model/Panels';
 import { Breadcrumbs } from '../components/Nav';
 import { QUIZZES, QUIZ_BY_ID, type Quiz } from '../data/quizzes';
@@ -8,6 +8,8 @@ import { track } from '../lib/track';
 import { url } from '../lib/util';
 import type { PageProps } from './registry';
 import { exportFile } from '../lib/exportFile';
+import { useFocusOnMount } from '../components/ui/toolsLogic';
+import '../components/ui/tools.css';
 
 function Index() {
   const results = useQuizResults();
@@ -68,10 +70,10 @@ function Run({ quiz }: { quiz: Quiz }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
-  const head = useRef<HTMLHeadingElement>(null);
+  // focus moves to each new question heading and to the result, but not on the first load
+  const head = useFocusOnMount<HTMLHeadingElement>();
   const q = quiz.questions[i];
   const perm = order(quiz.id + q.q);
-  useEffect(() => { head.current?.focus({ preventScroll: true }); }, [i, done]);
 
   const choose = (k: number) => {
     if (picked !== null) return;
@@ -109,8 +111,8 @@ function Run({ quiz }: { quiz: Quiz }) {
                       <motion.button key={k} type="button" className={`opt quiz-opt ${state}`} onClick={() => choose(k)} aria-disabled={picked !== null} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * n }}>
                         <span className="quiz-key" aria-hidden>{'ABCD'[n]}</span>
                         <span>{q.options[k]}</span>
-                        {state === 'right' && <span className="sr-only"> (correct answer)</span>}
-                        {state === 'wrong' && <span className="sr-only"> (your answer, incorrect)</span>}
+                        {state === 'right' && <><span className="quiz-mark" aria-hidden>✓</span><span className="sr-only"> (correct answer)</span></>}
+                        {state === 'wrong' && <><span className="quiz-mark" aria-hidden>✗</span><span className="sr-only"> (your answer, incorrect)</span></>}
                       </motion.button>
                     );
                   })}

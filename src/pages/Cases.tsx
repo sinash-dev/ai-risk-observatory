@@ -82,9 +82,9 @@ export default function Cases() {
         <div className="filters-foot">
           <span className="small muted" aria-live="polite">{shown.length} of {CASES.length} cases</span>
           <button className="btn btn-sm" onClick={reset}>Clear filters</button>
-          <div className="tabs" role="tablist" style={{ marginInlineStart: 'auto' }}>
-            <button role="tab" aria-selected={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>Cards</button>
-            <button role="tab" aria-selected={view === 'timeline'} className={view === 'timeline' ? 'on' : ''} onClick={() => setView('timeline')}>Timeline</button>
+          <div className="tabs" role="group" aria-label="View" style={{ marginInlineStart: 'auto' }}>
+            <button type="button" aria-pressed={view === 'grid'} className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>Cards</button>
+            <button type="button" aria-pressed={view === 'timeline'} className={view === 'timeline' ? 'on' : ''} onClick={() => setView('timeline')}>Timeline</button>
           </div>
         </div>
       </div>

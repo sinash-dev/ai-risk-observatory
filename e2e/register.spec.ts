@@ -30,7 +30,7 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
 
   const editor = page.locator('.reg-editor');
   await expect(editor).toContainText('EU AI Act: High-risk (from 2 December 2027)');
-  const boxes = editor.locator('.check input');
+  const boxes = editor.locator('[role=tabpanel]:not([hidden]) .check input');
   const total = await boxes.count();
   expect(total).toBeGreaterThan(2);
   await boxes.first().check();
