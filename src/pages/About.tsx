@@ -44,7 +44,7 @@ export default function About() {
           <li>All data is synthetic. The organisation “Meridian”, its people and the news headlines in the simulations are fictional.</li>
           <li>The classical models (for example, logistic regression for credit scoring) are trained live in your browser on that synthetic data.</li>
           <li>Generative AI and agent behaviour is scripted to show realistic failure patterns; no language model runs on the site.</li>
-          <li>Risk scores, the trade-off gauges and the Compare strength scores are indicative and meant for teaching.</li>
+          <li>Risk scores, the trade-off figures and the Compare strength scores are indicative and meant for teaching.</li>
         </ul>
 
         <h2 id="method">Method</h2>

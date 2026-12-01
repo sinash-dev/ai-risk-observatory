@@ -62,7 +62,7 @@ export const FOUNDING_SECTION = {
   appliesLabel: 'Applies to every price',
   lead: `${FOUNDING} They are the first prices we publish, not a rate card for ever.`,
   body: [
-    'The assessment is available now. The AI Trust Kit and the Obligation Graph API are in early access: we onboard people personally, so there is no checkout and no sign-up button on this site. The prices below are what we are asking from the first customers of each offer. They may change for later customers.',
+    'The assessment is available now. The AI Trust Kit and the Obligation Graph API are in early access: we onboard people personally, so there is no checkout and no sign-up button on this site. The prices above are what we are asking from the first customers of each offer. They may change for later customers.',
     'What counts for you is the price in your written agreement. We write the scope and the price down before any work starts, so a change on this page later does not alter what you agreed.',
   ],
   glance: [

@@ -108,7 +108,7 @@ export function RiskLadder({ cats, total, today = todayUtc() }: { cats: LadderCa
           </ul>
         </>
       )}
-      <p className="small muted">General-purpose AI models, such as large language models, have their own set of duties since 2 August 2025, alongside the pyramid. For SMEs and start-ups each fine is capped at the lower of the two amounts; the same applies to small mid-cap companies, except for banned practices (Art. 99(6) and (6a)).</p>
+      <p className="small muted">General-purpose AI models, such as large language models, have their own set of duties since 2 August 2025, alongside the levels. For SMEs and start-ups each fine is capped at the lower of the two amounts; the same applies to small mid-cap companies, except for banned practices (Art. 99(6) and (6a)).</p>
     </div>
   );
 }
