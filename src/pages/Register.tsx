@@ -9,7 +9,10 @@ import { LAB_BY_ID } from '../data/labs';
 import type { Answers } from '../lib/classify';
 import { AREAS, BANNED, INTERACT, ROLE, SERVICES, WHERE } from '../lib/classifyOptions';
 import { REG_LABEL, STATUS_LABEL, actionsOf, categoryFact, categoryOf, confirmPreselected, deadlines, euCell, loadRegister, longDate, missingKeys, MAX_NAMES, newSystem, parseImport, parseNames, preselectedKeys, progressOf, registerCsv, registerJson, registerMarkdown, resultOf, saveRegister, sortForReport, systemMarkdown, withAnswers, type QKey, type RegCat, type RegSystem, type RegisterData, type Status } from '../lib/register';
-import { CategoryBar, DeadlineChart } from '../components/RegisterCharts';
+import { CategoryBar } from '../components/RegisterCharts';
+import { ComingUp } from './register/ComingUp';
+import { ActionPips } from './register/ActionPips';
+import { RegisterSheet } from './register/RegisterSheet';
 import { PyramidMini } from '../components/RiskPyramid';
 import { tierOfCategory } from '../data/euTiers';
 import { track } from '../lib/track';
@@ -384,7 +387,7 @@ export default function Register() {
                         <tr key={s.id} className={open === s.id ? 'reg-row on' : 'reg-row'}>
                           <td data-label="System"><button className="reg-open" data-sys={s.id} onClick={() => (open === s.id ? closeSystem() : openSystem(s.id))} aria-expanded={open === s.id}>{s.name || 'Unnamed system'}</button><div className="muted small">{s.purpose.slice(0, 80)}</div><div className="muted small reg-meta"><span>Owner: {s.owner || '-'}</span> <span>Status: {STATUS_LABEL[s.status]}</span></div></td>
                           <td data-label="EU AI Act"><span className="tag"><span className="swatch" style={{ background: TONE[c] }} />{REG_LABEL[c]}</span>{from && <span className="muted small reg-from">from {from}</span>}</td>
-                          <td data-label="Actions">{s.assessed ? <span className="mono small">{p.done}/{p.total}</span> : <button type="button" className="link-btn reg-answer" onClick={() => openSystem(s.id, 'questions')}>Answer the questions</button>}</td>
+                          <td data-label="Actions">{s.assessed ? <ActionPips done={p.done} total={p.total} /> : <button type="button" className="link-btn reg-answer" onClick={() => openSystem(s.id, 'questions')}>Answer the questions</button>}</td>
                         </tr>
                       );
                     })}
@@ -417,8 +420,7 @@ export default function Register() {
             </div>
             <div className="card card-pad reg-dl">
               <div className="label">Coming up</div>
-              <DeadlineChart items={dl} />
-              {dl.length ? <ul className="reg-why">{dl.slice(0, 4).map((d, i) => <li key={i}><span className="mono small accent">{d.date.toISOString().slice(0, 10)}</span> <b>{d.system || 'Unnamed system'}</b><span className="small muted" style={{ display: 'block' }}>{d.label}</span></li>)}</ul> : <p className="small muted">No upcoming dates for these systems.</p>}
+              <ComingUp items={dl} />
             </div>
           </div>
           <div className="no-print">
@@ -426,6 +428,8 @@ export default function Register() {
           </div>
         </>
       )}
+
+      {systems.length > 0 && <RegisterSheet systems={systems} org={data.org} stamp={stamp} />}
 
       {systems.length > 0 && (
         <section className="print-only reg-print">

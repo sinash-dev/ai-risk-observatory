@@ -43,7 +43,7 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   await page.waitForTimeout(200);
   await page.reload();
   await expect(page.locator('.reg-row')).toHaveCount(1);
-  await expect(page.locator('.reg-row')).toContainText(`1/${total}`);
+  await expect(page.locator('.reg-row')).toContainText(`1 of ${total}`);
 
   // Markdown export
   await page.getByRole('button', { name: 'More', exact: true }).click();
@@ -62,7 +62,7 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   await expect(page.getByRole('heading', { name: 'No systems yet' })).toBeVisible();
   await page.locator('input[type=file]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
   await expect(page.locator('.reg-row')).toHaveCount(1);
-  await expect(page.locator('.reg-row')).toContainText(`1/${total}`);
+  await expect(page.locator('.reg-row')).toContainText(`1 of ${total}`);
 
   // a bad file is refused with a message
   await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
