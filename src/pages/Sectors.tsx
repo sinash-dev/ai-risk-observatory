@@ -17,13 +17,13 @@ function Index() {
         <p className="lead">Which rules matter most in your sector, the examples on this site that match your work, real cases, and the templates to start with.</p>
       </div>
       <section className="sec-matrix-sec" aria-labelledby="mx-h">
-        <h2 id="mx-h" style={{ fontSize: 20 }}>The EU AI Act across sectors, at a glance</h2>
+        <h2 id="mx-h" style={{ fontSize: 'var(--fs-h2)' }}>The EU AI Act across sectors, at a glance</h2>
         <SectorMatrix />
       </section>
       <div className="grid3 sec-grid">
         {SECTORS.map((s, i) => (
           <motion.a key={s.id} href={url(`/sectors/${s.id}`)} className="card card-pad lift sec-card" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.06 }}>
-            <h2 style={{ fontSize: 20 }}>{s.name}</h2>
+            <h2 style={{ fontSize: 'var(--fs-h2)' }}>{s.name}</h2>
             <p className="muted small">{s.intro}</p>
             <span className="small accent">Open the guide →</span>
           </motion.a>

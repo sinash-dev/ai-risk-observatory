@@ -25,7 +25,7 @@ function Index() {
       </div>
       {groups.map(([g, qs]) => (
         <section key={g} className="section" style={{ paddingBottom: 0 }}>
-          <h2 style={{ fontSize: 20 }}>{g}</h2>
+          <h2 style={{ fontSize: 'var(--fs-h2)' }}>{g}</h2>
           <div className="grid3" style={{ marginTop: 14 }}>
             {qs.map((q) => {
               const r = results[q.id];
@@ -54,7 +54,7 @@ function Lms() {
   return (
     <section className="section" id="lms" style={{ paddingBottom: 0 }}>
       <div className="narrow stack">
-        <h2 style={{ fontSize: 20 }}>Use these quizzes in your learning platform</h2>
+        <h2 style={{ fontSize: 'var(--fs-h2)' }}>Use these quizzes in your learning platform</h2>
         <p className="muted">Each quiz is available as a SCORM 1.2 package that you can upload to a learning management system such as Moodle, Cornerstone or Docebo. The platform then records each person's score and whether they passed (80% or more), with their best attempt counting. The questions, explanations and links are the same as on this site.</p>
         <p className="small muted">The packages contain only the quiz; the hands-on examples stay on this site and are linked from each explanation. We have tested the packages against the SCORM 1.2 run-time interface, but every platform behaves a little differently, so try one in a test course before you assign it to staff.</p>
       </div>

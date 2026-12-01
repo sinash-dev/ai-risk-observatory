@@ -128,7 +128,7 @@ export default function Crosswalk() {
           <motion.div className="xw-pop-back" onMouseDown={(e) => { if (e.target === e.currentTarget) setPop(null); }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div role="dialog" aria-modal="true" aria-label={`${pop.r.name} under ${FW_BY_ID[pop.f].short}`} className="xw-pop card card-pad" initial={{ y: 10, scale: 0.98 }} animate={{ y: 0, scale: 1 }}>
               <div className="label">{FW_BY_ID[pop.f].name}</div>
-              <h2 style={{ fontSize: 20, marginTop: 4 }}>{pop.r.name}</h2>
+              <h2 style={{ fontSize: 'var(--fs-h2)', marginTop: 4 }}>{pop.r.name}</h2>
               <p className="muted small">{pop.r.description}</p>
               {cell.kind === 'graph' ? (
                 <>

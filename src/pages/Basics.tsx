@@ -62,7 +62,7 @@ function Pipeline() {
                   )}
                   <text x={x + 14} y={38} fontSize="17" fontWeight={600} fill="var(--ink)" style={{ fontFamily: 'var(--serif)' }}>{i + 1}. {p.t}</text>
                   <foreignObject x={x + 12} y={50} width={148} height={105}>
-                    <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.4, fontFamily: 'Manrope Variable, Manrope, sans-serif' }}>{p.d}</div>
+                    <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--muted)', lineHeight: 1.4, fontFamily: 'Manrope Variable, Manrope, sans-serif' }}>{p.d}</div>
                   </foreignObject>
                   {i < PIPE.length - 1 && <line x1={x + 172} y1={85} x2={x + 198} y2={85} stroke="var(--accent)" strokeWidth="2" strokeDasharray="4 4" markerEnd="url(#arr)" />}
                 </g>
@@ -181,7 +181,7 @@ export function Basics() {
           <p>Risk can enter at every stage of a system’s life. Each safeguard in the simulations is tagged to one of these stages.</p>
         </div>
         <div className="card" tabIndex={0} role="region" aria-label="Risk stages table, scrolls sideways" style={{ marginTop: 20, overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 760 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-copy)', minWidth: 760 }}>
             <caption className="sr-only">Risk stages: what goes wrong at each stage, an example, and a typical safeguard</caption>
             <thead><tr style={{ textAlign: 'start' }}>{['Stage', 'What goes wrong', 'Example', 'Typical safeguard'].map((h) => <th key={h} scope="col" className="label" style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
             <tbody>
