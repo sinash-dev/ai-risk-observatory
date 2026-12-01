@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 test.describe('V-01 the date ladder', () => {
-  for (const path of ['', 'rules/', 'rules/eu/', 'rules/gdpr/']) {
+  for (const path of ['', 'rules/', 'rules/eu/', 'rules/us/']) {
     test(`/${path}: a Today rule, at most four dates, days away and a review label on each`, async ({ page }) => {
       await page.setViewportSize({ width: 1366, height: 900 });
       await page.goto(BASE + path);
@@ -28,6 +28,12 @@ test.describe('V-01 the date ladder', () => {
       await expect(ladder.locator('.ldr-axis')).toBeVisible();
     });
   }
+
+  test('a law with no date ahead (GDPR) has no ladder', async ({ page }) => {
+    await page.goto(BASE + 'rules/gdpr/');
+    await page.locator('#timeline').waitFor({ state: 'attached' });
+    await expect(page.locator('.ldr')).toHaveCount(0);
+  });
 
   test('on 1 December the next date is written "tomorrow", and the marks sit in proportion to days', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
@@ -79,6 +85,7 @@ test.describe('G-04 the EU risk ladder', () => {
   });
   test('example links are in the rows: 1, 8, 3 and 9, and outside the levels 1 and 3', async ({ page }) => {
     await page.goto(BASE + 'rules/eu/');
+    await page.locator('#level-prohibited .rl-ex a').first().waitFor({ state: 'attached' });
     const n = async (id: string) => page.locator(`#level-${id} .rl-ex a`).count();
     expect([await n('prohibited'), await n('high'), await n('limited'), await n('minimal'), await n('gpai'), await n('depends')]).toEqual([1, 8, 3, 9, 1, 3]);
   });
