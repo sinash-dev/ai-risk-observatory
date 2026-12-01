@@ -71,3 +71,13 @@
   .home-stage { position: static; }
   .home-filter { display: none; }
 }
+
+/* Home page: classes moved from inline styles */
+.home-pointer { cursor: pointer; }
+.home-noevents { pointer-events: none; }
+.home-label { paint-order: stroke; pointer-events: none; }
+.home-tip { transform: translateY(-50%); }
+.home-bold { font-weight: 700; }
+.home-status { margin-top: 6px; display: flex; gap: var(--space-2); align-items: baseline; }
+.home-mt6 { margin-top: 6px; }
+.home-hint { text-align: center; margin-top: -8px; }
