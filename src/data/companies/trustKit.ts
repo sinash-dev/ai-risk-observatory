@@ -107,7 +107,7 @@ export const STEPS: ProcessStep[] = [
     prepare: 'A short description of each AI product, the markets you sell in and the role you have for it. Or a register you already filled in.',
     duration: 'Typically 30 to 60 minutes per product by hand, a few minutes by import',
     output: 'A workspace with one profile per AI product.',
-    details: 'To import, open [My AI register](/register), choose the **Backup** menu and select **Export for AI Trust Kit**. The Backup menu appears once you have added at least one system. The browser saves a file called `trust-kit-import.json`. In the kit you import that file. The import reports warnings, and lists any system it skipped, so nothing disappears silently. You can then complete the profiles that need more detail.\n\nIf you have no register yet, the wizard asks the same kind of questions in plain language. Either way, the profile is what the classification in the next step runs on, so accurate answers here matter more than speed.',
+    details: 'To import, open [My AI register](/register), choose the **More** menu and select **Export for AI Trust Kit**. The More menu appears once you have added at least one system. The browser saves a file called `trust-kit-import.json`. In the kit you import that file. The import reports warnings, and lists any system it skipped, so nothing disappears silently. You can then complete the profiles that need more detail.\n\nIf you have no register yet, the wizard asks the same kind of questions in plain language. Either way, the profile is what the classification in the next step runs on, so accurate answers here matter more than speed.',
   },
   {
     id: 'classify', title: 'Automatic classification across markets', who: 'you',
@@ -416,7 +416,7 @@ export const FAQ: FaqItem[] = [
   { id: 'team', category: 'Team and access', q: 'Can my team collaborate, and with which roles?',
     a: 'Yes. There are four roles: owner, admin, editor and viewer. Only an owner or admin approves and publishes. There is no single sign-on and no multi-factor sign-in yet. Each request re-checks your membership and role, and organisations are kept separate.' },
   { id: 'import-register', category: 'Team and access', q: 'How does importing from My AI register work?',
-    a: 'In [My AI register](/register), open the Backup menu and choose "Export for AI Trust Kit". The Backup menu appears once you have added at least one system. The browser downloads `trust-kit-import.json`. Import that file in the kit, and the systems you listed become product profiles. The import reports warnings and any systems it skipped, so you know what to fix by hand.' },
+    a: 'In [My AI register](/register), open the More menu and choose "Export for AI Trust Kit". The More menu appears once you have added at least one system. The browser downloads `trust-kit-import.json`. Import that file in the kit, and the systems you listed become product profiles. The import reports warnings and any systems it skipped, so you know what to fix by hand.' },
 
   // Early access and pricing
   { id: 'early-access', category: 'Early access and pricing', q: 'What does early access mean, and when is general availability?',

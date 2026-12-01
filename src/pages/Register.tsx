@@ -344,7 +344,7 @@ export default function Register() {
           lead={<p>This is your inventory of AI systems and the starting point for an audit. Add each tool, answer a few questions, and the register shows its risk level under the EU AI Act and what to do next.</p>}
           facts={facts}
           factsLabel="Your register at a glance"
-          note={<p className="reg-privacy">Stored in this browser only. Nothing is sent anywhere. Use Backup to keep a copy or move it to another computer.</p>}
+          note={<p className="reg-privacy">Stored in this browser only. Nothing is sent anywhere. Use “Back up (JSON)” in the More menu to keep a copy or move it to another computer.</p>}
           actions={systems.length > 0 ? (
             <>
               <button type="button" className="btn btn-primary" onClick={exportMd}>Export a report for my manager</button>

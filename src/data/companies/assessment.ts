@@ -69,7 +69,7 @@ export const SECTION_LEADS = {
   example: 'A fictional company, told from first contact to next steps, so you can see what the service looks like in practice.',
   process: 'Seven steps. Each one says who acts, what happens, what you prepare, how long it takes and what comes out. Open a step for the detail.',
   intake: 'The questionnaire is filled in once per AI system. These are all the questions, with the reason we ask each one.',
-  deliverables: 'The report has eight parts. Each is described here, and the next section shows what several of them look like.',
+  deliverables: 'The report has eight parts. Each is described here, and the sample report shows what several of them look like.',
   sample: 'Every figure below was produced by running a fictional company through the current Obligation Graph snapshot. The company is made up. The duties, dates and sources are the graph\'s own, and they are drafts. Read each frame together with its note.',
   price: 'The price depends on the size of the job, not on how many pages the report runs to.',
   coverage: 'This is the list of laws and standards the graph holds today, read from the data when the page loads.',
@@ -136,7 +136,7 @@ export const STEPS: ProcessStep[] = [
   },
   {
     id: 'intake', title: 'Intake', who: 'you',
-    what: 'You fill in a structured questionnaire for each AI system: purpose, users, markets, role, models and vendors, data types, decisions made and human oversight. The next section lists every question.',
+    what: 'You fill in a structured questionnaire for each AI system: purpose, users, markets, role, models and vendors, data types, decisions made and human oversight. The section "Exactly what we ask you" lists every question.',
     prepare: 'The people who know the product, usually a product owner and an engineer. Existing architecture notes or a vendor list help, but are not required.',
     duration: 'Typically about an hour or two per system, confirmed on the intro call.',
     output: 'A completed questionnaire for each system, and a short list of open points we clarify with you by message or call.',
