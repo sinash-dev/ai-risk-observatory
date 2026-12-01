@@ -29,14 +29,14 @@ const HOSTING = `${cap(DATA_HOSTING_NOTE)}.`;
 export const TRAIL = [{ label: 'For companies', to: '/for-companies' }, { label: 'Pricing' }];
 
 export const TOC: TocItem[] = [
-  { id: 'founding', label: 'Founding prices' },
   { id: 'offers', label: 'The three offers' },
+  { id: 'founding', label: 'Founding prices' },
   { id: 'compare', label: 'Compare' },
   { id: 'start', label: 'Where should I start?' },
   { id: 'moves', label: 'What moves a price' },
+  { id: 'payment', label: 'Payment and practicalities' },
   { id: 'quote', label: 'How a quote works' },
   { id: 'pilot', label: 'How an API pilot works' },
-  { id: 'payment', label: 'Payment and practicalities' },
   { id: 'faq', label: 'Questions' },
 ];
 
@@ -58,6 +58,7 @@ export const HERO: HeroContent = {
 
 export const FOUNDING_SECTION = {
   title: 'Founding prices',
+  appliesLabel: 'Applies to every price',
   lead: `${FOUNDING} They are the first prices we publish, not a rate card for ever.`,
   body: [
     'The assessment is available now. The AI Trust Kit and the Obligation Graph API are in early access: we onboard people personally, so there is no checkout and no sign-up button on this site. The prices below are what we are asking from the first customers of each offer. They may change for later customers.',
@@ -69,6 +70,13 @@ export const FOUNDING_SECTION = {
     { id: 'invoice', title: 'Invoice', body: `${PAYMENT} Nothing on this site takes a payment.`, icon: 'clipboard' },
     { id: 'from', title: '"From" means a starting point', body: 'A starting price is where we begin; the final price is in your written quote. The section on what moves a price says what changes it.', icon: 'chart' },
   ] as DeliverableItem[],
+};
+
+/** One link line under the FAQ; the questions that hold for every offer are grouped on the hub (O-04). */
+export const FAQ_COMMON = {
+  before: 'Questions that hold for every offer are grouped under',
+  label: 'Common to all offers',
+  to: '/for-companies#common-to-all-offers',
 };
 
 /* ---------- 2. Three price cards ---------- */

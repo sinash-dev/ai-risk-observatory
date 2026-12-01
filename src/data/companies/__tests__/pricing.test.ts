@@ -115,6 +115,19 @@ describe('pricing page', () => {
     expect(html).not.toMatch(/<a[^>]*>\s*<\/a>/);
     expect(html).not.toContain('!');
   });
+  it('puts the offers before the founding text and the payment text before the quote steps', () => {
+    expect(TOC.map((t) => t.id).slice(0, 2)).toEqual(['offers', 'founding']);
+    expect(html.indexOf('id="offers"')).toBeLessThan(html.indexOf('id="founding"'));
+    expect(html.indexOf('id="payment"')).toBeLessThan(html.indexOf('id="quote"'));
+  });
+  it('has "Applies to every price" with the four facts, and one link line under the FAQ', () => {
+    expect(html).toContain('Applies to every price');
+    for (const t of ['Euro', 'VAT', 'Invoice']) expect(html).toContain(t);
+    expect(html).toMatch(/href="[^"]*for-companies\/?#common-to-all-offers"/);
+  });
+  it('keeps every old anchor', () => {
+    for (const id of ['founding', 'offers', 'compare', 'start', 'moves', 'quote', 'pilot', 'payment', 'faq']) expect(html, id).toContain(`id="${id}"`);
+  });
   it('every section in the table of contents exists', () => {
     for (const t of TOC) expect(html, t.id).toContain(`id="${t.id}"`);
   });
