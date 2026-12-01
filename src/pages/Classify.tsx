@@ -22,6 +22,7 @@ import '../components/ui/tools.css';
 import './classify.css';
 
 const GraphObligations = lazy(() => import('../components/GraphObligations'));
+const VerdictStrip = lazy(() => import('./classify/VerdictStrip'));
 
 function encode(a: Answers) { try { return btoa(JSON.stringify(a)).replace(/=+$/, ''); } catch { return ''; } }
 function decode(s: string | null | undefined): Answers | null {
@@ -93,6 +94,11 @@ export default function Classify({ query }: PageProps) {
       <section className={`q-band res res-${eu.tone}`} aria-label="Verdict">
         <p className="label q-band-law">{eu.title}</p>
         <p className="q-verdict">{eu.id === 'eu' && <PyramidMini tier={tierOfCategory(result.eu)} />}<span>{eu.verdict}</span></p>
+        <LazyBoundary>
+          <Suspense fallback={<div className="vs-hold" aria-hidden="true" />}>
+            <VerdictStrip answers={a} verdict={eu.verdict} euFrom={eu.id === 'eu' ? result.euFrom : undefined} />
+          </Suspense>
+        </LazyBoundary>
         <p className="small q-band-note">Indicative, not legal advice.</p>
       </section>
       <div className="wiz-nav q-actions no-print">

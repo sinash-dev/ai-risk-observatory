@@ -63,4 +63,6 @@
 }
 @media print {
   .reg-work, .reg-summary { display: none; }
+  /* the page's own padding is an inline style; on paper the sheet must start at the top */
+  .reg-page { padding-block: 0 !important; }
 }
