@@ -35,6 +35,7 @@
 .home-door h3 { margin: 0; font-family: var(--serif); }
 .home-door p { flex: 1; margin: 0; }
 .home-door-cta { font-weight: 700; font-size: var(--fs-copy); }
+.home-door-ico { color: var(--accent); }
 @media (min-width: 860px) { .home-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* the map beside the open list: stacked on a phone (map, then list), two columns from 860 px */
