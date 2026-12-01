@@ -71,7 +71,7 @@ export function Grid({ topic, setTopic, fwHi }: { topic: string; setTopic: (t: s
                       onClick={() => { setCur([r, 0]); setTopic(t.id, true); }} onFocus={() => setCur([r, 0])} onKeyDown={(e) => onKey(e, r, 0)}
                       aria-current={rowOn ? 'true' : undefined} style={{ color: rowOn || shown?.t === t.id ? 'var(--accent)' : 'var(--ink2)' }}>
                       {rowOn && <motion.span layoutId="topic-row" className="row-bg" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
-                      <span style={{ position: 'relative' }}>{t.label}</span>
+                      <span className="cmp-rel">{t.label}</span>
                     </button>
                   </th>
                   {FRAMEWORKS.map((f, i) => {
@@ -102,7 +102,7 @@ export function Grid({ topic, setTopic, fwHi }: { topic: string; setTopic: (t: s
         {shown && hv ? (
           <>
             <div className="small"><b>{FW_BY_ID[shown.f].short}</b> <span className="muted">on</span> <b>{TOPICS.find((x) => x.id === shown.t)!.label}</b> · <span className="accent">{LEVEL[hv[0]]}</span></div>
-            <div className="muted small" style={{ marginTop: 4 }}>{hv[1]}</div>
+            <div className="muted small cmp-mt4">{hv[1]}</div>
             {sel && (
               <div className="cmp-side-actions">
                 <button type="button" className="btn btn-sm" onClick={() => setTopic(sel.t, true)}>Compare all frameworks on this topic</button>

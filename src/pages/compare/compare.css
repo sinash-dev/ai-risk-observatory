@@ -2,7 +2,7 @@
 
 /* three bars: filled = ink, empty = outline, so a level reads in greyscale */
 .cmp-bars { display: inline-flex; gap: 3px; align-items: flex-end; block-size: 18px; flex: none; }
-.cmp-bar { inline-size: 6px; border-radius: 2px; transform-origin: bottom; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cmp-bar { inline-size: 6px; border-radius: var(--radius-label); transform-origin: bottom; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .cmp-bar.is-on { background: var(--ink); box-shadow: none; }
 .cmp-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .cmp-legend-i { display: inline-flex; gap: var(--space-2); align-items: center; }
@@ -74,3 +74,18 @@
 @media print {
   .cmp-row { break-inside: avoid; }
 }
+
+/* Compare page: classes moved from inline styles */
+.cmp-pad { padding: 30px 0 44px; }
+.cmp-lead { margin-top: 6px; margin-bottom: 18px; }
+.cmp-card { margin-top: var(--space-4); padding: 20px 20px 18px; }
+.cmp-mt4 { margin-top: var(--space-1); }
+.cmp-mt6 { margin-top: 6px; }
+.cmp-mt8 { margin-top: var(--space-2); }
+.cmp-mt14 { margin-top: 14px; }
+.cmp-mt20 { margin-top: 20px; }
+.cmp-mt22 { margin-top: 22px; }
+.cmp-head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cmp-inherit { color: inherit; }
+.cmp-bars-row { display: flex; gap: 10px; align-items: center; }
+.cmp-rel { position: relative; }

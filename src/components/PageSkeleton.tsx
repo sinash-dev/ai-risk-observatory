@@ -5,7 +5,7 @@ export function PageSkeleton() {
       <div className="skel" style={{ width: 140, height: 14 }} />
       <div className="skel" style={{ width: '62%', height: 44, marginTop: 16 }} />
       <div className="skel" style={{ width: '48%', height: 18, marginTop: 14 }} />
-      <div className="skel" style={{ width: '100%', height: 420, marginTop: 34, borderRadius: 14 }} />
+      <div className="skel" style={{ width: '100%', height: 420, marginTop: 34, borderRadius: 'var(--radius-panel)' }} />
     </div>
   );
 }

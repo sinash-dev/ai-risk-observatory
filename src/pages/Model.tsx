@@ -64,7 +64,7 @@ function SafeguardNote({ lab, mit, lensFw }: { lab: LabDef; mit: Mitigation; len
         <span className="dim">Fixes: {fixes}</span>
       </span>
       {lensFw && (lensRefs.length
-        ? <span className="small" style={{ color: 'var(--good)' }}>{FW_BY_ID[lensFw].short}: {lensRefs.join(', ')}</span>
+        ? <span className="small mod-good">{FW_BY_ID[lensFw].short}: {lensRefs.join(', ')}</span>
         : <span className="dim small">Not required by {FW_BY_ID[lensFw].short}, still good practice</span>)}
     </span>
   );
@@ -266,7 +266,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           <div className="stack">
             <div>
               <h2 className="m-h">How it works</h2>
-              <p style={{ marginTop: 6 }}>{lab.primer}</p>
+              <p className="mod-mt6">{lab.primer}</p>
             </div>
             <div>
               <div className="label">Who is affected</div>
@@ -283,14 +283,14 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
               {lab.brief.kpi && <div className="memo-kpi">Target: {lab.brief.kpi}</div>}
             </div>
             <div className="card card-pad">
-              <h3 className="label" style={{ marginBottom: 10 }}>How each framework classifies this use</h3>
+              <h3 className="label mod-mb10">How each framework classifies this use</h3>
               <div id="fw-rows">{shownFw.map((fw) => {
                 const e = fwEntry(fw, lab.id);
                 const cat = FW_BY_ID[fw].cats.find((c) => c.id === e.cat)!;
                 return (
                   <button key={fw} className="fw-row" onClick={() => { if (lens !== 'all' && fw !== lens) setLens('all'); setTab(fw); document.getElementById('rules')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                    <span style={{ fontWeight: 600, fontSize: 'var(--fs-label)' }}>{FW_BY_ID[fw].short}</span>
-                    <span className="small" style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}><span className="swatch" style={{ background: cat.color, transform: 'translateY(1px)' }} />{e.status}</span>
+                    <span className="mod-fw">{FW_BY_ID[fw].short}</span>
+                    <span className="small mod-status"><span className="swatch mod-sw-shift" style={{ background: cat.color }} />{e.status}</span>
                   </button>
                 );
               })}</div>
@@ -299,7 +299,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
                   {allFw ? 'Show fewer frameworks' : `Show all ${orderedFw.length} frameworks`}
                 </button>
               )}
-              {lens !== 'all' && <p className="small" style={{ marginTop: 12 }}><b>{fwName(lens)}:</b> {fwEntry(lens, lab.id).summary}</p>}
+              {lens !== 'all' && <p className="small mod-mt12"><b>{fwName(lens)}:</b> {fwEntry(lens, lab.id).summary}</p>}
             </div>
           </div>
         </div>
@@ -307,7 +307,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
 
       <section className="wrap m-wrap section m-sec" id="simulation">
         <h2>Try it: what can go wrong</h2>
-        <p className="muted" style={{ marginTop: 8, maxWidth: 'var(--measure)' }}>
+        <p className="muted mod-measure">
           The dark panel is a small working simulation of this system. <b>Step 1:</b> switch on a problem from the list on the right and watch the results change. <b>Step 2:</b> switch on a safeguard and see whether it fixes the problem. Use <b>Share this setup</b> to send someone exactly what you see.
         </p>
         <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{say}</div>
@@ -320,27 +320,27 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           </div>
           <div className="stack">
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <div className="mod-between">
                 <h3>1. Problems</h3>
                 {(s.size > 0 || m.size > 0) && <button className="btn btn-sm" onClick={() => change(new Set(), new Set(), 'Simulation reset.')}>Reset</button>}
               </div>
-              <div className="stack" style={{ marginTop: 10 }}>
+              <div className="stack mod-mt10">
                 {lab.stressors.map((st) => {
                   const on = s.has(st.id);
                   const fixers = lab.mitigations.filter((x) => x.counters.includes(st.id));
                   const handled = on && isCountered(lab, st.id, m);
                   const kind = <span className="kind"><KindIcon kind={st.kind} />{KIND_LABEL[st.kind]}{lens === 'owasp' && st.codes?.length ? <>{st.codes.map((c) => <code key={c} className="ref-chip">{c}</code>)}</> : null}</span>;
                   const note = !on ? kind
-                    : st.unmitigable && !handled ? <span style={{ color: 'var(--bad)' }}>No safeguard makes this acceptable here. The only option is not to deploy it.</span>
-                    : handled ? <span style={{ color: 'var(--good)' }}>{st.unmitigable ? 'Removed: the use has been dropped' : 'Handled by a safeguard'}</span>
-                    : <span style={{ color: 'var(--bad)' }}>Not handled. Try: {fixers.map((f) => f.label).join(' or ')}</span>;
-                  return <Toggle key={st.id} kind="problem" on={on} title={st.label} desc={st.desc} onClick={() => flipProblem(st)} note={<>{on && kind}{on ? <span style={{ display: 'block', marginTop: 4 }}>{note}</span> : note}</>} />;
+                    : st.unmitigable && !handled ? <span className="mod-bad">No safeguard makes this acceptable here. The only option is not to deploy it.</span>
+                    : handled ? <span className="mod-good">{st.unmitigable ? 'Removed: the use has been dropped' : 'Handled by a safeguard'}</span>
+                    : <span className="mod-bad">Not handled. Try: {fixers.map((f) => f.label).join(' or ')}</span>;
+                  return <Toggle key={st.id} kind="problem" on={on} title={st.label} desc={st.desc} onClick={() => flipProblem(st)} note={<>{on && kind}{on ? <span className="mod-block-t">{note}</span> : note}</>} />;
                 })}
               </div>
             </div>
             <div>
               <h3>2. Safeguards</h3>
-              <div className="stack" style={{ marginTop: 10 }}>
+              <div className="stack mod-mt10">
                 {lab.mitigations.map((mit) => {
                   const inLens = !lensFw || fwEntry(lensFw, lab.id).reqs.some((r) => r[2]?.includes(mit.id));
                   return (
@@ -367,13 +367,13 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           <div className="card card-pad" data-testid="sim-summary">
             <h3>What this means</h3>
             {active.length === 0 ? (
-              <p className="muted" style={{ marginTop: 8 }}>No problems switched on yet. The system is running as designed. Switch on a problem to see its effect.</p>
+              <p className="muted mod-mt8">No problems switched on yet. The system is running as designed. Switch on a problem to see its effect.</p>
             ) : (
-              <ul style={{ margin: '10px 0 0', paddingInlineStart: 18 }}>
+              <ul className="mod-ul">
                 {active.map((st) => (
-                  <li key={st.id} style={{ marginBottom: 10 }}>
-                    <b>{st.label}</b>: {live(st.id) ? <span style={{ color: 'var(--bad)' }}>not handled.</span> : <span style={{ color: 'var(--good)' }}>handled.</span>}
-                    {live(st.id) && <div className="muted small" style={{ marginTop: 2 }}>What this looks like in practice: “{st.headline}”</div>}
+                  <li key={st.id} className="mod-li">
+                    <b>{st.label}</b>: {live(st.id) ? <span className="mod-bad">not handled.</span> : <span className="mod-good">handled.</span>}
+                    {live(st.id) && <div className="muted small mod-mt2">What this looks like in practice: “{st.headline}”</div>}
                   </li>
                 ))}
               </ul>
@@ -387,7 +387,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           <div className="card card-pad">
             <h3>Risk level</h3>
             <RiskRows scores={scores} base={base} relevant={relevant} />
-            <p className="dim small" style={{ marginTop: 10 }}>Tick: the system as designed. Faded rows: harms this example does not mainly involve. An indicative score for teaching, not a formal assessment.</p>
+            <p className="dim small mod-mt10">Tick: the system as designed. Faded rows: harms this example does not mainly involve. An indicative score for teaching, not a formal assessment.</p>
           </div>
           <div className="card card-pad">
             <h3>The trade-off</h3>
@@ -401,7 +401,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         <h2>How the rules apply</h2>
         {lens === 'all' ? (
           <>
-            <p className="muted" style={{ marginTop: 8, maxWidth: 'var(--measure)' }}>Each framework looks at this system differently. Pick one to see how it classifies the use, what it requires, and whether the safeguards you switched on meet it.</p>
+            <p className="muted mod-measure">Each framework looks at this system differently. Pick one to see how it classifies the use, what it requires, and whether the safeguards you switched on meet it.</p>
             <Tabs
               label="Frameworks"
               className="m-tabs"
@@ -413,8 +413,8 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           </>
         ) : (
           <>
-            <p className="muted" style={{ marginTop: 8 }}>Showing {fwName(lens)} only. <a href="#" onClick={(ev) => { ev.preventDefault(); setLens('all'); }}>Show all frameworks</a></p>
-            <div className="m-panel" style={{ marginTop: 18 }}>
+            <p className="muted mod-mt8">Showing {fwName(lens)} only. <a href="#" onClick={(ev) => { ev.preventDefault(); setLens('all'); }}>Show all frameworks</a></p>
+            <div className="m-panel mod-mt18">
               <FrameworkBlock key={curTab} lab={lab} fw={curTab} m={m} />
             </div>
           </>
@@ -425,7 +425,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         <div className="m-two m-two--top">
           <section id="checklist" className="m-col">
             <h2 className="m-h">Before go-live</h2>
-            <p className="muted" style={{ margin: '8px 0 16px' }}>What a careful team would check before switching this system on.</p>
+            <p className="muted mod-margin">What a careful team would check before switching this system on.</p>
             <Checklist lab={lab} />
             {lab.discuss && lab.discuss.length > 0 && (
               <details className="discuss m-discuss">
@@ -454,13 +454,13 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           {prev ? (
             <a className="card lift pn" href={url(`/model/${prev.id}`)} style={{ borderColor: alpha(TIER_BY_ID[prev.tier].color, 0.33) }}>
               <span className="dim small">← Previous</span>
-              <span className="pn-row"><span className="u-glyph" style={{ borderColor: TIER_BY_ID[prev.tier].color, color: TIER_BY_ID[prev.tier].color }}>{prev.glyph}</span><span><b>{SHORT_NAME[prev.id]}</b><span className="muted small" style={{ display: 'block' }}>{prev.app}</span></span></span>
+              <span className="pn-row"><span className="u-glyph" style={{ borderColor: TIER_BY_ID[prev.tier].color, color: TIER_BY_ID[prev.tier].color }}>{prev.glyph}</span><span><b>{SHORT_NAME[prev.id]}</b><span className="muted small mod-block">{prev.app}</span></span></span>
             </a>
           ) : <span />}
           {next && (
             <a className="card lift pn next" href={url(`/model/${next.id}`)} style={{ borderColor: alpha(TIER_BY_ID[next.tier].color, 0.33) }}>
               <span className="dim small">Next →</span>
-              <span className="pn-row"><span className="u-glyph" style={{ borderColor: TIER_BY_ID[next.tier].color, color: TIER_BY_ID[next.tier].color }}>{next.glyph}</span><span><b>{SHORT_NAME[next.id]}</b><span className="muted small" style={{ display: 'block' }}>{next.app}</span></span></span>
+              <span className="pn-row"><span className="u-glyph" style={{ borderColor: TIER_BY_ID[next.tier].color, color: TIER_BY_ID[next.tier].color }}>{next.glyph}</span><span><b>{SHORT_NAME[next.id]}</b><span className="muted small mod-block">{next.app}</span></span></span>
             </a>
           )}
         </nav>

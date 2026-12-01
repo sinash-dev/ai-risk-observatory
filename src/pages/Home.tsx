@@ -108,26 +108,26 @@ function Orbit() {
           const r = (on ? 24 : 19) * s;
           const showLabel = labelled.has(l.id);
           return (
-            <g key={l.id} style={{ cursor: 'pointer' }} opacity={on ? 1 : 0.38 + p.depth * 0.62} onMouseEnter={() => setHover(l.id)} onMouseLeave={() => setHover(null)} onClick={() => go(`/model/${l.id}`)}>
+            <g key={l.id} className="home-pointer" opacity={on ? 1 : 0.38 + p.depth * 0.62} onMouseEnter={() => setHover(l.id)} onMouseLeave={() => setHover(null)} onClick={() => go(`/model/${l.id}`)}>
               <ellipse cx={p.x} cy={p.y + r + 6} rx={r * 0.9} ry={r * 0.22} fill="#000" opacity={0.35 * p.depth} filter="url(#soft)" />
               <circle cx={p.x} cy={p.y} r={r} fill="#14171c" stroke={c} strokeWidth={on ? 2.6 : 1.8} />
               <circle cx={p.x} cy={p.y} r={r} fill={c} opacity={lens === 'all' ? 0.08 : 0.28} />
               <circle cx={p.x - r * 0.3} cy={p.y - r * 0.35} r={r * 0.35} fill="#fff" opacity=".06" />
-              <text x={p.x} y={p.y + 4 * s} textAnchor="middle" fontSize={11.5 * s} fontWeight={700} fill={c} fontFamily="'Source Serif 4 Variable', Georgia, serif" style={{ pointerEvents: 'none' }}>{l.glyph}</text>
-              {showLabel && <text x={p.x} y={p.y + r + 4 + 11 * s * lk} textAnchor="middle" fontSize={12 * s * lk} fill="var(--ink2)" stroke="#0c0e11" strokeWidth={4 * lk} style={{ paintOrder: 'stroke', pointerEvents: 'none' }}>{SHORT_NAME[l.id]}</text>}
+              <text x={p.x} y={p.y + 4 * s} textAnchor="middle" fontSize={11.5 * s} fontWeight={700} fill={c} fontFamily="'Source Serif 4 Variable', Georgia, serif" className="home-noevents">{l.glyph}</text>
+              {showLabel && <text x={p.x} y={p.y + r + 4 + 11 * s * lk} textAnchor="middle" fontSize={12 * s * lk} fill="var(--ink2)" stroke="#0c0e11" strokeWidth={4 * lk} className="home-label">{SHORT_NAME[l.id]}</text>}
             </g>
           );
         })}
       </svg>
       {hl && (
-        <div className="tooltip" style={{ left: `min(calc(${(hl.p.x / W) * 100}% + 28px), calc(100% - 280px))`, top: `${(hl.p.y / H) * 100}%`, transform: 'translateY(-50%)' }}>
-          <div style={{ fontWeight: 700 }}>{hl.l.model}</div>
+        <div className="tooltip home-tip" style={{ left: `min(calc(${(hl.p.x / W) * 100}% + 28px), calc(100% - 280px))`, top: `${(hl.p.y / H) * 100}%` }}>
+          <div className="home-bold">{hl.l.model}</div>
           <div className="muted small">Example: {hl.l.app}</div>
-          <div className="small" style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'baseline' }}><span className="swatch" style={{ background: colourFor(hl.l, lens).c }} />{colourFor(hl.l, lens).status}</div>
-          <div className="dim small" style={{ marginTop: 6 }}>Click to open the simulation</div>
+          <div className="small home-status"><span className="swatch" style={{ background: colourFor(hl.l, lens).c }} />{colourFor(hl.l, lens).status}</div>
+          <div className="dim small home-mt6">Click to open the simulation</div>
         </div>
       )}
-      <div className="dim small orbit-hint" style={{ textAlign: 'center', marginTop: -8 }}>Hover a model to pause. Move your mouse up or down to tilt the view.</div>
+      <div className="dim small orbit-hint home-hint">Hover a model to pause. Move your mouse up or down to tilt the view.</div>
     </div>
   );
 }

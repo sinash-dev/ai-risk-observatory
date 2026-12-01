@@ -11,6 +11,7 @@ import { GLOSSARY } from '../data/glossary';
 import { FRAMEWORKS } from '../data/frameworks';
 import { RISKS, TIERS } from '../data/risks';
 import { SHORT_NAME } from '../data/shortNames';
+import './Basics.css';
 
 const PIPE = [
   { t: 'Data', d: 'Past examples, e.g. 10 years of loan applications and whether each was repaid' },
@@ -44,8 +45,8 @@ function Pipeline() {
   const path = 'M95,85 L295,85 L495,85 L695,85 L895,85';
   return (
     <div>
-      <div className="scroll-x" tabIndex={0} role="region" aria-label="Pipeline diagram, scrolls sideways" style={{ marginTop: 24 }}>
-        <div style={{ minWidth: 760 }}>
+      <div className="scroll-x bas-mt24" tabIndex={0} role="region" aria-label="Pipeline diagram, scrolls sideways">
+        <div className="bas-minw">
           <svg viewBox="0 0 1000 170" className="viz-svg" role="img" aria-label={`Data, training, model, prediction, decision${stage ? `. Risk from the ${row?.s.toLowerCase()} stage enters at ${PIPE[hot].t.toLowerCase()}.` : ''}`}>
             <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" /></marker></defs>
             {PIPE.map((p, i) => {
@@ -53,16 +54,16 @@ function Pipeline() {
               const on = i === hot;
               return (
                 <g key={p.t}>
-                  <rect x={x} y={10} width={170} height={150} rx={12} fill={on ? 'rgba(224,113,107,.1)' : 'var(--paper)'} stroke={on ? SEV.severe : 'var(--line2)'} strokeWidth={on ? 2 : 1} style={{ transition: 'all .3s' }} />
+                  <rect x={x} y={10} width={170} height={150} rx={12} fill={on ? 'rgba(224,113,107,.1)' : 'var(--paper)'} stroke={on ? SEV.severe : 'var(--line2)'} strokeWidth={on ? 2 : 1} className="bas-rect" />
                   {on && !still && (
                     <rect x={x} y={10} width={170} height={150} rx={12} fill="none" stroke="#e0716b" strokeWidth="2">
                       <animate attributeName="opacity" values="0.9;0;0.9" dur="1.6s" repeatCount="indefinite" />
                       <animate attributeName="stroke-width" values="2;10;2" dur="1.6s" repeatCount="indefinite" />
                     </rect>
                   )}
-                  <text x={x + 14} y={38} fontSize="17" fontWeight={600} fill="var(--ink)" style={{ fontFamily: 'var(--serif)' }}>{i + 1}. {p.t}</text>
+                  <text x={x + 14} y={38} fontSize="17" fontWeight={600} fill="var(--ink)" className="bas-serif">{i + 1}. {p.t}</text>
                   <foreignObject x={x + 12} y={50} width={148} height={105}>
-                    <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--muted)', lineHeight: 1.4, fontFamily: 'Manrope Variable, Manrope, sans-serif' }}>{p.d}</div>
+                    <div className="bas-pdesc">{p.d}</div>
                   </foreignObject>
                   {i < PIPE.length - 1 && <line x1={x + 172} y1={85} x2={x + 198} y2={85} stroke="var(--accent)" strokeWidth="2" strokeDasharray="4 4" markerEnd="url(#arr)" />}
                 </g>
@@ -91,9 +92,9 @@ function Pipeline() {
       <AnimatePresence mode="wait">
         {stage && row && (
           <motion.div key={stage} className="card card-pad stage-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} aria-live="polite">
-            <div className="grid2" style={{ gap: 20 }}>
+            <div className="grid2 bas-gap20">
               <div className="stack">
-                <div className="label" style={{ color: '#e0716b' }}>{row.s} stage · enters at “{PIPE[hot].t}”</div>
+                <div className="label bas-sev">{row.s} stage · enters at “{PIPE[hot].t}”</div>
                 <p>{row.what}</p>
                 <p className="muted small"><b>Example:</b> {row.ex}</p>
                 <p className="small"><b>Typical safeguard:</b> {row.fix}</p>
@@ -140,7 +141,7 @@ export function Basics() {
     <div className="with-rail">
       <Toc items={BASICS_TOC} />
       <div className="rail-main">
-      <section className="wrap" style={{ padding: '30px 0 10px' }}>
+      <section className="wrap bas-sec-pad">
         <div className="narrow stack">
           <Breadcrumbs trail={[{ label: 'Learn' }, { label: 'The basics' }]} />
           <h1>The basics</h1>
@@ -162,12 +163,12 @@ export function Basics() {
           <h2>2. Four families of AI</h2>
           <p>This site groups models into four families. Moving from the first to the last, systems become more capable and more independent. They also fail in more ways, because the risks of the earlier families do not go away: a biased score becomes a biased decision, and then a biased action taken without anyone checking.</p>
         </div>
-        <div className="grid2" style={{ marginTop: 20 }}>
+        <div className="grid2 bas-mt20">
           {TIERS.map((t) => (
             <div key={t.id} className="card card-pad" style={{ borderInlineStart: `4px solid ${t.color}` }}>
               <h3>{t.label}</h3>
-              <p className="muted" style={{ marginTop: 6 }}>{t.tagline}</p>
-              <p className="small" style={{ marginTop: 10 }}>
+              <p className="muted bas-mt6">{t.tagline}</p>
+              <p className="small bas-mt10">
                 Examples: {LABS.filter((l) => l.tier === t.id).map((l, i) => <span key={l.id}>{i ? ', ' : ''}<a href={url(`/model/${l.id}`)}>{SHORT_NAME[l.id]}</a></span>)}
               </p>
             </div>
@@ -180,17 +181,17 @@ export function Basics() {
           <h2>3. Where things go wrong</h2>
           <p>Risk can enter at every stage of a system’s life. Each safeguard in the simulations is tagged to one of these stages.</p>
         </div>
-        <div className="card" tabIndex={0} role="region" aria-label="Risk stages table, scrolls sideways" style={{ marginTop: 20, overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-copy)', minWidth: 760 }}>
+        <div className="card bas-card-scroll" tabIndex={0} role="region" aria-label="Risk stages table, scrolls sideways">
+          <table className="bas-table">
             <caption className="sr-only">Risk stages: what goes wrong at each stage, an example, and a typical safeguard</caption>
-            <thead><tr style={{ textAlign: 'start' }}>{['Stage', 'What goes wrong', 'Example', 'Typical safeguard'].map((h) => <th key={h} scope="col" className="label" style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
+            <thead><tr className="bas-tr-start">{['Stage', 'What goes wrong', 'Example', 'Typical safeguard'].map((h) => <th key={h} scope="col" className="label bas-th">{h}</th>)}</tr></thead>
             <tbody>
               {STAGE_ROWS.map((r) => (
                 <tr key={r.s}>
-                  <th scope="row" style={{ padding: '12px 16px', borderTop: '1px solid var(--line)', fontWeight: 600, textAlign: 'start' }}>{r.s}</th>
-                  <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }}>{r.what}</td>
-                  <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }} className="muted">{r.ex}</td>
-                  <td style={{ padding: '12px 16px', borderTop: '1px solid var(--line)' }}>{r.fix}</td>
+                  <th scope="row" className="bas-th-row">{r.s}</th>
+                  <td className="bas-td">{r.what}</td>
+                  <td className="bas-td muted">{r.ex}</td>
+                  <td className="bas-td">{r.fix}</td>
                 </tr>
               ))}
             </tbody>
@@ -203,10 +204,10 @@ export function Basics() {
           <h2>4. Eight kinds of harm</h2>
           <p>Different frameworks use different words, but they describe roughly the same harms. This site uses these eight, and each example shows which ones it touches.</p>
         </div>
-        <div className="grid2" style={{ marginTop: 20 }}>
+        <div className="grid2 bas-mt20">
           {RISKS.map((r) => (
-            <div key={r.key} style={{ display: 'grid', gridTemplateColumns: '12px 1fr', gap: 12 }}>
-              <span className="swatch" style={{ background: r.color, marginTop: 7 }} />
+            <div key={r.key} className="bas-legend-row">
+              <span className="swatch bas-sw" style={{ background: r.color }} />
               <div><b>{r.label}</b><p className="muted small">{r.desc}</p></div>
             </div>
           ))}
@@ -219,12 +220,12 @@ export function Basics() {
           <p><b>Laws</b> such as the EU AI Act and GDPR are binding where they apply and come with penalties. The EU AI Act sorts uses into categories such as <Term id="high-risk">high-risk</Term>. <b>Frameworks and standards</b> such as the NIST AI RMF and ISO/IEC 42001 are voluntary, but they describe recognised good practice, and ISO/IEC 42001 can be certified. <b>Security guides</b> such as the OWASP lists describe how attackers actually break AI systems.</p>
           <p>They ask different questions. The EU AI Act and Korea’s AI Basic Act ask <i>what is this used for?</i> China’s rules ask <i>what kind of service is offered to the public?</i> Singapore asks <i>how much should a human be involved?</i> GDPR asks <i>whose data is this?</i> NIST asks <i>which qualities of a trustworthy system are at stake?</i> ISO asks <i>is the organisation managing AI consistently?</i> OWASP asks <i>how could someone attack it?</i></p>
         </div>
-        <div className="grid3" style={{ marginTop: 20 }}>
+        <div className="grid3 bas-mt20">
           {FRAMEWORKS.map((f) => (
-            <a key={f.id} href={url(`/rules/${f.id}`)} className="card card-pad lift" style={{ color: 'inherit', display: 'block' }}>
+            <a key={f.id} href={url(`/rules/${f.id}`)} className="card card-pad lift bas-card-link">
               <div className="label">{f.type}</div>
-              <h3 style={{ marginTop: 4 }}>{f.short}</h3>
-              <p className="muted small" style={{ marginTop: 6 }}>{f.approach.split('. ')[0]}.</p>
+              <h3 className="bas-mt4">{f.short}</h3>
+              <p className="muted small bas-mt6">{f.approach.split('. ')[0]}.</p>
             </a>
           ))}
         </div>
@@ -234,7 +235,7 @@ export function Basics() {
         <div className="narrow stack">
           <h2>6. How to use an example page</h2>
           <p>To start with your own AI systems, <a href={url('/register')}>add your first AI system to the register</a>. It asks the classification questions and shows what to do. The steps below explain how to read one of the worked examples.</p>
-          <ol style={{ paddingInlineStart: 20, margin: 0 }} className="stack">
+          <ol className="stack bas-ol">
             <li><b>Pick an example</b> from the <a href={url('/')}>overview</a>. Each one pairs a model with a realistic use.</li>
             <li><b>Read the situation.</b> It explains what the organisation wants and who is affected.</li>
             <li><b>Switch on a problem</b> in the simulation and watch what changes. Problems are labelled as design choices, real-world changes or attacks.</li>
@@ -251,7 +252,7 @@ export function Basics() {
           <h2>Running a 60-minute workshop</h2>
           <p>A format for mixed groups of managers, lawyers and engineers. You need a screen and, ideally, laptops in small groups. The <a href={url('/workshop')}>workshop slides</a> have the same plan with learning objectives and notes for the facilitator.</p>
         </div>
-        <div className="grid3" style={{ marginTop: 20 }}>
+        <div className="grid3 bas-mt20">
           {([
             ['0–10 min', 'Warm-up', 'Open the home page. Ask the group to place three AI systems they use at work on the rings. Read section 2 of this page together.', null],
             ['10–25 min', 'Break and fix', 'In groups, open Credit scoring with the postcode problem already on. Watch approvals change, then find the safeguard. Each group reports one surprise.', { to: '/model/credit?p=zip', l: 'Open the credit scenario' }],
@@ -262,9 +263,9 @@ export function Basics() {
           ] as [string, string, string, { to: string; l: string } | null][]).map(([time, t, d, link]) => (
             <div key={t} className="card card-pad">
               <div className="mono accent small">{time}</div>
-              <h3 style={{ marginTop: 4 }}>{t}</h3>
-              <p className="muted small" style={{ marginTop: 6 }}>{d}</p>
-              {link && <p className="small" style={{ marginTop: 8 }}><a href={url(link.to)}>{link.l} →</a></p>}
+              <h3 className="bas-mt4">{t}</h3>
+              <p className="muted small bas-mt6">{d}</p>
+              {link && <p className="small bas-mt8"><a href={url(link.to)}>{link.l} →</a></p>}
             </div>
           ))}
         </div>
@@ -272,10 +273,10 @@ export function Basics() {
 
       <section className="wrap section" id="m7">
         <h2>7. Glossary</h2>
-        <p className="muted" style={{ marginTop: 6 }}>A few of the terms used most. The full <a href={url('/glossary')}>glossary</a> has {GLOSSARY.length}.</p>
-        <div className="grid2" style={{ marginTop: 18 }}>
+        <p className="muted bas-mt6">A few of the terms used most. The full <a href={url('/glossary')}>glossary</a> has {GLOSSARY.length}.</p>
+        <div className="grid2 bas-mt18">
           {GLOSSARY.filter((g) => BASIC_TERMS.includes(g.id)).map((g) => (
-            <div key={g.id}><b><a href={url(`/glossary#${g.id}`)} style={{ color: 'inherit' }}>{g.term}</a></b><p className="muted small" style={{ marginTop: 2 }}>{g.def}</p></div>
+            <div key={g.id}><b><a href={url(`/glossary#${g.id}`)} className="bas-inherit">{g.term}</a></b><p className="muted small bas-mt2">{g.def}</p></div>
           ))}
         </div>
       </section>
