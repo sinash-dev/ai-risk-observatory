@@ -17,6 +17,7 @@ import { PairedRows } from './compare/PairedRows';
 import { LEVEL } from './compare/logic';
 import { gridPng } from './compare/png';
 import './compare/compare.css';
+import { Icon } from '../components/companies/icons';
 
 export { moveCell } from './compare/StrengthGrid';
 
@@ -77,7 +78,7 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
           <>
             <h2 className="cmp-mt22">{t.label}</h2>
             <p className="muted cmp-mt6">{t.q}</p>
-            {lab && <p className="small cmp-mt8">See this topic in a model: <a href={url(`/model/${lab.id}`)}>{lab.model}: {lab.app} →</a></p>}
+            {lab && <p className="small cmp-mt8">See this topic in a model: <a href={url(`/model/${lab.id}`)}>{lab.model}: {lab.app}<Icon name="arrow" size={16} className="ico-end" /></a></p>}
             <div className="grid2 cmp-mt20">
               <AnimatePresence mode="popLayout">
                 {rows.map(({ f, cell }, i) => (
@@ -87,7 +88,7 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
                       <span className="cmp-bars-row"><span className="dim small">{LEVEL[cell[0]]}</span><Bars lv={cell[0]} /></span>
                     </div>
                     <p className="muted small cmp-mt8">{cell[1]}</p>
-                    {lab && <p className="small cmp-mt8"><a href={url(`/model/${lab.id}`)} onClick={() => setLens(f.id)}>See {lowerFirst(lab.app)} through {f.short} →</a></p>}
+                    {lab && <p className="small cmp-mt8"><a href={url(`/model/${lab.id}`)} onClick={() => setLens(f.id)}>See {lowerFirst(lab.app)} through {f.short}<Icon name="arrow" size={16} className="ico-end" /></a></p>}
                   </motion.div>
                 ))}
               </AnimatePresence>

@@ -6,6 +6,7 @@ import { useInView, url } from '../../lib/util';
 import { Bars } from './Bars';
 import { LEVEL } from './logic';
 import './compare.css';
+import { Icon } from '../../components/companies/icons';
 
 /** Where an arrow key moves inside the grid: column 0 holds the topic names, columns 1..cols the frameworks. Null when the key does nothing. */
 export function moveCell(key: string, r: number, c: number, rows: number, cols: number, ctrl = false, rtl = false): [number, number] | null {
@@ -106,7 +107,7 @@ export function Grid({ topic, setTopic, fwHi }: { topic: string; setTopic: (t: s
             {sel && (
               <div className="cmp-side-actions">
                 <button type="button" className="btn btn-sm" onClick={() => setTopic(sel.t, true)}>Compare all frameworks on this topic</button>
-                <a className="small" href={url(`/rules/${sel.f}`)}>Read the guide to {FW_BY_ID[sel.f].short} →</a>
+                <a className="small" href={url(`/rules/${sel.f}`)}>Read the guide to {FW_BY_ID[sel.f].short}<Icon name="arrow" size={16} className="ico-end" /></a>
                 <button type="button" className="btn btn-sm cmp-close" onClick={() => setSel(null)}>Close</button>
               </div>
             )}
