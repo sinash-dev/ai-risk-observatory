@@ -2,23 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { FRAMEWORKS } from '../../data/frameworks';
 import { frameworkToc } from '../Frameworks';
 
-describe('guide contents (T-15)', () => {
-  it('has at most 10 items and no truncated label for every guide', () => {
+describe('guide contents (T-15, G-01)', () => {
+  it('has at most 7 items and no truncated label for every guide', () => {
     for (const f of FRAMEWORKS) {
       const toc = frameworkToc(f);
-      expect(toc.length, f.id).toBeLessThanOrEqual(10);
+      expect(toc.length, f.id).toBeGreaterThan(0);
+      expect(toc.length, f.id).toBeLessThanOrEqual(7);
       for (const t of toc) expect(t.label, f.id).not.toMatch(/…|\.\.\./);
     }
   });
-  it('lists an extra section by its full title when there is room', () => {
-    const f = FRAMEWORKS.find((x) => (x.extras?.length ?? 0) === 1);
-    if (!f) return;
-    expect(frameworkToc(f).some((t) => t.label === f.extras![0].title)).toBe(true);
+  it('lists the seven questions in order for the EU guide', () => {
+    const eu = FRAMEWORKS.find((x) => x.id === 'eu')!;
+    expect(frameworkToc(eu).map((t) => t.label)).toEqual([
+      'Does it apply to me?', 'Which level am I in?', 'What must I do?', 'By when?', 'Who checks, and the fines', 'See it in an example', 'More detail',
+    ]);
   });
-  it('every extra section stays reachable: listed itself or through the first one', () => {
+  it('every item has its own anchor id', () => {
     for (const f of FRAMEWORKS) {
       const ids = frameworkToc(f).map((t) => t.id);
-      if ((f.extras?.length ?? 0) > 0) expect(ids, f.id).toContain('more-0');
+      expect(new Set(ids).size, f.id).toBe(ids.length);
     }
   });
 });

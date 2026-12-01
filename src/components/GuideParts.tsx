@@ -1,5 +1,4 @@
-/** Framework guide pieces: bindingness meter, myth flip cards, sortable examples table. */
-import { motion } from 'framer-motion';
+/** Framework guide pieces: bindingness meter and the sortable examples table. */
 import { useMemo, useState } from 'react';
 import type { Framework } from '../data/frameworks';
 import { LABS, fwEntry } from '../data/labs';
@@ -12,30 +11,9 @@ export function BindMeter({ n, binding }: { n: 0 | 1 | 2 | 3; binding: string })
   return (
     <div className="bind" role="img" aria-label={`How binding: ${n} of 3. ${binding}`}>
       <span className="bind-segs" aria-hidden>
-        {[1, 2, 3].map((i) => <motion.i key={i} className={i <= n ? 'on' : ''} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.15 * i, duration: 0.3 }} />)}
+        {[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}
       </span>
       <span className="small muted">{BIND_LABEL[n]}</span>
-    </div>
-  );
-}
-
-export function MythCard({ myth, fact }: { myth: string; fact: string }) {
-  const [flipped, setFlipped] = useState(false);
-  return (
-    <div className={`flip ${flipped ? 'on' : ''}`}>
-      <button className="flip-inner" aria-expanded={flipped} onClick={() => setFlipped((f) => !f)}>
-        <span className="flip-face flip-front" aria-hidden={flipped}>
-          <span className="label" style={{ color: '#e0716b' }}>Myth</span>
-          <span className="flip-text">“{myth}”</span>
-          <span className="flip-hint small">Show the facts ↻</span>
-        </span>
-        <span className="flip-face flip-back" aria-hidden={!flipped}>
-          <span className="label accent">Fact</span>
-          <span className="flip-text small">{fact}</span>
-          <span className="flip-hint small">Back to the myth ↺</span>
-        </span>
-      </button>
-      <span className="sr-only" aria-live="polite">{flipped ? `Fact: ${fact}` : ''}</span>
     </div>
   );
 }
@@ -91,4 +69,13 @@ export function ExamplesTable({ f }: { f: Framework }) {
       <p className="dim small" style={{ marginTop: 8 }}>Opening an example from this table switches the site’s view to {f.short}.</p>
     </div>
   );
+}
+
+/** The examples in the table's first order (by classification, then name): the first `n` for the visible part of the guide. */
+export function firstExamples(f: Framework, n = 3) {
+  const catIdx = (id: string) => f.cats.findIndex((c) => c.id === id);
+  return LABS.map((l) => ({ l, e: fwEntry(f.id, l.id) }))
+    .sort((a, b) => (String(catIdx(a.e.cat)).padStart(2, '0') + a.l.app).localeCompare(String(catIdx(b.e.cat)).padStart(2, '0') + b.l.app))
+    .slice(0, n)
+    .map(({ l, e }) => ({ l, e, cat: f.cats.find((c) => c.id === e.cat)! }));
 }
