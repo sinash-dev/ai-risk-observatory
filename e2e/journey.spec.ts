@@ -67,13 +67,13 @@ test('navigation: register at the top, Examples label, lens only where it works'
   await expect(page.getByRole('link', { name: 'Compare frameworks side by side' })).toBeVisible();
 });
 
-test('start: five steps in one row at 1280 px', async ({ page }, info) => {
+test('start: five steps as rows, in order, at 1280 px', async ({ page }, info) => {
   desktopOnly(info.project.name);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE + 'start/');
   const tops = await page.locator('.start-main .start-steps > li').evaluateAll((li) => li.map((l) => Math.round(l.getBoundingClientRect().top)));
   expect(tops).toHaveLength(5);
-  expect(new Set(tops).size).toBe(1);
+  expect(tops).toEqual([...new Set(tops)].sort((a, b) => a - b));
 });
 
 test('tour: no pill on arrival; the Start page button opens it on the home page', async ({ page }) => {
