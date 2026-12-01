@@ -4,6 +4,7 @@ import type { Framework } from '../data/frameworks';
 import { LABS, fwEntry } from '../data/labs';
 import { setLens } from '../lib/lens';
 import { url } from '../lib/util';
+import { Icon } from './companies/icons';
 
 const BIND_LABEL = ['Voluntary', 'Voluntary, with some binding parts', 'Partly binding', 'Binding law'];
 
@@ -32,7 +33,7 @@ export function ExamplesTable({ f }: { f: Framework }) {
   const th = (k: SortKey, label: string) => (
     <th scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
       <button className="th-btn" onClick={() => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : 1 }))}>
-        {label} <span aria-hidden>{sort.k === k ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span>
+        {label}<Icon name={sort.k === k ? (sort.dir === 1 ? 'sortUp' : 'sortDown') : 'sort'} size={16} className="ico-end" />
       </button>
     </th>
   );

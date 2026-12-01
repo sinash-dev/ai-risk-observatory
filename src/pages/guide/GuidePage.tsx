@@ -29,6 +29,7 @@ import { bracketOf } from '../../components/ui/ladderLogic';
 import { PhaseSteps } from './PhaseSteps';
 import { extraSlot, guideSlots, guideToc, nextDates, splitRef, type DateRow, type SlotId } from './guideModel';
 import './guide.css';
+import { Icon } from '../../components/companies/icons';
 
 type Extra = NonNullable<Framework['extras']>[number];
 
@@ -300,7 +301,7 @@ export function FrameworkPage({ id }: { id: string }) {
                     <div className="g-block" id="sources">
                       <h3>Official sources</h3>
                       <ul className="g-sources">
-                        {f.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a></li>)}
+                        {f.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}<Icon name="external" size={16} className="ico-end" /></a></li>)}
                       </ul>
                     </div>
                   )}
