@@ -39,6 +39,7 @@ test('nothing fixed covers the hero buttons on a phone', async ({ page }) => {
 
 async function headerOverflow(page: Page, path: string) {
   await page.goto(BASE + path);
+  await page.locator('main h1').waitFor();
   return page.evaluate(() => { const h = document.querySelector('.header-in')!; return h.scrollWidth - h.clientWidth; });
 }
 

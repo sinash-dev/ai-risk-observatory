@@ -38,6 +38,7 @@ test('changes: a closed duties list opens for its own link and for "Open all"', 
 test('crosswalk: four columns by default, no sideways scroll, "Show all" is remembered', async ({ page }) => {
   await page.goto(BASE + 'crosswalk/');
   await page.locator('table.xw').waitFor();
+  await page.locator('.xw thead th:visible').first().waitFor();
   expect(await page.locator('.xw thead th:visible').count()).toBe(5);
   const wrap = page.locator('.xw-wrap');
   expect(await wrap.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);

@@ -39,7 +39,10 @@ for (const pg of COMPANY_PAGES.filter((p) => p.steps)) {
       // Some pages hold two timelines (pricing), so each "Open all steps" is clicked in turn.
       const toggles = page.locator('button.fc-expand', { hasText: /steps/ });
       const clickAll = async (label: RegExp) => {
-        for (let g = 0; g < 10 && (await toggles.filter({ hasText: label }).count()) > 0; g++) await toggles.filter({ hasText: label }).first().click();
+        for (let g = 0; g < 10 && (await toggles.filter({ hasText: label }).count()) > 0; g++) {
+          await toggles.filter({ hasText: label }).first().click();
+          await page.waitForTimeout(200); // the label follows the toggle events
+        }
       };
       await clickAll(/^Open all steps/);
       for (let i = 0; i < n; i++) await expect(steps(page).nth(i).locator('details.fc-step-d')).toHaveAttribute('open', '');

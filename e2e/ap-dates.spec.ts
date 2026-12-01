@@ -62,6 +62,7 @@ test.describe('V-01 the date ladder', () => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto(BASE + 'rules/');
     const ladder = page.locator('.ldr').first();
+    await ladder.locator('.ldr-mk').first().waitFor({ state: 'attached' });
     expect(await ladder.locator('.ldr-mk').count()).toBe(await ladder.locator('li.ldr-li').count());
   });
 });

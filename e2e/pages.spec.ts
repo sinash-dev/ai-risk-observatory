@@ -78,6 +78,7 @@ test('crosswalk: popover and column toggle', async ({ page }) => {
 
 test('cases: filters narrow the list', async ({ page }) => {
   await page.goto(BASE + 'cases/');
+  await page.locator('.case-lib').first().waitFor();
   const all = await page.locator('.case-lib').count();
   await page.locator('.chips', { hasText: 'Outcome' }).getByRole('button', { name: 'Fine or settlement' }).click();
   await expect(async () => expect(await page.locator('.case-lib').count()).toBeLessThan(all)).toPass();
