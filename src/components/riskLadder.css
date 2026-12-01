@@ -12,3 +12,11 @@
 .rl-when { font-size: var(--fs-copy); }
 .rl-duties { margin: 0; padding-inline-start: 18px; display: grid; gap: var(--space-1); color: var(--ink2); font-size: var(--fs-copy); }
 .rl-ex a { display: inline-flex; align-items: center; min-block-size: 24px; }
+/* a level's name, rule and date chips wrap beside the marker; the count keeps its own column */
+.rl-disc > .ui-disc-sum { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; }
+.rl-disc > .ui-disc-sum::before { line-height: 1.5; }
+@media (max-width: 859px) {
+  .rl-disc > .ui-disc-sum { grid-template-columns: 18px minmax(0, 1fr); }
+  .rl-disc > .ui-disc-sum > .ui-disc-count { grid-column: 2; }
+}
+@media print { .rl-disc > .ui-disc-sum { display: block; } }
