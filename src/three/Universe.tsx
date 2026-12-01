@@ -276,12 +276,12 @@ function FitCamera() {
 }
 
 /** moves the whole system up a little as the page scrolls (reads like the camera dropping) */
-function Parallax({ children }: { children: React.ReactNode }) {
+function Parallax({ children, paused }: { children: React.ReactNode; paused?: boolean }) {
   const g = useRef<THREE.Group>(null);
   useFrame(() => {
     if (!g.current) return;
     const p = Math.min(1, Math.max(0, window.scrollY / 700));
-    g.current.position.y = THREE.MathUtils.lerp(g.current.position.y, p * 0.6, 0.12);
+    g.current.position.y = paused ? p * 0.6 : THREE.MathUtils.lerp(g.current.position.y, p * 0.6, 0.12); // paused: no easing that goes on after the scroll
   });
   return <group ref={g}>{children}</group>;
 }
@@ -316,7 +316,7 @@ export default function Universe({ nodes, rings, onPick, active, paused }: Unive
       <ambientLight intensity={0.55} />
       <pointLight position={[0, 0, 0]} intensity={18} color={ACCENT_GLOW} distance={9} />
       <directionalLight position={[4, 6, 5]} intensity={0.9} />
-      <Parallax>
+      <Parallax paused={paused}>
         <group rotation={[TILT, 0, 0]}>
           <Core glow={glow} paused={paused} />
           {byRing.map((ns, i) => (

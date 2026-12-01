@@ -71,6 +71,7 @@ test('start: five steps as rows, in order, at 1280 px', async ({ page }, info) =
   desktopOnly(info.project.name);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE + 'start/');
+  await page.locator('.start-main .start-steps > li').first().waitFor();
   const tops = await page.locator('.start-main .start-steps > li').evaluateAll((li) => li.map((l) => Math.round(l.getBoundingClientRect().top)));
   expect(tops).toHaveLength(5);
   expect(tops).toEqual([...new Set(tops)].sort((a, b) => a - b));
