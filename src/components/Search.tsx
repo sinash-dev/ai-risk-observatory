@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { POPULAR, TYPE_ICON, TYPE_LABEL, buildGroups, buildIndex, rankItems, type SearchItem } from '../lib/searchIndex';
 import { closeSearch } from '../lib/searchStore';
+import { Icon } from './companies/icons';
 import { navigate } from '../lib/util';
 
 const RECENT_KEY = 'are-recent-searches';
@@ -98,7 +99,7 @@ export default function Search() {
         transition={{ duration: 0.22 }}
       >
         <div className="palette-in">
-          <span aria-hidden className="palette-mag">⌕</span>
+          <Icon name="search" size={22} className="palette-mag" />
           <input
             ref={input}
             value={q}
@@ -125,14 +126,14 @@ export default function Search() {
               )}
               <div className="label" style={{ marginTop: recent.length ? 16 : 0 }}>Popular</div>
               <ul className="palette-pop">
-                {POPULAR.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title} <span aria-hidden>→</span></button></li>)}
+                {POPULAR.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title}<Icon name="arrow" size={16} /></button></li>)}
               </ul>
             </div>
           ) : rows.length === 0 ? (
             <div className="palette-empty">
               <p className="muted" style={{ margin: 0 }}>Nothing was found for “{q.trim()}”. Try a different word, or go to one of these.</p>
               <ul className="palette-pop">
-                {NOTHING_FOUND_LINKS.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title} <span aria-hidden>→</span></button></li>)}
+                {NOTHING_FOUND_LINKS.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title}<Icon name="arrow" size={16} /></button></li>)}
               </ul>
             </div>
           ) : (
@@ -153,7 +154,7 @@ export default function Search() {
                             onMouseMove={() => setActive(i)}
                             onClick={() => open(r)}
                           >
-                            <span className="palette-ic" aria-hidden>{TYPE_ICON[r.type]}</span>
+                            <span className="palette-ic" aria-hidden><Icon name={TYPE_ICON[r.type]} size={16} /></span>
                             <span>
                               <span className="palette-t">{r.title}<span className="sr-only">, {TYPE_LABEL[r.type]}</span></span>
                               <span className="palette-s">{r.snippet}</span>
@@ -174,7 +175,7 @@ export default function Search() {
                             onMouseMove={() => setActive(i)}
                             onClick={() => setAllClauses(true)}
                           >
-                            <span className="palette-ic" aria-hidden>+</span>
+                            <span className="palette-ic" aria-hidden><Icon name="plus" size={16} /></span>
                             <span><span className="palette-t">Show all clauses ({g.hidden} more)</span></span>
                           </div>
                         </li>

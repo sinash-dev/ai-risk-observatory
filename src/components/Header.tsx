@@ -12,6 +12,7 @@ import { isMac, openSearch } from '../lib/searchStore';
 import { url, useRoute } from '../lib/util';
 import { BrandBy } from './Brand';
 import { Link } from './Link';
+import { Icon } from './companies/icons';
 
 const preload = () => { void import('./Search'); };
 
@@ -29,7 +30,7 @@ const isCurrent = (path: string, page: string, param?: string) => {
   return page === seg && (sub ? param === sub : seg !== 'rules' || !param);
 };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const CARET = '▾';
+const CARET = <Icon name="chevron" size={14} />;
 
 /** language switch; hidden until a second language is published (or preview mode is on) */
 function LanguageSwitch() {
@@ -52,11 +53,7 @@ function ThemeToggle() {
   const next = t === 'dark' ? 'light' : 'dark';
   return (
     <button className="icon-btn theme-btn" onClick={() => setTheme(next)} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
-      {t === 'dark' ? (
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-      ) : (
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
-      )}
+      <Icon name={t === 'dark' ? 'sun' : 'moon'} size={20} />
     </button>
   );
 }
@@ -160,10 +157,10 @@ function SheetBody({ page, param, onClose }: { page: string; param?: string; onC
     <>
       <div className="sheet-top">
         <span className="sheet-title">Menu</span>
-        <button className="icon-btn" onClick={onClose} aria-label="Close menu">✕</button>
+        <button className="icon-btn" onClick={onClose} aria-label="Close menu"><Icon name="close" size={20} /></button>
       </div>
-      <button className="btn sheet-search" onClick={() => { onClose(); setTimeout(openSearch, 50); }}>⌕ Search the site</button>
-      <button className="btn sheet-theme" onClick={() => setTheme(nextTheme)}>{theme === 'dark' ? '☀' : '☾'} Switch to {nextTheme} theme</button>
+      <button className="btn sheet-search" onClick={() => { onClose(); setTimeout(openSearch, 50); }}><Icon name="search" size={18} />Search the site</button>
+      <button className="btn sheet-theme" onClick={() => setTheme(nextTheme)}><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />Switch to {nextTheme} theme</button>
       {LENS_PAGES.includes(page) && <><LensSelect id="lens-sheet" /><p className="small muted sheet-help">{LENS_HELP}.</p></>}
       <div className="sheet-lang"><LanguageSwitch /></div>
       <div className="sheet-groups">
@@ -331,12 +328,12 @@ export function Header({ page }: { page: string }) {
           </nav>
           <div className="header-right">
             <button className="search-btn" onClick={openSearch} onPointerEnter={preload} onFocus={preload} data-tour="search" aria-keyshortcuts="Control+K Meta+K /">
-              <span aria-hidden>⌕</span><span className="search-l">Search</span><kbd aria-hidden>{kbd}</kbd>
+              <Icon name="search" size={18} /><span className="search-l">Search</span><kbd aria-hidden>{kbd}</kbd>
             </button>
             {LENS_PAGES.includes(page) && <div className="lens-wide"><LensSelect id="lens-header" /></div>}
             <LanguageSwitch />
             <ThemeToggle />
-            <button className="icon-btn burger" onClick={() => setSheet(true)} aria-label="Open menu" aria-expanded={sheet}>☰</button>
+            <button className="icon-btn burger" onClick={() => setSheet(true)} aria-label="Open menu" aria-expanded={sheet}><Icon name="menu" size={22} /></button>
           </div>
         </div>
       </header>

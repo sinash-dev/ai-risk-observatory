@@ -2,6 +2,7 @@ import type { DemoChange, MovedDate } from '../../../lib/companiesDemo';
 import { ReviewBadge } from '../../ReviewBadge';
 import { Figure } from './shared';
 import { fmt, kindLabel, plural } from './labels';
+import { Icon } from '../icons';
 
 export interface VersionTimelineProps {
   versions: { version: string; asOf: string }[];
@@ -57,7 +58,7 @@ export function VersionTimeline({ versions, events, movedDate, max = 6, isPlaceh
                 <span className="fcv-vt-main">
                   <span className="fcv-vt-meta">
                     <span className="fcv-pill fcv-pill-kind">{kindLabel(e.kind)}</span>
-                    {e.movesDate && <span className="fcv-pill fcv-pill-moves"><span aria-hidden="true">⇄</span> Moves a date</span>}
+                    {e.movesDate && <span className="fcv-pill fcv-pill-moves"><Icon name="swap" size={14} className="ico-start" />Moves a date</span>}
                     <ReviewBadge status={e.reviewStatus} />
                   </span>
                   <span className="fcv-vt-title">{e.title}</span>
@@ -76,7 +77,7 @@ export function VersionTimeline({ versions, events, movedDate, max = 6, isPlaceh
                 <div><dt>Kind</dt><dd>{kindLabel(movedDate.kind)}</dd></div>
               </dl>
               <p className="fcv-vt-sum">{movedDate.summary}</p>
-              <p className="fcv-muted"><a href={movedDate.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {movedDate.title} (opens in a new tab)</span> ↗</a></p>
+              <p className="fcv-muted"><a href={movedDate.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {movedDate.title} (opens in a new tab)</span><Icon name="external" size={16} className="ico-end" /></a></p>
             </aside>
           )}
         </div>

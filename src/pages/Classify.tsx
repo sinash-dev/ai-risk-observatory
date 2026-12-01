@@ -20,6 +20,7 @@ import { Questionnaire } from '../components/questionnaire/Questionnaire';
 import { STEPS, STEP_KEYS, showsStartAnswer, visibleSteps } from '../components/questionnaire/steps';
 import '../components/ui/tools.css';
 import './classify.css';
+import { Icon } from '../components/companies/icons';
 
 const GraphObligations = lazy(() => import('../components/GraphObligations'));
 const VerdictStrip = lazy(() => import('./classify/VerdictStrip'));
@@ -115,7 +116,7 @@ export default function Classify({ query }: PageProps) {
         <div><div className="label">Why</div><ul>{eu.why.map((w) => <li key={w}>{w}</li>)}</ul></div>
         <div><div className="label">What to do next</div><ul>{eu.next.map((n) => <li key={n}>{n}</li>)}</ul></div>
       </div>
-      <p className="small no-print"><a href={url(eu.link)}>Read the guide →</a></p>
+      <p className="small no-print"><a href={url(eu.link)}>Read the guide<Icon name="arrow" size={16} className="ico-end" /></a></p>
       {result.notes.length > 0 && <div className="card card-pad"><div className="label">Notes</div><ul>{result.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>}
       {others.length > 0 && (
         <section className="q-others">
@@ -126,7 +127,7 @@ export default function Classify({ query }: PageProps) {
                   <div><div className="label">Why</div><ul>{c.why.map((w) => <li key={w}>{w}</li>)}</ul></div>
                   <div><div className="label">What to do next</div><ul>{c.next.map((n) => <li key={n}>{n}</li>)}</ul></div>
                 </div>
-                <p className="small no-print"><a href={url(c.link)}>Read the guide →</a></p>
+                <p className="small no-print"><a href={url(c.link)}>Read the guide<Icon name="arrow" size={16} className="ico-end" /></a></p>
               </Entry>
             ))}
           </EntryList>
@@ -165,7 +166,7 @@ export default function Classify({ query }: PageProps) {
             : <p>{LEAD}</p>}
         />
       </div>
-      <p className="card quiet card-pad small classify-note" role="note">This is an indication, not legal advice. For a second opinion on the EU AI Act, try the European Commission’s free <a href="https://ai-act-service-desk.ec.europa.eu/en/eu-ai-act-compliance-checker" target="_blank" rel="noopener noreferrer">AI Act compliance checker ↗</a>.</p>
+      <p className="card quiet card-pad small classify-note" role="note">This is an indication, not legal advice. For a second opinion on the EU AI Act, try the European Commission’s free <a href="https://ai-act-service-desk.ec.europa.eu/en/eu-ai-act-compliance-checker" target="_blank" rel="noopener noreferrer">AI Act compliance checker<Icon name="external" size={16} className="ico-end" /></a>.</p>
 
       <Questionnaire
         steps={steps}

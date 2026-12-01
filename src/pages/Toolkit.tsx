@@ -6,8 +6,22 @@ import { track } from '../lib/track';
 import { BASE, url } from '../lib/util';
 import { STAGES, TEMPLATES } from '../data/templates';
 import { PremiumSlot } from '../components/Premium';
+import type { IconName } from '../components/companies/types';
+import { Icon } from '../components/companies/icons';
 
 export { TEMPLATES } from '../data/templates';
+
+/** One line icon for each template, by file name (the typed symbols in data/templates.ts are no longer shown). */
+const TEMPLATE_ICON: Record<string, IconName> = {
+  'ai-use-case-intake.md': 'clipboard', 'ai-system-inventory.csv': 'table', 'ai-risk-assessment.md': 'alert',
+  'fundamental-rights-impact-assessment.md': 'shield', 'dpia-ai-supplement.md': 'lock', 'model-card.md': 'file',
+  'human-oversight-checklist.md': 'check', 'vendor-ai-questionnaire.md': 'swap', 'ai-incident-report.md': 'flag',
+  'agent-authorisation-matrix.md': 'key', 'workshop-facilitator-guide.md': 'chat', 'evidence-checklist.md': 'output',
+  'eu-deployer-pack-art26.md': 'box', 'eu-transparency-notices-art50.md': 'window', 'eu-technical-documentation-annex-iv.md': 'layers',
+  'eu-quality-management-system-art17.md': 'book', 'eu-post-market-monitoring-plan-art72.md': 'chart',
+  'eu-declaration-of-conformity-annex-v.md': 'route', 'iso42001-statement-of-applicability.csv': 'table',
+  'nyc-ll144-notice-and-audit-summary.md': 'mail', 'kr-ai-basic-act-notices.md': 'globe',
+};
 
 const GROUPS = [
   { id: 'everyday', title: 'Everyday governance', intro: 'For any organisation that builds or uses AI: from the first intake form to incident reports.', items: TEMPLATES.filter((t) => !t.pack) },
@@ -95,7 +109,7 @@ export default function Toolkit() {
           <div className="grid3 tk-grid">
             {g.items.map((t, i) => (
               <motion.div key={t.file} className="card card-pad tk" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.06 }}>
-                <span className="tk-ic" aria-hidden>{t.icon}</span>
+                <Icon name={TEMPLATE_ICON[t.file] ?? 'file'} size={24} className="tk-ic" />
                 {t.pack && <span className="label">{t.pack}</span>}
                 <h3 className="tk-t">{t.title}</h3>
                 <p className="muted small">{t.desc}</p>

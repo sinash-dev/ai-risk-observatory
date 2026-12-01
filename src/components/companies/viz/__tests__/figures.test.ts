@@ -256,7 +256,7 @@ describe('VersionTimeline', () => {
   it('lists the version, the events and the moved date with its own text', () => {
     expect(html).toContain(`Graph version ${live.graphVersion}`);
     expect(html).toContain('A date that moved');
-    expect(html).toContain('</span> Moves a date');
+    expect(html).toContain('</svg>Moves a date');
     expect(live.movedDate).not.toBeNull();
     expect(html).toContain(live.movedDate?.title ?? 'x');
     expect(html).toContain('<table');

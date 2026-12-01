@@ -1,6 +1,7 @@
 import type { Readiness } from '../../../lib/companiesDemo';
 import { Figure } from './shared';
 import { plural } from './labels';
+import { Icon } from '../icons';
 
 export interface ReadinessGaugeProps {
   readiness: Readiness;
@@ -17,7 +18,7 @@ const STATE_HELP = {
   partial: 'draft or expired evidence only, so it counts as not covered',
   missing: 'no evidence yet',
 } as const;
-const STATE_ICON = { covered: '✓', partial: '◐', missing: '○' } as const;
+const STATE_ICON = { covered: 'check', partial: 'partial', missing: 'circle' } as const;
 
 /** A point on a circle, angle in degrees measured from the left end of the half circle (0 to 180). */
 export function polar(cx: number, cy: number, r: number, deg: number): { x: number; y: number } {
@@ -89,7 +90,7 @@ export function ReadinessGauge({ readiness: r, listMax = 6, isPlaceholder, revie
       </div>
       <ul className="fcv-items" aria-label="Controls">
         {shown.map((i) => (
-          <li key={i.controlId} className={`fcv-item fcv-item-${i.state}`}><span className="fcv-item-ic" aria-hidden="true">{STATE_ICON[i.state]}</span><span>{i.name}</span><span className="fcv-item-st">{STATE_TEXT[i.state]}</span></li>
+          <li key={i.controlId} className={`fcv-item fcv-item-${i.state}`}><span className="fcv-item-ic" aria-hidden="true"><Icon name={STATE_ICON[i.state]} size={16} /></span><span>{i.name}</span><span className="fcv-item-st">{STATE_TEXT[i.state]}</span></li>
         ))}
       </ul>
       {r.items.length > shown.length && <p className="fcv-more">and {r.items.length - shown.length} more in the table</p>}

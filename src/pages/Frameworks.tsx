@@ -18,6 +18,7 @@ import { FRAMEWORKS, FW_BY_ID, OTHER_FRAMEWORKS, type FwId } from '../data/frame
 import { setLens } from '../lib/lens';
 import { go, url } from '../lib/util';
 import './guide/guide.css';
+import { Icon } from '../components/companies/icons';
 
 export { FrameworkPage } from './guide/GuidePage';
 export { frameworkToc } from './guide/frameworkToc';
@@ -145,7 +146,7 @@ function GlanceTable() {
             {COLS.map((c) => (
               <th key={c.k} scope="col" aria-sort={sort?.k === c.k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
                 <button type="button" className="th-btn" onClick={() => setSort((s) => ({ k: c.k, dir: s?.k === c.k ? (s.dir === 1 ? -1 : 1) : 1 }))}>
-                  {c.label} <span aria-hidden>{sort?.k === c.k ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span>
+                  {c.label}<Icon name={sort?.k === c.k ? (sort.dir === 1 ? 'sortUp' : 'sortDown') : 'sort'} size={16} className="ico-end" />
                 </button>
               </th>
             ))}
@@ -215,7 +216,7 @@ export function Frameworks() {
       <section className="g-index-sec">
         <h2>At a glance</h2>
         <GlanceTable />
-        <p className="small">Want to see them side by side on a single topic, such as transparency? <a href={url('/compare')}>Open the comparison →</a></p>
+        <p className="small">Want to see them side by side on a single topic, such as transparency? <a href={url('/compare')}>Open the comparison<Icon name="arrow" size={16} className="ico-end" /></a></p>
       </section>
 
       <GlobeSection />

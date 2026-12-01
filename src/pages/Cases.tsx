@@ -10,6 +10,7 @@ import type { RiskKey, TierId } from '../data/types';
 import { url } from '../lib/util';
 import { caseAnchor } from './cases/logic';
 import './cases/cases.css';
+import { Icon } from '../components/companies/icons';
 
 const uniq = <T,>(xs: T[]) => Array.from(new Set(xs));
 const YEARS = CASES.map((c) => c.y);
@@ -44,8 +45,8 @@ function CaseRow({ c }: { c: Case }) {
             {c.harms.map((h) => <span key={h} className="tag"><span className="swatch" style={{ background: RISK_BY_KEY[h].color }} />{RISK_BY_KEY[h].short}</span>)}
           </div>
           <div className="case-links">
-            <a href={url(`/model/${c.lab.id}`)}>See it in: {c.lab.app} →</a>
-            {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''} ↗</a>}
+            <a href={url(`/model/${c.lab.id}`)}>See it in: {c.lab.app}<Icon name="arrow" size={16} className="ico-end" /></a>
+            {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''}<Icon name="external" size={16} className="ico-end" /></a>}
           </div>
         </Disclosure>
       </div>
@@ -145,8 +146,8 @@ export default function Cases() {
       <section className="section">
         <h2>More incident collections</h2>
         <div className="grid2" style={{ marginTop: 16 }}>
-          <a className="card card-pad lift" href="https://incidentdatabase.ai/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><h3>AI Incident Database ↗</h3><p className="muted small" style={{ marginTop: 4 }}>A public, searchable collection of reported AI incidents.</p></a>
-          <a className="card card-pad lift" href="https://oecd.ai/en/incidents" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><h3>OECD AI Incidents Monitor ↗</h3><p className="muted small" style={{ marginTop: 4 }}>Incidents and hazards detected in news reports worldwide.</p></a>
+          <a className="card card-pad lift" href="https://incidentdatabase.ai/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><h3>AI Incident Database<Icon name="external" size={16} className="ico-end" /></h3><p className="muted small" style={{ marginTop: 4 }}>A public, searchable collection of reported AI incidents.</p></a>
+          <a className="card card-pad lift" href="https://oecd.ai/en/incidents" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><h3>OECD AI Incidents Monitor<Icon name="external" size={16} className="ico-end" /></h3><p className="muted small" style={{ marginTop: 4 }}>Incidents and hazards detected in news reports worldwide.</p></a>
         </div>
       </section>
     </div>

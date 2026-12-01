@@ -23,6 +23,7 @@ import { MODEL_TOC, classificationFacts, resultLine, type Fig } from './model/mo
 import { RiskRows } from './model/RiskRows';
 import './model/model.css';
 import '../components/ui/tools.css';
+import { Icon } from '../components/companies/icons';
 
 const STAGE_LABEL = Object.fromEntries(STAGES.map((s) => [s.id, s.label])) as Record<string, string>;
 const isCode = (r: string) => /OWASP|LLM\d|ASI\d|\bML\d|NIST AI RMF (GOVERN|MAP|MEASURE|MANAGE)/.test(r);
@@ -78,7 +79,7 @@ function BasedOn({ lab, mit }: { lab: LabDef; mit: Mitigation }) {
   const id = `based-${mit.id}`;
   return (
     <div className="based">
-      <button className="based-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>{open ? '▾' : '▸'} Based on ({refs.length})</button>
+      <button className="based-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}><Icon name={open ? 'chevron' : 'chevronRight'} size={16} className="ico-start" />Based on ({refs.length})</button>
       {open && (
         <div className="based-list" id={id}>
           {refs.map((r) => (isCode(r) ? <code key={r} className="ref-chip">{r}</code> : <span key={r} className="ref-text">{r}</span>))}
@@ -118,7 +119,7 @@ function FrameworkBlock({ lab, fw, m }: { lab: LabDef; fw: FwId; m: Set<string> 
           );
         })}
       </EntryList>
-      <p className="small m-more"><a href={url(`/rules/${fw}`)}>Read the full guide to {fwName(fw)} →</a></p>
+      <p className="small m-more"><a href={url(`/rules/${fw}`)}>Read the full guide to {fwName(fw)}<Icon name="arrow" size={16} className="ico-end" /></a></p>
     </div>
   );
 }
@@ -251,7 +252,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           factsLabel="How each framework classifies this use"
           actions={(
             <>
-              {explored && <span className="tag explored">Explored ✓</span>}
+              {explored && <span className="tag explored">Explored<Icon name="check" size={14} className="ico-end" /></span>}
               <button className="btn share-btn" onClick={share}>Share this setup</button>
             </>
           )}
@@ -441,7 +442,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
                 <Entry key={inc.title} reference={inc.year} date title={inc.title} as="h3">
                   <p>{inc.text}</p>
                   {inc.outcome && <p className="small"><b>Outcome:</b> {inc.outcome}</p>}
-                  {inc.url && <p className="small"><a href={inc.url} target="_blank" rel="noopener noreferrer">Read the source{inc.source ? ` (${inc.source})` : ''} ↗</a></p>}
+                  {inc.url && <p className="small"><a href={inc.url} target="_blank" rel="noopener noreferrer">Read the source{inc.source ? ` (${inc.source})` : ''}<Icon name="external" size={16} className="ico-end" /></a></p>}
                 </Entry>
               ))}
             </EntryList>
@@ -453,13 +454,13 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         <nav className="prevnext" aria-label="Other examples">
           {prev ? (
             <a className="card lift pn" href={url(`/model/${prev.id}`)} style={{ borderColor: alpha(TIER_BY_ID[prev.tier].color, 0.33) }}>
-              <span className="dim small">← Previous</span>
+              <span className="dim small"><Icon name="back" size={16} className="ico-start" />Previous</span>
               <span className="pn-row"><span className="u-glyph" style={{ borderColor: TIER_BY_ID[prev.tier].color, color: TIER_BY_ID[prev.tier].color }}>{prev.glyph}</span><span><b>{SHORT_NAME[prev.id]}</b><span className="muted small mod-block">{prev.app}</span></span></span>
             </a>
           ) : <span />}
           {next && (
             <a className="card lift pn next" href={url(`/model/${next.id}`)} style={{ borderColor: alpha(TIER_BY_ID[next.tier].color, 0.33) }}>
-              <span className="dim small">Next →</span>
+              <span className="dim small">Next<Icon name="arrow" size={16} className="ico-end" /></span>
               <span className="pn-row"><span className="u-glyph" style={{ borderColor: TIER_BY_ID[next.tier].color, color: TIER_BY_ID[next.tier].color }}>{next.glyph}</span><span><b>{SHORT_NAME[next.id]}</b><span className="muted small mod-block">{next.app}</span></span></span>
             </a>
           )}

@@ -22,6 +22,7 @@ import { go, useClock, url } from '../lib/util';
 export { SHORT_NAME } from '../data/shortNames';
 import { SHORT_NAME } from '../data/shortNames';
 import { HOME_H1, HOME_LEAD } from '../data/routes';
+import { Icon } from '../components/companies/icons';
 
 const W = 1100, H = 640, CX = 550, CY = 320;
 const RX = [165, 285, 395, 500];
@@ -147,24 +148,15 @@ const HOW = [
 ];
 
 
-function Icon({ i }: { i: number }) {
-  const p = [
-    <path key="a" d="M4 6h16M4 12h10M4 18h7" />,
-    <path key="b" d="M5 19V9m7 10V5m7 14v-7" />,
-    <path key="c" d="M12 3l9 16H3z M12 10v4 M12 17h.01" />,
-    <path key="d" d="M4 5h16v11H4z M8 20h8 M12 16v4" />,
-    <path key="e" d="M4 20V8l8-4 8 4v12 M9 20v-6h6v6" />,
-  ][i];
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{p}</svg>;
-}
+const DOOR_ICONS = ['clipboard', 'chart', 'alert', 'window', 'building'] as const;
 
 function Row({ lab, lens, explored }: { lab: LabDef; lens: FwId | 'all'; explored?: boolean }) {
   const e = lens === 'all' ? null : fwEntry(lens, lab.id);
   const cat = e ? FW_BY_ID[lens as FwId].cats.find((c) => c.id === e.cat) : null;
   return (
     <a href={url(`/model/${lab.id}`)} className="row-link home-row">
-      <span><span className="home-row-model">{lab.model}</span><span className="muted"> · {lab.app}</span>{explored && <span className="done-badge" title="Explored" aria-label="Explored">✓</span>}</span>
-      {cat ? <span className="tag"><span className="swatch" style={{ background: cat.color }} />{cat.label}</span> : <span className="dim small">→</span>}
+      <span><span className="home-row-model">{lab.model}</span><span className="muted"> · {lab.app}</span>{explored && <span className="done-badge" title="Explored" aria-label="Explored"><Icon name="check" size={12} /></span>}</span>
+      {cat ? <span className="tag"><span className="swatch" style={{ background: cat.color }} />{cat.label}</span> : <span className="dim small"><Icon name="arrow" size={16} /></span>}
     </a>
   );
 }
@@ -245,10 +237,10 @@ export function Home() {
           <div className="home-doors">
             {PURPOSES.map((p) => (
               <a key={p.t} href={p.href} className="card card-pad lift home-door">
-                <Icon i={p.icon} />
+                <Icon name={DOOR_ICONS[p.icon]} size={22} className="home-door-ico" />
                 <h3>{p.t}</h3>
                 <p className="muted small">{p.d}</p>
-                <span className="accent home-door-cta">{p.cta} →</span>
+                <span className="accent home-door-cta">{p.cta}<Icon name="arrow" size={16} className="ico-end" /></span>
               </a>
             ))}
           </div>
@@ -316,7 +308,7 @@ export function Home() {
       </section>
 
       <section className="wrap news-strip" aria-label="What’s new">
-        <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All site updates →</a></div>
+        <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All site updates<Icon name="arrow" size={16} className="ico-end" /></a></div>
         <div className="grid2">
           {UPDATES.slice(0, 2).map((u) => (
             <a key={u.title} className="card card-pad lift home-news" href={url(u.links?.[0]?.to ?? '/updates')}>

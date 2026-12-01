@@ -2,6 +2,7 @@
 import Fuse from 'fuse.js';
 import { TOPICS } from '../data/compare';
 import { FRAMEWORKS } from '../data/frameworks';
+import type { IconName } from '../components/companies/types';
 import { FW_DATA, LABS } from '../data/labs';
 import { CASES } from '../data/cases';
 import { GLOSSARY } from '../data/glossary';
@@ -121,7 +122,7 @@ export const GROUP_ORDER: { type: HitType; label: string }[] = [
   { type: 'Requirement', label: 'Clauses' },
 ];
 export const TYPE_LABEL: Record<HitType, string> = { Page: 'Page', Model: 'Example', Framework: 'Framework', Sector: 'Sector guide', Requirement: 'Clause', Topic: 'Topic', Term: 'Term', Case: 'Case', Template: 'Template', Quiz: 'Quiz', Change: 'Rule change', Offer: 'Offer section', Question: 'Question' };
-export const TYPE_ICON: Record<HitType, string> = { Page: '▤', Model: '◉', Framework: '§', Sector: '▦', Requirement: '¶', Topic: '⇄', Term: 'Aa', Case: '!', Template: '▥', Quiz: '?', Change: '△', Offer: '▤', Question: '?' };
+export const TYPE_ICON: Record<HitType, IconName> = { Page: 'file', Model: 'box', Framework: 'layers', Sector: 'building', Requirement: 'clipboard', Topic: 'route', Term: 'chat', Case: 'alert', Template: 'table', Quiz: 'question', Change: 'refresh', Offer: 'file', Question: 'question' };
 /** The fixed groups of the dialog (spec 3.2) hold the newer kinds of result too: templates, quizzes and offer sections are pages, questions and rule changes are topics. */
 const GROUP_OF: Partial<Record<HitType, HitType>> = { Template: 'Page', Quiz: 'Page', Offer: 'Page', Question: 'Topic', Change: 'Topic' };
 const groupOf = (t: HitType): HitType => GROUP_OF[t] ?? t;

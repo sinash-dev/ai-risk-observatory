@@ -16,7 +16,9 @@ export type Who = 'you' | 'us' | 'together';
 export type IconName =
   | 'person' | 'building' | 'together' | 'clock' | 'output' | 'clipboard' | 'file' | 'table' | 'chart'
   | 'shield' | 'search' | 'check' | 'chevron' | 'link' | 'alert' | 'globe' | 'layers' | 'mail' | 'calendar'
-  | 'route' | 'flag' | 'key' | 'chat' | 'question' | 'box' | 'book' | 'refresh' | 'lock' | 'window' | 'info';
+  | 'route' | 'flag' | 'key' | 'chat' | 'question' | 'box' | 'book' | 'refresh' | 'lock' | 'window' | 'info'
+  | 'arrow' | 'back' | 'external' | 'close' | 'menu' | 'sun' | 'moon' | 'plus' | 'minus' | 'chevronRight' | 'cross' | 'sort' | 'sortUp'
+  | 'sortDown' | 'swap' | 'partial' | 'circle' | 'star';
 
 /** Where contact CTAs go: the form if set, else mailto. Defaults to the site settings; pass it only in tests. */
 export interface ContactConfig { form: string; email: string }

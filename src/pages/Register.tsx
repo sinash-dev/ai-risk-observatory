@@ -29,6 +29,7 @@ import { Questionnaire } from '../components/questionnaire/Questionnaire';
 import { STEPS, STEP_QKEYS, visibleSteps } from '../components/questionnaire/steps';
 import '../components/ui/tools.css';
 import './register.css';
+import { Icon } from '../components/companies/icons';
 
 const TONE: Record<RegCat, string> = { unassessed: SEV.soft, banned: SEV.severe, high: SEV.high, 'gpai-systemic': SEV.info, gpai: SEV.info, limited: SEV.mid, minimal: SEV.low, outside: SEV.neutral };
 type TabId = 'details' | 'questions' | 'actions';
@@ -198,7 +199,7 @@ function Editor({ s, onChange, onDelete, onBack, startTab, headRef }: { s: RegSy
                     </label>
                   ))}
                 </fieldset>
-                <p className="small"><a href={url(c.link)}>Read the guide →</a></p>
+                <p className="small"><a href={url(c.link)}>Read the guide<Icon name="arrow" size={16} className="ico-end" /></a></p>
               </div>
             ))}
             {r.notes.length > 0 && <div className="reg-card"><h3>Notes</h3><ul className="reg-why">{r.notes.map((x) => <li key={x}>{x}</li>)}</ul></div>}

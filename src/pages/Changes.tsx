@@ -15,6 +15,7 @@ import { groupChanges, groupOf } from './changes/logic';
 import { ChangeLanes } from './changes/ChangeLanes';
 import { leadWithNewest } from './changes/lanesLogic';
 import './changes/changes.css';
+import { Icon } from '../components/companies/icons';
 
 const NARROW = '(max-width: 639px)';
 /** Below 640 px the figure is not drawn; the list then starts with the three newest entries. */
@@ -42,7 +43,7 @@ function Affected({ change, items }: { change: GraphChange; items: { o: GraphObl
           <li key={o.id} id={obligationAnchor(change.id, o.id)}>
             <b>{o.title}</b>
             <span className="muted"> {short}{o.provisionRefs.length ? `, ${o.provisionRefs.join('; ')}` : ''}. </span>
-            <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {o.title} (opens in a new tab)</span><span aria-hidden> ↗</span></a>
+            <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {o.title} (opens in a new tab)</span><Icon name="external" size={16} className="ico-end" /></a>
           </li>
         ))}
       </ul>
@@ -133,7 +134,7 @@ export default function Changes() {
                   <p className="chg-mean"><b>What this means:</b> {whatThisMeans(c, today)}</p>
                   <Affected change={c} items={items} />
                   <p>
-                    <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {c.title} (opens in a new tab)</span><span aria-hidden> ↗</span></a>
+                    <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">Source<span className="sr-only"> for {c.title} (opens in a new tab)</span><Icon name="external" size={16} className="ico-end" /></a>
                   </p>
                 </Entry>
               );

@@ -7,6 +7,7 @@ import { SectorMatrix } from './sectors/Matrix';
 import { TEMPLATE_BY_FILE } from '../data/templates';
 import { BASE, url } from '../lib/util';
 import type { PageProps } from './registry';
+import { Icon } from '../components/companies/icons';
 
 function Index() {
   return (
@@ -25,7 +26,7 @@ function Index() {
           <motion.a key={s.id} href={url(`/sectors/${s.id}`)} className="card card-pad lift sec-card" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.06 }}>
             <h2 style={{ fontSize: 'var(--fs-h2)' }}>{s.name}</h2>
             <p className="muted small">{s.intro}</p>
-            <span className="small accent">Open the guide →</span>
+            <span className="small accent">Open the guide<Icon name="arrow" size={16} className="ico-end" /></span>
           </motion.a>
         ))}
       </div>
@@ -47,7 +48,7 @@ function Guide({ s }: { s: Sector }) {
       <section className="section sec-sec" aria-labelledby="sec-eu">
         <h2 id="sec-eu">EU AI Act</h2>
         <ul className="sec-rules">{s.eu.map((r) => <li key={r.ref} className="card card-pad"><span className="label">{r.ref}</span><p>{r.text}</p></li>)}</ul>
-        <p className="small"><a href={url('/rules/eu')}>Read the full EU AI Act guide →</a></p>
+        <p className="small"><a href={url('/rules/eu')}>Read the full EU AI Act guide<Icon name="arrow" size={16} className="ico-end" /></a></p>
       </section>
 
       <section className="section sec-sec" aria-labelledby="sec-other">
@@ -77,7 +78,7 @@ function Guide({ s }: { s: Sector }) {
             <li key={f}><a href={`${BASE}toolkit/${f}`} download>{t.title}</a> <span className="muted small">{t.desc}</span></li>
           ); })}
         </ul>
-        <p className="small"><a href={url('/toolkit')}>All templates →</a></p>
+        <p className="small"><a href={url('/toolkit')}>All templates<Icon name="arrow" size={16} className="ico-end" /></a></p>
       </section>
 
       {cases.length > 0 && (
@@ -88,7 +89,7 @@ function Guide({ s }: { s: Sector }) {
               <li key={c.title}>
                 <span className="mono small accent">{c.year}</span> <b>{c.title}</b>
                 <span className="muted small" style={{ display: 'block' }}>{c.text}</span>
-                {c.url && <a className="small" href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''} ↗</a>}
+                {c.url && <a className="small" href={c.url} target="_blank" rel="noopener noreferrer">Source{c.source ? ` (${c.source})` : ''}<Icon name="external" size={16} className="ico-end" /></a>}
               </li>
             ))}
           </ul>

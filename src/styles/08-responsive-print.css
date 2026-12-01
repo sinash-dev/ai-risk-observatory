@@ -37,7 +37,8 @@
     forced-color-adjust: none; background: Highlight; color: HighlightText; border: 1px solid HighlightText; outline: 2px solid Highlight; outline-offset: 1px;
   }
   .toggle.on .sw, .toggle.on .knob { background: HighlightText; }
-  .quiz-opt.right::after { content: '¹3'; font-weight: 700; }
-  .quiz-opt.wrong::after { content: '¹7'; font-weight: 700; }
+  .quiz-opt.right::after { content: '\2713'; font-weight: 700; }
+  .quiz-opt.wrong::after { content: '\2717'; font-weight: 700; }
+  .quiz-opt .quiz-mark { display: none; }
   :focus-visible { outline: 2px solid Highlight; }
 }

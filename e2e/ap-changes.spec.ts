@@ -48,7 +48,7 @@ test.describe('V-04 the lane figure on /changes/', () => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto(BASE + 'changes/');
     const mark = page.locator('a.chl-mk[href$="digital-omnibus"]');
-    await expect(mark.locator('.chl-e')).toHaveText('→ 27 Jul 2026');
+    await expect(mark.locator('.chl-e')).toHaveText('27 Jul 2026');
   });
 
   test('the filter narrows the figure and the list together', async ({ page }) => {

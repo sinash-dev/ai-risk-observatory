@@ -10,6 +10,7 @@ import type { PageProps } from './registry';
 import { exportFile } from '../lib/exportFile';
 import { useFocusOnMount } from '../components/ui/toolsLogic';
 import '../components/ui/tools.css';
+import { Icon } from '../components/companies/icons';
 
 function Index() {
   const results = useQuizResults();
@@ -32,7 +33,7 @@ function Index() {
               return (
                 <a key={q.id} href={url(`/quiz/${q.id}`)} className="card card-pad lift quiz-card" style={{ color: 'inherit' }}>
                   <span><b>{q.title}</b><span className="muted small" style={{ display: 'block' }}>{q.questions.length} questions</span></span>
-                  {r ? <span className={`tag ${passed(r) ? 'explored' : ''}`}>{passed(r) ? 'Passed' : 'Best'} {r.score}/{r.total}</span> : <span className="small accent">Start →</span>}
+                  {r ? <span className={`tag ${passed(r) ? 'explored' : ''}`}>{passed(r) ? 'Passed' : 'Best'} {r.score}/{r.total}</span> : <span className="small accent">Start<Icon name="arrow" size={16} className="ico-end" /></span>}
                 </a>
               );
             })}
@@ -111,8 +112,8 @@ function Run({ quiz }: { quiz: Quiz }) {
                       <motion.button key={k} type="button" className={`opt quiz-opt ${state}`} onClick={() => choose(k)} aria-disabled={picked !== null} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * n }}>
                         <span className="quiz-key" aria-hidden>{'ABCD'[n]}</span>
                         <span>{q.options[k]}</span>
-                        {state === 'right' && <><span className="quiz-mark" aria-hidden>✓</span><span className="sr-only"> (correct answer)</span></>}
-                        {state === 'wrong' && <><span className="quiz-mark" aria-hidden>✗</span><span className="sr-only"> (your answer, incorrect)</span></>}
+                        {state === 'right' && <><span className="quiz-mark" aria-hidden><Icon name="check" size={18} /></span><span className="sr-only"> (correct answer)</span></>}
+                        {state === 'wrong' && <><span className="quiz-mark" aria-hidden><Icon name="cross" size={18} /></span><span className="sr-only"> (your answer, incorrect)</span></>}
                       </motion.button>
                     );
                   })}
@@ -120,7 +121,7 @@ function Run({ quiz }: { quiz: Quiz }) {
                 <div aria-live="polite">
                   {picked !== null && (
                     <motion.div className={`quiz-explain ${picked === q.answer ? 'ok' : 'no'}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-                      <b>{picked === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.explain} <a href={url(q.link)}>Learn more →</a>
+                      <b>{picked === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.explain} <a href={url(q.link)}>Learn more<Icon name="arrow" size={16} className="ico-end" /></a>
                     </motion.div>
                   )}
                 </div>

@@ -8,6 +8,7 @@ import type { GraphChange } from '../../lib/graphCore';
 import { axisRange, buildLanes, parseSpan, type PlacedMark } from './lanesLogic';
 import '../../components/companies/viz/viz.css';
 import './lanes.css';
+import { Icon } from '../../components/companies/icons';
 
 /** "6 Nov 2026", or "Mar 2025" when only the month is known. */
 export function dateText(s: string | undefined): string {
@@ -127,7 +128,7 @@ export function ChangeLanes({ items, all, shortName, today }: ChangeLanesProps) 
                             <Shape kind={m.kind} hollow={m.hollow} />
                             <span className="chl-lab">
                               <span className="chl-d mono">{c.date ? dateText(c.date) : 'Date not stated'}</span>
-                              {!m.sameDay && <span className="chl-e mono">{m.hollow ? '→ not stated' : `→ ${eff}`}</span>}
+                              {!m.sameDay && <span className="chl-e mono"><Icon name="arrow" size={12} className="ico-start" />{m.hollow ? 'not stated' : eff}</span>}
                               <span className="sr-only">. {c.title}. {kindLabel(c.kind)}; takes effect {eff}{status(m) === 'machine_draft' ? '. Draft – not yet reviewed' : ''}</span>
                             </span>
                           </a>
