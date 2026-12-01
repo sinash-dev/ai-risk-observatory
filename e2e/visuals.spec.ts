@@ -31,6 +31,8 @@ test('classifier result shows where the system sits on the pyramid', async ({ pa
   await page.getByRole('tab', { name: '2. Questions' }).click();
   await page.getByLabel(/Employment and management of workers/).check();
   await page.locator('fieldset', { hasText: 'narrow procedural' }).getByLabel('No', { exact: true }).check();
+  await page.getByLabel('I have checked the pre-selected answers').check();
+  await page.getByRole('button', { name: 'See what to do' }).click();
   await expect(page.locator('.reg-editor .pyr-mini')).toHaveAttribute('aria-label', 'EU AI Act risk level: High-risk');
   await expect(page.locator('.cat-bar')).toHaveAttribute('aria-label', 'High-risk: 1');
   await expect(page.locator('.dl-mark')).not.toHaveCount(0);

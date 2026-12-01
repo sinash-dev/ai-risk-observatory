@@ -136,7 +136,8 @@ describe('page with the snapshot', () => {
     expect(html).not.toContain('!');
     expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
     expect(html).not.toContain('Get in touch');
-    expect(html).not.toContain('btn-primary');
+    expect((html.match(/btn-primary/g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(html).not.toMatch(/<a href="(?:https?:|mailto:)[^"]*" class="btn btn-primary"/); // only the hero in-page link may be solid
     expect(html).not.toContain('mailto:');
   });
   it('does not claim webhooks', () => {

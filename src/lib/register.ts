@@ -22,6 +22,8 @@ export interface RegSystem {
   answers: Answers;
   /** false until the questions have been answered; until then the system has no category, actions or dates */
   assessed: boolean;
+  /** question keys the person has answered or confirmed; absent in older saved data (see confirmedKeys) */
+  touched?: string[];
   /** action id → done */
   done: Record<string, boolean>;
   notes: string;
@@ -55,6 +57,47 @@ const START: Answers = { ...EMPTY, where: ['eu'] };
 const canon = (a: Answers) => JSON.stringify(Object.keys(a).sort().filter((k) => a[k as keyof Answers] !== undefined).map((k) => [k, a[k as keyof Answers]]));
 /** true if the answers are still exactly those of a new system (used for registers saved before "assessed" existed) */
 export function untouched(a: Answers) { return canon({ ...EMPTY, ...a }) === canon(START); }
+
+/* ---------- which questions have been answered ---------- */
+
+/** the questions of the register form, in order; `narrow` and `service` only apply for some earlier answers */
+export const QUESTIONS = ['where', 'role', 'banned', 'product', 'area', 'service', 'narrow', 'gpai', 'interact', 'personal', 'automated', 'agent'] as const;
+export type QKey = (typeof QUESTIONS)[number];
+/** questions that show a pre-selected answer; the other two start with nothing selected */
+const PRESELECTED: QKey[] = ['where', 'role', 'banned', 'product', 'area', 'gpai', 'interact', 'personal', 'automated', 'agent'];
+
+/** whether the narrow-task question is asked (same rule as the form and the Classify wizard) */
+export function narrowApplies(a: Answers) { return a.area !== 'none' && a.product !== 'yes' && a.service !== 'fraud'; }
+/** the questions that apply to these answers */
+export function applicableKeys(a: Answers): QKey[] {
+  return QUESTIONS.filter((k) => (k === 'service' ? a.area === 'services' : k === 'narrow' ? narrowApplies(a) : true));
+}
+/** keys the person has answered or confirmed. Systems saved as assessed before this field existed count as fully confirmed. */
+export function confirmedKeys(s: RegSystem): string[] { return s.touched ?? (s.assessed ? [...QUESTIONS] : []); }
+/** applicable questions on a pre-selected answer that has not been chosen or confirmed */
+export function preselectedKeys(s: RegSystem): QKey[] {
+  const t = confirmedKeys(s);
+  return applicableKeys(s.answers).filter((k) => PRESELECTED.includes(k) && !t.includes(k));
+}
+/** applicable questions with no answer at all (the narrow-task and service questions); these always need a choice */
+export function missingKeys(s: RegSystem): QKey[] {
+  return applicableKeys(s.answers).filter((k) => (k === 'narrow' || k === 'service') && s.answers[k] === undefined);
+}
+/** record new answers: marks those questions as answered and keeps `assessed` honest (see below) */
+export function withAnswers(s: RegSystem, p: Partial<Answers>): RegSystem {
+  const next: RegSystem = { ...s, answers: { ...s.answers, ...p }, touched: [...new Set([...confirmedKeys(s), ...Object.keys(p)])] };
+  // assessed once everything is answered. A system that was assessed stays so, unless a question that now applies has no answer (cautious: it is not assessed until that is answered).
+  const missing = missingKeys(next);
+  const newlyMissing = missing.filter((k) => !missingKeys(s).includes(k));
+  next.assessed = (preselectedKeys(next).length === 0 && missing.length === 0) || (s.assessed && newlyMissing.length === 0);
+  return next;
+}
+/** the person confirms the pre-selected answers as they are; assessed only if nothing is missing */
+export function confirmPreselected(s: RegSystem): RegSystem {
+  const next: RegSystem = { ...s, touched: [...new Set([...confirmedKeys(s), ...applicableKeys(s.answers)])] };
+  next.assessed = missingKeys(next).length === 0;
+  return next;
+}
 
 export function progressOf(s: RegSystem) {
   const a = actionsOf(s);
@@ -247,7 +290,9 @@ export function registerCsv(list: RegSystem[]) {
   const rows = list.map((s) => {
     const r = resultOf(s);
     const p = progressOf(s);
-    return [s.id, s.name, s.owner, s.purpose, s.vendor, STATUS_LABEL[s.status], s.answers.where.join(' '), s.answers.role, REG_LABEL[categoryOf(s)], s.assessed ? r.euFrom ?? '' : '', String(p.done), String(p.total), s.nextReview, s.updated];
+    // an answer nobody gave (a pre-selected one) is not exported as if it were theirs
+    const answered = (k: QKey) => s.assessed || confirmedKeys(s).includes(k);
+    return [s.id, s.name, s.owner, s.purpose, s.vendor, STATUS_LABEL[s.status], answered('where') ? s.answers.where.join(' ') : '', answered('role') ? s.answers.role : '', REG_LABEL[categoryOf(s)], s.assessed ? r.euFrom ?? '' : '', String(p.done), String(p.total), s.nextReview, s.updated];
   });
   return '﻿' + [head, ...rows].map((r) => r.map((v) => csvCell(line(v))).join(',')).join('\r\n') + '\r\n';
 }
@@ -274,6 +319,7 @@ export function parseImport(text: string): { systems: RegSystem[]; skipped: numb
       vendor: isStr(o.vendor) ? o.vendor.slice(0, 200) : '', status: STATUSES.includes(o.status as Status) ? (o.status as Status) : 'idea', answers: ans,
       // registers saved before "assessed" existed: count a system as assessed only if its answers were changed from the start values
       assessed: typeof o.assessed === 'boolean' ? o.assessed : !untouched(ans),
+      touched: Array.isArray(o.touched) ? o.touched.filter((k): k is string => (QUESTIONS as readonly string[]).includes(k as string)) : undefined,
       done: o.done && typeof o.done === 'object' ? Object.fromEntries(Object.entries(o.done).filter(([, v]) => v === true)) : {},
       notes: isStr(o.notes) ? o.notes.slice(0, 5000) : '', created: isStr(o.created) ? o.created.slice(0, 10) : '', updated: isStr(o.updated) ? o.updated.slice(0, 10) : '',
       nextReview: isStr(o.nextReview) && /^\d{4}-\d{2}-\d{2}$/.test(o.nextReview) ? o.nextReview : '',

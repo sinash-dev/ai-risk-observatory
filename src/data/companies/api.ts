@@ -35,6 +35,8 @@ export const TOC: TocItem[] = [
 
 export const TRAIL = [{ label: 'For companies', to: '/for-companies' }, { label: 'Obligation Graph API' }];
 
+const capHero = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export const HERO = {
   title: 'Obligation Graph API',
   promise: 'The AI rules this site maps, as structured data your own software can read: duties, dates, controls, evidence types, and a record of every change.',
@@ -42,6 +44,13 @@ export const HERO = {
   availability: 'early' as const,
   primary: { subject: API_SUBJECT, label: 'Ask about API access', event: 'api-hero' } satisfies CtaSpec,
   secondary: { label: 'See example calls', to: '#calls' } satisfies LinkSpec,
+  facts: [
+    { label: 'Status', value: 'Early access' },
+    { label: 'Price', value: 'On request', note: `Pilot from ${fmtEur(API_PILOT_PRICE_FROM)}; annual licence expected in the range ${CURRENCY}${API_ANNUAL_RANGE}` },
+    { label: 'Access', value: 'Agreed one customer at a time', note: 'No self-serve key' },
+    { label: 'What you get', value: 'The rule data as structured JSON over REST' },
+  ],
+  factsNote: `${FOUNDING_PRICE_NOTE}. ${capHero(VAT_NOTE)}.`,
 };
 
 export const WHO = {

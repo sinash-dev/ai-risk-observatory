@@ -410,7 +410,7 @@ export const FAQ: FaqItem[] = [
     id: 'which-first',
     category: 'Choosing',
     q: 'What should I do first?',
-    a: 'Run your main AI system through the [classifier](/classify) to see its category and the frameworks it touches. Then use the chooser above. If you do not know which rules apply, start with the [assessment](/services/assessment). If customers are already sending questionnaires, look at the [AI Trust Kit](/trust-kit).',
+    a: 'Add your first AI system to the [register](/register). It asks the classification questions and shows what to do, using the same [classifier](/classify) to give its category and the frameworks it touches. Then use the chooser above. If you do not know which rules apply, start with the [assessment](/services/assessment). If customers are already sending questionnaires, look at the [AI Trust Kit](/trust-kit).',
   },
   {
     id: 'combine',

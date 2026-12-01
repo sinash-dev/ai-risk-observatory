@@ -3,9 +3,10 @@ import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FRAMEWORKS, type FwId } from '../data/frameworks';
 import { prefersReducedMotion } from '../lib/util';
-import { TODAY, TODAY_LABEL, parseDate } from './Timeline';
+import { TODAY, TODAY_LABEL } from './Timeline';
+import { byTimeline, eventStatus, parseDate, statusWords, type EventStatus } from '../lib/timelineDates';
 
-interface Ev { date: string; text: string; f: string; id: FwId; y: number; today?: boolean }
+interface Ev { date: string; text: string; f: string; id: FwId; y: number; status: EventStatus | 'today'; today?: boolean }
 const ROWS = 5; // cards per sub-column
 const SUB_W = 268; // px per sub-column
 const GAP = 28;
@@ -24,10 +25,11 @@ function useMedia(q: string) {
 
 function Card({ e }: { e: Ev }) {
   if (e.today) return <div className="wt-card wt-now" role="note"><span className="mono">Today · {TODAY_LABEL}</span></div>;
-  const future = e.y > TODAY;
+  const future = e.status === 'upcoming';
+  const words = statusWords(e.date, e.status as EventStatus);
   return (
     <div className={`wt-card ${future ? 'future' : ''}`}>
-      <div className="wt-card-h"><span className="mono">{e.date}</span><span className="tag">{e.f}</span></div>
+      <div className="wt-card-h"><span className="mono">{e.date}{words && e.status === 'current' ? ` · ${words}` : ''}</span><span className="tag">{e.f}</span></div>
       <p>{e.text}</p>
     </div>
   );
@@ -98,16 +100,17 @@ function List({ events }: { events: Ev[] }) {
           <h3 className="wt-list-y">{yr}</h3>
           <ul>
             {events.filter((e) => Math.floor(e.y) === yr && !e.today).map((e) => {
-              const future = e.y > TODAY;
-              const marker = future && !todayShown;
+              const future = e.status === 'upcoming';
+              const words = statusWords(e.date, e.status as EventStatus);
+              const marker = e.status !== 'past' && !todayShown;
               if (marker) todayShown = true;
               return (
                 <li key={e.id + e.date + e.text}>
                   {marker && <div className="wt-list-today mono small">today · {TODAY_LABEL}</div>}
                   <span className={`wt-dot ${future ? 'future' : ''}`} aria-hidden />
-                  <span className="mono small" style={{ color: future ? 'var(--c-mid, #d6c06a)' : 'var(--muted)' }}>{e.date}{future ? ' (upcoming)' : ''}</span>
+                  <span className="mono small" style={{ color: future ? 'var(--c-mid, #d6c06a)' : 'var(--muted)' }}>{e.date}{words ? ` (${words})` : ''}</span>
                   <span className="tag">{e.f}</span>
-                  <span>{e.text}</span>
+                  <span style={{ maxWidth: 'var(--measure)' }}>{e.text}</span>
                 </li>
               );
             })}
@@ -124,10 +127,13 @@ export function WorldTimeline() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => { setReduced(prefersReducedMotion()); }, []);
   const events: Ev[] = useMemo(
-    () => FRAMEWORKS.filter((f) => filter === 'all' || f.id === filter)
-      .flatMap((f) => f.timeline.map((t): Ev => ({ ...t, f: f.short, id: f.id, y: parseDate(t.date) })))
-      .concat([{ date: TODAY_LABEL, text: '', f: '', id: 'eu', y: TODAY + 0.0001, today: true }])
-      .sort((a, b) => a.y - b.y),
+    () => {
+      const now = new Date();
+      return FRAMEWORKS.filter((f) => filter === 'all' || f.id === filter)
+        .flatMap((f) => f.timeline.map((t): Ev => ({ ...t, f: f.short, id: f.id, y: parseDate(t.date), status: eventStatus(t.date, now) })))
+        .concat([{ date: TODAY_LABEL, text: '', f: '', id: 'eu', y: TODAY, status: 'today', today: true }])
+        .sort(byTimeline);
+    },
     [filter],
   );
   return (

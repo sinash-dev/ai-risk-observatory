@@ -15,7 +15,8 @@ import { SceneShell } from '../three/SceneShell';
 import { useWebGL } from '../three/useWebGL';
 import type { GlobeMarker, GlobeOther } from '../three/Globe';
 import { Breadcrumbs, Toc } from '../components/Nav';
-import { HTimeline, Roadmap, TODAY, TODAY_LABEL, parseDate } from '../components/Timeline';
+import { HTimeline, Roadmap, TODAY_LABEL, parseDate } from '../components/Timeline';
+import { eventStatus } from '../lib/timelineDates';
 import { FRAMEWORKS, FW_BY_ID, OTHER_FRAMEWORKS, fwName, type Framework, type FwId } from '../data/frameworks';
 import { LABS, LAB_BY_ID, fwEntry } from '../data/labs';
 import { setLens, useLens } from '../lib/lens';
@@ -102,7 +103,7 @@ function GlobeSection() {
   }, []);
   const props = useMemo(() => ({ markers, others, arcs, selected: sel, onSelect, onOther }), [markers, others, arcs, sel, onSelect, onOther]);
   const f = sel ? FW_BY_ID[sel] : null;
-  const next = f?.timeline.map((e) => ({ ...e, y: parseDate(e.date) })).filter((e) => e.y > TODAY).sort((a, b) => a.y - b.y)[0];
+  const next = f?.timeline.map((e) => ({ ...e, y: parseDate(e.date) })).filter((e) => eventStatus(e.date, new Date()) !== 'past').sort((a, b) => a.y - b.y)[0];
   const kinds = Object.keys(KIND_COLOR) as FwKind[];
   const allowed = useWebGL();
   if (!allowed) return null; // the region cards below are the 2D version
@@ -247,7 +248,7 @@ export function FrameworkPage({ id }: { id: string }) {
   const inGraph = FW_INSTRUMENTS[f.id].length > 0;
   // Mapped guides take the next date from the Obligation Graph; the others keep their own timeline.
   const nextGraph = inGraph ? nextDeadlineForFw(f.id, todayUtc()) : undefined;
-  const nextEvent = inGraph ? undefined : f.timeline.map((e) => ({ ...e, y: parseDate(e.date) })).filter((e) => e.y > TODAY).sort((a, b) => a.y - b.y)[0];
+  const nextEvent = inGraph ? undefined : f.timeline.map((e) => ({ ...e, y: parseDate(e.date) })).filter((e) => eventStatus(e.date, new Date()) !== 'past').sort((a, b) => a.y - b.y)[0];
   const graphInstruments = FW_INSTRUMENTS[f.id].map((id) => instrumentLite(id)).filter((i): i is NonNullable<typeof i> => !!i);
   const hasQuiz = allRoutes().some((r) => r.path === `/quiz/${f.id}`);
   return (

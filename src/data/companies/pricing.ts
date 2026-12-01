@@ -43,7 +43,13 @@ export const TOC: TocItem[] = [
 export const HERO: HeroContent = {
   title: 'Pricing',
   promise: `${BRAND_NAME}'s founding prices for the assessment, the AI Trust Kit and the Obligation Graph API, in euro, with what each one includes and what moves it.`,
-  subline: `${FOUNDING} ${VAT}`,
+  facts: [
+    { label: 'Assessment', value: `From ${fmtEur(ASSESSMENT_PRICE_FROM)}`, note: 'per system' },
+    { label: 'AI Trust Kit', value: `From ${fmtEur(TRUSTKIT_PACK_PRICE)}`, note: `one-off Readiness Pack; then Keep Current ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month` },
+    { label: 'Obligation Graph API', value: 'On request', note: `Pilot from ${fmtEur(API_PILOT_PRICE_FROM)}; annual licence expected in the range ${API_ANNUAL_TEXT}` },
+    { label: 'Status', value: 'Assessment available now', note: 'Trust Kit and API in early access' },
+  ],
+  factsNote: `${FOUNDING} ${VAT}`,
   primary: { subject: 'Pricing question', label: 'Ask about pricing', event: 'pricing-hero' },
   secondary: { label: 'Compare the prices', to: '#compare', event: 'pricing-hero-compare' },
 };

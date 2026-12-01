@@ -1,14 +1,18 @@
 /** Command-palette search (⌘K / Ctrl K / "/"). Modal dialog with the ARIA combobox + listbox pattern. */
-import Fuse from 'fuse.js';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { POPULAR, buildIndex, type HitType, type SearchItem } from '../lib/searchIndex';
+import { POPULAR, TYPE_ICON, TYPE_LABEL, buildGroups, buildIndex, type SearchItem } from '../lib/searchIndex';
 import { closeSearch } from '../lib/searchStore';
 import { navigate } from '../lib/util';
 
 const RECENT_KEY = 'are-recent-searches';
-const BOOST: Partial<Record<HitType, number>> = { Page: 0.5, Model: 0.6, Framework: 0.6, Term: 0.8 };
-const ICON: Record<HitType, string> = { Page: '▤', Model: '◉', Framework: '§', Requirement: '¶', Topic: '⇄', Term: 'Aa', Case: '!' };
+const NOTHING_FOUND_LINKS = [
+  { title: 'Start here', to: '/start' },
+  { title: 'Glossary', to: '/glossary' },
+  { title: 'Sector guides', to: '/sectors' },
+];
+
+type Row = { kind: 'hit'; item: SearchItem } | { kind: 'more'; count: number };
 
 function readRecent(): string[] {
   try { return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]').slice(0, 5); } catch { return []; }
@@ -19,29 +23,21 @@ function saveRecent(q: string) {
 
 export default function Search() {
   const items = useMemo(buildIndex, []);
-  const fuse = useMemo(
-    () => new Fuse(items, { keys: [{ name: 'title', weight: 3 }, { name: 'keys', weight: 1.5 }, { name: 'snippet', weight: 1 }, { name: 'body', weight: 0.6 }], threshold: 0.34, ignoreLocation: true, minMatchCharLength: 2, includeScore: true }),
-    [items],
-  );
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
+  const [allClauses, setAllClauses] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const recent = useMemo(readRecent, []);
 
-  const results: SearchItem[] = useMemo(() => {
-    if (q.trim().length < 2) return [];
-    // small boost for whole pages, models and frameworks over single clauses
-    const hits = fuse.search(q.trim(), { limit: 60 })
-      .map((r) => ({ item: r.item, s: (r.score ?? 1) * (BOOST[r.item.type] ?? 1) + 0.001 }))
-      .sort((a, b) => a.s - b.s)
-      .map((r) => r.item);
-    // group by type; groups appear in order of their best match, at most 6 per group
-    const order = [...new Set(hits.map((h) => h.type))];
-    return order.flatMap((t) => hits.filter((h) => h.type === t).slice(0, 6));
-  }, [q, fuse]);
+  const groups = useMemo(() => buildGroups(items, q.trim(), allClauses), [items, q, allClauses]);
+  // one flat list so arrow keys and aria-activedescendant walk every row, including "Show all clauses"
+  const rows: Row[] = useMemo(() => groups.flatMap((g) => [
+    ...g.items.map((item): Row => ({ kind: 'hit', item })),
+    ...(g.hidden > 0 ? [{ kind: 'more', count: g.hidden } as Row] : []),
+  ]), [groups]);
 
-  useEffect(() => { setActive(0); }, [q]);
+  useEffect(() => { setActive(0); setAllClauses(false); }, [q]);
   useEffect(() => {
     input.current?.focus();
     const prev = document.body.style.overflow;
@@ -53,7 +49,7 @@ export default function Search() {
   }, [active]);
 
   const open = (it: { to: string }) => {
-    if (q.trim().length >= 2) saveRecent(q.trim());
+    if (rows.length > 0) saveRecent(q.trim());
     closeSearch();
     navigate(it.to);
   };
@@ -68,13 +64,14 @@ export default function Search() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       return;
     }
-    if (!results.length) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % results.length); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + results.length) % results.length); }
-    else if (e.key === 'Enter') { e.preventDefault(); open(results[active]); }
+    if (!rows.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % rows.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + rows.length) % rows.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); activate(rows[active]); }
   };
+  const activate = (r: Row) => { if (r.kind === 'more') setAllClauses(true); else open(r.item); };
 
-  let lastType: HitType | null = null;
+  let n = 0;
   return (
     <div className="palette-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closeSearch(); }}>
       <motion.div
@@ -94,12 +91,12 @@ export default function Search() {
             ref={input}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search models, frameworks, articles, terms…"
+            placeholder="Search pages, examples, frameworks, terms…"
             role="combobox"
-            aria-expanded={results.length > 0}
+            aria-expanded={rows.length > 0}
             aria-controls="search-results"
             aria-autocomplete="list"
-            aria-activedescendant={results.length ? `sr-${active}` : undefined}
+            aria-activedescendant={rows.length ? `sr-${active}` : undefined}
             aria-label="Search"
           />
           <button className="palette-esc" onClick={closeSearch} aria-label="Esc: close search">Esc</button>
@@ -118,33 +115,61 @@ export default function Search() {
                 {POPULAR.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title} <span aria-hidden>→</span></button></li>)}
               </ul>
             </div>
-          ) : results.length === 0 ? (
-            <div className="palette-empty muted" role="status">No results for “{q}”. Try a model name, a framework or a term such as “bias”.</div>
+          ) : rows.length === 0 ? (
+            <div className="palette-empty" role="status">
+              <p className="muted" style={{ margin: 0 }}>Nothing was found for “{q.trim()}”. Try a different word, or go to one of these.</p>
+              <ul className="palette-pop">
+                {NOTHING_FOUND_LINKS.map((p) => <li key={p.to}><button onClick={() => open(p)}>{p.title} <span aria-hidden>→</span></button></li>)}
+              </ul>
+            </div>
           ) : (
             <ul id="search-results" role="listbox" aria-label="Results" className="palette-list">
-              {results.map((r, i) => {
-                const head = r.type !== lastType;
-                lastType = r.type;
-                return (
-                  <li key={r.type + r.title + i} role="presentation">
-                    {head && <div className="palette-group" role="presentation">{r.type === 'Requirement' ? 'Articles and clauses' : r.type + 's'}</div>}
-                    <div
-                      id={`sr-${i}`}
-                      role="option"
-                      aria-selected={i === active}
-                      className={`palette-item ${i === active ? 'on' : ''}`}
-                      onMouseMove={() => setActive(i)}
-                      onClick={() => open(r)}
-                    >
-                      <span className="palette-ic" aria-hidden>{ICON[r.type]}</span>
-                      <span>
-                        <span className="palette-t">{r.title}</span>
-                        <span className="palette-s">{r.snippet}</span>
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
+              {groups.map((g) => (
+                <li key={g.key} role="presentation">
+                  <div className="palette-group" role="presentation">{g.label}</div>
+                  <ul role="presentation" className="palette-list">
+                    {g.items.map((r) => {
+                      const i = n++;
+                      return (
+                        <li key={r.type + r.to + r.title} role="presentation">
+                          <div
+                            id={`sr-${i}`}
+                            role="option"
+                            aria-selected={i === active}
+                            className={`palette-item ${i === active ? 'on' : ''}`}
+                            onMouseMove={() => setActive(i)}
+                            onClick={() => open(r)}
+                          >
+                            <span className="palette-ic" aria-hidden>{TYPE_ICON[r.type]}</span>
+                            <span>
+                              <span className="palette-t">{r.title}<span className="sr-only">, {TYPE_LABEL[r.type]}</span></span>
+                              <span className="palette-s">{r.snippet}</span>
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                    {g.hidden > 0 && (() => {
+                      const i = n++;
+                      return (
+                        <li role="presentation">
+                          <div
+                            id={`sr-${i}`}
+                            role="option"
+                            aria-selected={i === active}
+                            className={`palette-item ${i === active ? 'on' : ''}`}
+                            onMouseMove={() => setActive(i)}
+                            onClick={() => setAllClauses(true)}
+                          >
+                            <span className="palette-ic" aria-hidden>+</span>
+                            <span><span className="palette-t">Show all clauses ({g.hidden} more)</span></span>
+                          </div>
+                        </li>
+                      );
+                    })()}
+                  </ul>
+                </li>
+              ))}
             </ul>
           )}
         </div>

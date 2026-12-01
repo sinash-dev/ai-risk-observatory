@@ -18,7 +18,8 @@ describe('company pages', () => {
       const html = renderToStaticMarkup(h(C));
       expect(html.match(/<h1/g)).toHaveLength(1);
       expect(html).not.toMatch(/<a[^>]*>\s*<\/a>/);
-      expect(html).not.toContain('btn-primary');
+      expect((html.match(/btn-primary/g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(html).not.toMatch(/<a href="(?:https?:|mailto:)[^"]*" class="btn btn-primary"/); // only the hero in-page link may be solid
       expect(html).not.toContain('Enquiries');
       expect(html).not.toContain('Get in touch');
       expect(html).not.toContain('!');
