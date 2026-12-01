@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('changes: three groups hold all entries, each with a review label, date and duty count', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T10:00:00Z'));
   await page.goto(BASE + 'changes/');
   await expect(page.getByRole('heading', { level: 2, name: /^Upcoming/ })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: /^In force/ })).toBeVisible();
@@ -23,6 +24,7 @@ test('changes: three groups hold all entries, each with a review label, date and
 });
 
 test('changes: a closed duties list opens for its own link and for "Open all"', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T10:00:00Z'));
   await page.goto(BASE + 'changes/');
   const det = page.locator('details.chg-det').first();
   await expect(det).not.toHaveAttribute('open', '');
