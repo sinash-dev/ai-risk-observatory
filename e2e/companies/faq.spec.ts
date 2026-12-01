@@ -20,7 +20,7 @@ for (const pg of COMPANY_PAGES) {
       await gotoPage(page, pg.path);
       const n = await items(page).count();
       expect(n).toBeGreaterThanOrEqual(pg.faqMin);
-      for (let i = 0; i < n; i++) expect((await items(page).nth(i).locator('.fc-faq-a').innerText()).trim().length).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) expect((await items(page).nth(i).locator('.fc-faq-a').textContent())!.trim().length).toBeGreaterThan(0);
     });
 
     test('one item opens and closes (details open state and visibility)', async ({ page }) => {

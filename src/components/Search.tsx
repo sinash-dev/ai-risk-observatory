@@ -114,7 +114,7 @@ export default function Search() {
           <button className="palette-esc" onClick={closeSearch} aria-label="Esc: close search">Esc</button>
         </div>
         <div className="sr-only" role="status">{status}</div>
-        <div className="palette-body">
+        <div className="palette-body" role="region" aria-label="Search results" tabIndex={0}>
           {q.trim().length < 2 ? (
             <div className="palette-empty">
               {recent.length > 0 && (

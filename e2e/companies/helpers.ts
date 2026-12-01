@@ -79,5 +79,8 @@ export async function axeSerious(page: Page): Promise<string[]> {
 /** Clicks every "Open all" control on the page (the shared Disclosure toggle). Each click flips its label, so re-query each time. */
 export async function expandAll(page: Page) {
   const buttons = page.locator('button.fc-expand', { hasText: /^Open all/ });
-  for (let guard = 0; guard < 10 && (await buttons.count()) > 0; guard++) await buttons.first().click();
+  for (let guard = 0; guard < 10 && (await buttons.count()) > 0; guard++) {
+    await buttons.first().click();
+    await page.waitForTimeout(200); // the label follows the toggle events
+  }
 }

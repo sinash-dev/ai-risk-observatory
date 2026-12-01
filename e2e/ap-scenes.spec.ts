@@ -47,6 +47,7 @@ test.describe('A-13 data tables', () => {
     for (const path of ['rules/', 'basics/']) {
       await page.goto(`${BASE}${path}`);
       const tables = page.locator('main table');
+      await tables.first().waitFor();
       const n = await tables.count();
       expect(n).toBeGreaterThan(0);
       for (let i = 0; i < n; i++) {

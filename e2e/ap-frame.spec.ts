@@ -75,14 +75,14 @@ test('contents is a disclosure with the count below 1200 px and a rail above', a
   await expect(page.locator('.toc')).toHaveCSS('position', 'sticky');
 });
 
-test('search: count is announced, results box is not a tab stop, extra sources load', async ({ page }) => {
+test('search: count is announced, results box is a named scroll region, extra sources load', async ({ page }) => {
   await page.goto(BASE);
   await page.keyboard.press('Control+k');
   const box = page.getByRole('combobox', { name: 'Search' });
   await box.fill('NDA');
   await expect(page.getByRole('status').filter({ hasText: /\d+ results?/ })).toBeVisible();
   await expect(box).toHaveAttribute('aria-controls', 'search-results');
-  await expect(page.locator('.palette-body')).not.toHaveAttribute('tabindex', /.*/);
+  await expect(page.getByRole('region', { name: 'Search results' })).toHaveAttribute('tabindex', '0');
   await box.fill('Annex IV');
   await expect(page.getByRole('listbox', { name: 'Results' }).getByRole('option').first()).toContainText(/Annex IV/);
 });

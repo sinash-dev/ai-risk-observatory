@@ -56,12 +56,12 @@ test('navigation: register at the top, Examples label, lens only where it works'
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE + 'start/');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'My AI register' })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Examples' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Check my AI' })).toHaveAttribute('href', BASE + 'register/');
+  await expect(nav.getByRole('button', { name: 'Examples' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Compare', exact: false })).toHaveCount(0);
   await expect(page.locator('[data-tour="lens"]')).toHaveCount(0); // no lens on /start
   await page.goto(BASE + 'model/credit/');
-  await expect(nav.getByRole('link', { name: 'Examples' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.locator('.menu.on')).toContainText('Examples');
   await expect(page.locator('.lens-wide [data-tour="lens"]')).toBeVisible();
   await page.goto(BASE + 'rules/');
   await expect(page.getByRole('link', { name: 'Compare frameworks side by side' })).toBeVisible();
