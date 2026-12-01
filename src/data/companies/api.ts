@@ -14,6 +14,7 @@ import { BRAND_NAME,
   VAT_NOTE,
   fmtEur,
 } from '../site';
+import { SHOW_DRAFT_LABELS } from '../../lib/draftLabels';
 import type { CtaSpec, DeliverableItem, FaqItem, LinkSpec, ProcessStep, SituationItem, StoryContent, TocItem } from '../../components/companies/types';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -101,7 +102,7 @@ export const DATA = {
   reviewTitle: 'Review status',
   reviewLead: 'Each instrument, obligation and change event carries a review status. It tells you how far to trust the item without opening the source.',
   review: [
-    { id: 'machine_draft', title: 'Machine draft', body: 'Written with AI help and not yet checked by a person. Everything in the current snapshot is at this level, and the site shows it as "Draft – not yet reviewed". Treat each item as a pointer to the source, not as the answer.' },
+    { id: 'machine_draft', title: 'Machine draft', body: 'Written with AI help and not yet checked by a person. Everything in the current snapshot is at this level' + (SHOW_DRAFT_LABELS ? ', and the site shows it as "Draft – not yet reviewed"' : '') + '. Treat each item as a pointer to the source, not as the answer.' },
     { id: 'human_reviewed', title: 'Human reviewed', body: 'A person has compared the item with its source and corrected it where needed. The coverage table shows how many items have this status.' },
     { id: 'expert_verified', title: 'Expert verified', body: 'A subject expert, such as a lawyer, has signed off the item. The coverage table shows how many items have this status.' },
   ] as DeliverableItem[],

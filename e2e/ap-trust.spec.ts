@@ -1,3 +1,4 @@
+import { expectDraftTextIn } from './drafts';
 import { expect, test } from '@playwright/test';
 import { gotoPage } from './companies/helpers';
 
@@ -13,7 +14,7 @@ for (const path of PAGES) {
       await expect(block).toHaveCount(1);
       await expect(block.getByRole('heading', { name: 'How we know', level: 2 })).toBeVisible();
       for (const name of ['Source', 'Review', 'Version']) await expect(block.getByRole('heading', { name, level: 3 })).toBeVisible();
-      await expect(block).toContainText('Draft – not yet reviewed');
+      await expectDraftTextIn(block);
       await expect(block).toContainText(/Graph version \S+, as of /);
     });
 

@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react';
 import { Figure, Scroll } from '../../components/companies/viz/shared';
 import { ReviewBadge } from '../../components/ReviewBadge';
+import { SHOW_DRAFT_LABELS } from '../../lib/draftLabels';
 import { fmtDate } from '../../data/site';
 import { kindLabel } from '../../lib/changeText';
 import type { GraphChange } from '../../lib/graphCore';
@@ -75,7 +76,7 @@ export function ChangeLanes({ items, all, shortName, today }: ChangeLanesProps) 
         reviewStatus={review}
         table={(
           <table className="fcv-table">
-            <thead><tr><th scope="col">Published</th><th scope="col">Takes effect</th><th scope="col">Kind</th><th scope="col">Law</th><th scope="col">Change</th><th scope="col">Review</th></tr></thead>
+            <thead><tr><th scope="col">Published</th><th scope="col">Takes effect</th><th scope="col">Kind</th><th scope="col">Law</th><th scope="col">Change</th>{SHOW_DRAFT_LABELS && <th scope="col">Review</th>}</tr></thead>
             <tbody>
               {items.map((c) => (
                 <tr key={c.id}>
@@ -84,7 +85,7 @@ export function ChangeLanes({ items, all, shortName, today }: ChangeLanesProps) 
                   <td>{kindLabel(c.kind)}</td>
                   <td>{shortName(c.instrumentId)}</td>
                   <th scope="row"><a href={`#${c.id}`}>{c.title}</a></th>
-                  <td><ReviewBadge status={c.review.status} /></td>
+                  {SHOW_DRAFT_LABELS && <td><ReviewBadge status={c.review.status} /></td>}
                 </tr>
               ))}
             </tbody>
@@ -129,7 +130,7 @@ export function ChangeLanes({ items, all, shortName, today }: ChangeLanesProps) 
                             <span className="chl-lab">
                               <span className="chl-d mono">{c.date ? dateText(c.date) : 'Date not stated'}</span>
                               {!m.sameDay && <span className="chl-e mono"><Icon name="arrow" size={12} className="ico-start" />{m.hollow ? 'not stated' : eff}</span>}
-                              <span className="sr-only">. {c.title}. {kindLabel(c.kind)}; takes effect {eff}{status(m) === 'machine_draft' ? '. Draft – not yet reviewed' : ''}</span>
+                              <span className="sr-only">. {c.title}. {kindLabel(c.kind)}; takes effect {eff}{SHOW_DRAFT_LABELS && status(m) === 'machine_draft' ? '. Draft – not yet reviewed' : ''}</span>
                             </span>
                           </a>
                         </span>

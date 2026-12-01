@@ -1,6 +1,8 @@
 import { EntryList, Entry } from '../ui/Entry';
 import { fmtDate } from '../../data/site';
 import { DELIVERABLES } from '../../data/companies/assessment';
+import { STEPS } from '../../data/companies/trustKit';
+import { SHOW_DRAFT_LABELS } from '../../lib/draftLabels';
 import { HOW_ITEMS } from '../../data/companies/hub';
 import { instrumentsLite, liteMeta } from '../../lib/graphLite';
 import { GraphMissingNote, DraftBadge } from './Notes';
@@ -31,7 +33,10 @@ export function versionLine(f: GraphFacts): string | null {
 }
 
 /** The plain statement that most items are drafts: the sentence of the assessment's "Sources and review status", word for word. */
-export const MOSTLY_DRAFT = DELIVERABLES.find((d) => d.id === 'sources')?.body.match(/Because the graph is still drafted[^]*$/)?.[0] ?? '';
+const MOSTLY_DRAFT_LABEL = DELIVERABLES.find((d) => d.id === 'sources')?.body.match(/Because the graph is still drafted[^]*$/)?.[0] ?? '';
+/** With the label hidden the page cannot promise it: the Trust Kit's own sentence says the same thing without naming it. */
+const MOSTLY_DRAFT_PLAIN = STEPS.find((s) => s.id === 'classify')?.details?.match(/Everything in the Obligation Graph is currently a machine draft[^.]*\./)?.[0] ?? '';
+export const MOSTLY_DRAFT = SHOW_DRAFT_LABELS ? MOSTLY_DRAFT_LABEL : MOSTLY_DRAFT_PLAIN;
 
 const bodyOf = (id: string): string => HOW_ITEMS.find((i) => i.id === id)?.body ?? '';
 
@@ -42,7 +47,7 @@ export function HowWeKnowEntries({ facts }: { facts?: GraphFacts }) {
   return (
     <EntryList label="How we know" className="hwk-list">
       <Entry title="Source"><RichText text={bodyOf('sources')} /></Entry>
-      <Entry title="Review" status={<DraftBadge />}>
+      <Entry title="Review" status={SHOW_DRAFT_LABELS ? <DraftBadge /> : undefined}>
         {MOSTLY_DRAFT && <p className="hwk-draft">{MOSTLY_DRAFT}</p>}
         <RichText text={bodyOf('review')} />
       </Entry>
