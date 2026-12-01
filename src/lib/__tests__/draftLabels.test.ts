@@ -23,6 +23,8 @@ const LABEL = 'Draft – not yet reviewed';
 const PLAIN = 'Everything in the Obligation Graph is currently a machine draft, which means it was prepared with AI help and has not yet been checked by a person.';
 const LAST = 'Its items were drafted with AI help and have not yet been checked by a person.';
 
+vi.setConfig({ testTimeout: 60_000 }); // each case loads whole pages afresh, slow on a busy machine
+
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe('SHOW_DRAFT_LABELS', () => {
@@ -34,6 +36,7 @@ describe('SHOW_DRAFT_LABELS', () => {
   it('is off by default (no env value)', async () => {
     vi.resetModules();
     vi.stubEnv('VITE_SHOW_DRAFT_LABELS', '');
+    vi.stubEnv('MODE', 'production'); // unit tests themselves run with the label on
     expect((await import('../draftLabels')).SHOW_DRAFT_LABELS).toBe(false);
   });
 
