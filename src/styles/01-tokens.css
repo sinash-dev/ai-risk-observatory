@@ -1,0 +1,86 @@
+:root {
+  --bg: #0c0e11;
+  --paper: #14171c;
+  --paper2: #1a1e24;
+  --ink: #eceef1;
+  --ink2: #c8ccd3;
+  --text: #eceef1;
+  --muted: #9298a3;
+  --dim: #6b717c;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.16);
+  --accent: #7da0f3;
+  --accent-soft: rgba(125, 160, 243, 0.12);
+  /* decorative tints (washes, borders, glows); text, buttons and links use --accent */
+  --accent-tint: #7da0f3;
+  --good: #6cc5b0;
+  --bad: #e0716b;
+  --serif: 'Sora Variable', 'Sora', 'Vazirmatn Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
+  --sans: 'Manrope Variable', 'Manrope', 'Vazirmatn Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+  --accent-glow: 0 0 0 1px rgba(125,160,243,.35), 0 8px 30px -8px rgba(125,160,243,.35);
+  --elev-1: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px -18px rgba(0,0,0,.8);
+  --elev-2: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 60px -24px rgba(0,0,0,.9);
+  --radius-s: 8px; --radius-m: 14px; --radius-l: 20px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+  --ease-out: cubic-bezier(.22,1,.36,1); --ease-in-out: cubic-bezier(.65,0,.35,1);
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms;
+  --measure: 58ch; /* about 75 characters a line in Manrope (1ch is wider than the average letter) */
+  /* type and spacing scale (E2) */
+  --fs-body: 17px; --lh-body: 1.65; --fs-lead: clamp(18px, 1.6vw, 21px);
+  --fs-h1: clamp(32px, 3.4vw, 48px); --fs-h2: clamp(24px, 2.2vw, 30px); --fs-h3: 19px;
+  --section-gap: clamp(48px, 7vw, 96px); --card-pad: clamp(16px, 2vw, 24px);
+  --tier-classical: #6fb59d; --tier-deep: #9c8fd0; --tier-genai: #d6b06a; --tier-agentic: #e0896b;
+  --wash-1: rgba(255,255,255,.03); --wash-2: rgba(255,255,255,.06); --wash-3: rgba(255,255,255,.1);
+  --line3: rgba(255,255,255,.3); --line4: rgba(255,255,255,.55);
+  --on-accent: #0c0e11; --glass: rgba(12,14,17,.86); --pop: #171a20;
+  --swatch-ring: transparent;
+  --accent-hover: #a6bff7;
+}
+
+/* ---------- light theme ----------
+   Chosen explicitly (data-theme="light") or by the system when no choice was made.
+   Simulation panels and 3D scenes stay dark in both themes (see .stage below). */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f4f0; --paper: #ffffff; --paper2: #eeede8;
+  --ink: #16181d; --ink2: #343841; --text: #16181d; --muted: #565b65; --dim: #676c76;
+  --line: rgba(22,24,29,.11); --line2: rgba(22,24,29,.2); --line3: rgba(22,24,29,.34); --line4: rgba(22,24,29,.5);
+  --wash-1: rgba(22,24,29,.025); --wash-2: rgba(22,24,29,.05); --wash-3: rgba(22,24,29,.09);
+  --accent: #1c39bb; --accent-soft: rgba(28,57,187,.1); --accent-tint: #567eed; --good: #1b7563; --bad: #b3423b; --on-accent: #ffffff;
+  --glass: rgba(245,244,240,.88); --pop: #ffffff;
+  --accent-glow: 0 0 0 1px rgba(28,57,187,.35), 0 8px 30px -8px rgba(28,57,187,.25);
+  --elev-1: 0 1px 2px rgba(22,24,29,.06), 0 8px 24px -16px rgba(22,24,29,.25);
+  --elev-2: 0 2px 6px rgba(22,24,29,.08), 0 24px 50px -24px rgba(22,24,29,.35);
+  --tier-classical: #2f8a6c; --tier-deep: #6b5bb8; --tier-genai: #9a7420; --tier-agentic: #b5562f;
+  --swatch-ring: rgba(22,24,29,.45);
+  --accent-hover: #152d94;
+  --c-severe: #c0453e; --c-high: #a9561a; --c-mid: #83680c; --c-low: #26755a; --c-info: #3f69a8; --c-neutral: #626973; --c-soft: #6f7681;
+  --c-tier-classical: #26755a; --c-tier-deep: #6655b5; --c-tier-genai: #83630f; --c-tier-agentic: #a94d27;
+  --c-risk-fairness: #b0436b; --c-risk-robustness: #386c9b; --c-risk-transparency: #6655b5; --c-risk-privacy: #2d7a50; --c-risk-security: #a2561a; --c-risk-safety: #c0453e; --c-risk-accountability: #83680c; --c-risk-misuse: #4c6877;
+  --c-level-high: #c0453e; --c-level-medium: #92650f; --c-level-low: #1b7563;
+  --c-s1: #1b7563; --c-s2: #92650f; --c-s3: #6655b5; --c-s4: #a94d27;
+  --c-pill-met: #17695a; --c-pill-partly: #765a07; --c-pill-not: #a83a33;
+  --c-xw1: #567eed; --c-xw2: #1c39bb; --c-xw3: #0f236b;
+}
+/* dark islands: simulations and 3D scenes keep the dark palette in both themes */
+.stage, .figure {
+  color-scheme: dark;
+  --bg: #0c0e11; --paper: #14171c; --paper2: #1a1e24;
+  --ink: #eceef1; --ink2: #c8ccd3; --text: #eceef1; --muted: #9ea4af; --dim: #7a8090;
+  --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.16); --line3: rgba(255,255,255,.3); --line4: rgba(255,255,255,.55);
+  --wash-1: rgba(255,255,255,.03); --wash-2: rgba(255,255,255,.06); --wash-3: rgba(255,255,255,.1);
+  --accent: #7da0f3; --accent-soft: rgba(125,160,243,.12); --accent-tint: #7da0f3; --good: #6cc5b0; --bad: #e0716b; --on-accent: #0c0e11;
+  --glass: rgba(12,14,17,.86); --pop: #171a20; --swatch-ring: transparent; --accent-hover: #a6bff7;
+  --tier-classical: #6fb59d; --tier-deep: #9c8fd0; --tier-genai: #d6b06a; --tier-agentic: #e0896b;
+  --c-severe: initial; --c-high: initial; --c-mid: initial; --c-low: initial; --c-info: initial; --c-neutral: initial; --c-soft: initial;
+  --c-tier-classical: initial; --c-tier-deep: initial; --c-tier-genai: initial; --c-tier-agentic: initial;
+  --c-risk-fairness: initial; --c-risk-robustness: initial; --c-risk-transparency: initial; --c-risk-privacy: initial; --c-risk-security: initial; --c-risk-safety: initial; --c-risk-accountability: initial; --c-risk-misuse: initial;
+  --c-level-high: initial; --c-level-medium: initial; --c-level-low: initial; --c-s1: initial; --c-s2: initial; --c-s3: initial; --c-s4: initial;
+  --c-pill-met: initial; --c-pill-partly: initial; --c-pill-not: initial;
+  --c-xw1: initial; --c-xw2: initial; --c-xw3: initial;
+}
+.stage { background-color: #0c0e11; color: var(--ink); }
+/* small colour swatches get a thin ring in the light theme so pale colours stay visible */
+.swatch, .dot { box-shadow: 0 0 0 1px var(--swatch-ring); }

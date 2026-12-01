@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SEV, alpha, solid } from '../../data/palette';
@@ -17,7 +17,8 @@ describe('theme', () => {
     expect(alpha(SEV.high, 0.33)).toBe('color-mix(in srgb, var(--c-high, #e09a5c) 33%, transparent)');
   });
   it('every themed colour has a light value and a dark-stage reset', () => {
-    const css = readFileSync(join(__dirname, '../../styles.css'), 'utf8');
+    const dir = join(__dirname, '../../styles');
+    const css = readdirSync(dir).filter((f) => f.endsWith('.css')).sort().map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
     const names = [...new Set([...readFileSync(join(__dirname, '../../data/risks.ts'), 'utf8').matchAll(/themed\('([a-z0-9-]+)'/g), ...readFileSync(join(__dirname, '../../data/palette.ts'), 'utf8').matchAll(/themed\('([a-z0-9-]+)'/g), ...readFileSync(join(__dirname, '../../pages/Compare.tsx'), 'utf8').matchAll(/themed\('([a-z0-9-]+)'/g)].map((m) => m[1]))];
     expect(names.length).toBeGreaterThan(20);
     for (const n of names) {
