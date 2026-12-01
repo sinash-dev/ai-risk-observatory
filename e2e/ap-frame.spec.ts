@@ -100,6 +100,7 @@ test('footer: six groups; one row on tool pages with the same links in a disclos
 
 test('the full menu shows from 1301 px up, also on wide screens and with the lens', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'widths are set explicitly; one project is enough');
+  test.setTimeout(180_000); // 32 page loads
   for (const width of [1301, 1366, 1440, 1599, 1600, 1700, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['', 'rules/eu/', 'model/cv/', 'register/']) {
