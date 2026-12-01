@@ -39,7 +39,7 @@ test('simulations stay on a dark panel in the light theme', async ({ page }) => 
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto(BASE + 'model/credit/');
   const bg = await page.locator('.figure').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe('rgb(16, 19, 23)');
+  expect(bg).toBe('rgb(23, 27, 33)');
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).not.toBe('rgb(12, 14, 17)');
+  expect(bodyBg).not.toBe('rgb(15, 18, 22)');
 });
