@@ -18,11 +18,11 @@ export const TRAIL = [{ label: 'For companies', to: '/for-companies' }, { label:
 export const TOC: TocItem[] = [
   { id: 'situations', label: 'Does this sound like you' },
   { id: 'problem', label: 'The problem' },
-  { id: 'story', label: 'An example' },
   { id: 'process', label: 'How it works' },
-  { id: 'samples', label: 'Sample outputs' },
-  { id: 'control', label: 'You stay in control' },
   { id: 'plans', label: 'Plans and early access' },
+  { id: 'samples', label: 'Sample outputs' },
+  { id: 'story', label: 'An example' },
+  { id: 'control', label: 'You stay in control' },
   { id: 'faq', label: 'FAQ' },
 ];
 

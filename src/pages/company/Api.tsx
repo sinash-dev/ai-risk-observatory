@@ -1,11 +1,15 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import {
-  CtaBand, DeliverablesList, FaqAccordion, GraphMissingNote, NotLegalAdvice, OfferHero, OfferPage, OfferSection, ProcessTimeline,
-  RichText, SampleOutputFrame, SoundsLikeYou, StoryCard,
+  AppliesToEveryPrice, CtaBand, DeliverablesList, FaqAccordion, GraphMissingNote, InstrumentTable, ItemEntries, LayeredStory, NotLegalAdvice,
+  OfferHeader, OfferLayout, OfferSection, ProcessTimeline, RichText, SampleOutputFrame, nameList,
 } from '../../components/companies';
 import { DataModelDiagram, VersionTimeline } from '../../components/companies/viz';
 import { useDemo } from '../../components/companies/viz/useDemo';
+import { Link } from '../../components/Link';
 import { ReviewBadge } from '../../components/ReviewBadge';
+import { Disclosure } from '../../components/ui/Disclosure';
+import { holdsKeyFact } from '../../components/ui/logic';
+import { Tabs, nextTab as sharedNextTab } from '../../components/ui/Tabs';
 import { fmtDate } from '../../data/site';
 import {
   ACCESS, ACCESS_LABEL, BAND, CALLS, COVERAGE, DATA, FAQ, FAQ_SECTION, FORMATS, HERO, NLA_NOTE, SOUNDS, STEPS, STORY, STORY_SECTION, TERMS, TOC, TRAIL, UPDATES, UPDATES_FRAME, WHO,
@@ -45,19 +49,8 @@ export function requestText(ex: Pick<ApiExample, 'method' | 'path' | 'body'>, he
   return lines.join('\n');
 }
 
-/** Which tab a key press moves to, or null when the key does nothing. Arrow keys wrap. */
-export function nextTab(key: string, current: number, count: number, rtl = false): number | null {
-  if (count <= 0) return null;
-  const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
-  const back = rtl ? 'ArrowRight' : 'ArrowLeft';
-  switch (key) {
-    case fwd: case 'ArrowDown': return (current + 1) % count;
-    case back: case 'ArrowUp': return (current - 1 + count) % count;
-    case 'Home': return 0;
-    case 'End': return count - 1;
-    default: return null;
-  }
-}
+/** Which tab a key press moves to, or null when the key does nothing. Arrow keys wrap. The shared tabs own this logic. */
+export const nextTab = sharedNextTab;
 
 function at(v: Json | undefined, path: string[]): Json | undefined {
   let cur: Json | undefined = v;
@@ -105,76 +98,57 @@ function CodeBlock({ label, text }: { label: string; text: string }) {
   return <pre className="fp-api-code" role="region" aria-label={label} tabIndex={0}><code>{text}</code></pre>;
 }
 
-/** Accessible tabs: tablist, tab and tabpanel roles, arrow keys, Home and End, roving tabindex. */
-export function ApiExampleTabs({ demo }: { demo: Demo }) {
-  const uid = useId();
-  const [active, setActive] = useState(0);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const items = CALLS.items;
+/** One call: its question, the general text, the request and the response in a framed sample (or the placeholder list). */
+function CallPanel({ demo, it }: { demo: Demo; it: (typeof CALLS.items)[number] }) {
   const draft = reviewLabel(demo.reviewStatus) !== null;
+  const ex = exampleFor(demo, it.id);
+  const notes = ex ? [...liveNotes(it.id, demo, ex), ...it.tells] : it.tells;
+  return (
+    <>
+      <h3 className="fp-api-h">{it.title}</h3>
+      <p className="fp-api-q">{it.question}</p>
+      <RichText text={it.general} />
+      {ex ? (
+        <SampleOutputFrame
+          title={`${ex.method} ${it.tab}`}
+          icon="window"
+          draft={draft}
+          noteTitle={CALLS.readTitle}
+          note={<ul className="fp-api-tells">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
+        >
+          <p className="fp-api-disc" role="note">{demo.apiExamples?.disclaimer ?? API_DISCLAIMER}</p>
+          <p className="fp-api-label">{CALLS.requestLabel}</p>
+          <CodeBlock label={`${it.tab}: ${CALLS.requestLabel}`} text={requestText(ex, CALLS.headers, CALLS.bodyHeader)} />
+          <p className="fp-api-label">{CALLS.responseLabel}</p>
+          <CodeBlock label={`${it.tab}: ${CALLS.responseLabel}`} text={prettyJson(ex.response)} />
+        </SampleOutputFrame>
+      ) : (
+        <div className="fp-api-ph">
+          <GraphMissingNote />
+          <p className="fp-api-disc" role="note">{API_DISCLAIMER}</p>
+          <p className="fp-api-label">{CALLS.readTitle}</p>
+          <ul className="fp-api-tells">{it.tells.map((n, k) => <li key={k}>{n}</li>)}</ul>
+        </div>
+      )}
+    </>
+  );
+}
 
-  const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const n = nextTab(e.key, i, items.length, getComputedStyle(e.currentTarget).direction === 'rtl');
-    if (n === null) return;
-    e.preventDefault();
-    setActive(n);
-    refs.current[n]?.focus();
-  };
-
+/**
+ * The four example calls as the shared tabs: arrow keys, one tab stop. Every panel stays in the DOM, and print shows
+ * all four (the hidden ones are forced open in api.css), each under its own title.
+ */
+export function ApiExampleTabs({ demo }: { demo: Demo }) {
+  const [active, setActive] = useState<string>(CALLS.items[0].id);
   return (
     <div className="fp-api-tabs">
-      <div role="tablist" aria-label={CALLS.tabListLabel} className="fp-api-tablist">
-        {items.map((it, i) => (
-          <button
-            key={it.id}
-            ref={(el) => { refs.current[i] = el; }}
-            type="button"
-            role="tab"
-            id={`${uid}-tab-${it.id}`}
-            aria-selected={active === i}
-            aria-controls={`${uid}-panel-${it.id}`}
-            tabIndex={active === i ? 0 : -1}
-            className="fp-api-tab"
-            onClick={() => setActive(i)}
-            onKeyDown={(e) => onKey(e, i)}
-          >
-            {it.tab}
-          </button>
-        ))}
-      </div>
-      {items.map((it, i) => {
-        const ex = exampleFor(demo, it.id);
-        const notes = ex ? [...liveNotes(it.id, demo, ex), ...it.tells] : it.tells;
-        return (
-          <div key={it.id} role="tabpanel" id={`${uid}-panel-${it.id}`} aria-labelledby={`${uid}-tab-${it.id}`} hidden={active !== i} className="fp-api-panel">
-            <h3 className="fp-api-h">{it.title}</h3>
-            <p className="fp-api-q">{it.question}</p>
-            <RichText text={it.general} />
-            {ex ? (
-              <SampleOutputFrame
-                title={`${ex.method} ${it.tab}`}
-                icon="window"
-                draft={draft}
-                noteTitle={CALLS.readTitle}
-                note={<ul className="fp-api-tells">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
-              >
-                <p className="fp-api-disc" role="note">{demo.apiExamples?.disclaimer ?? API_DISCLAIMER}</p>
-                <p className="fp-api-label">{CALLS.requestLabel}</p>
-                <CodeBlock label={`${it.tab}: ${CALLS.requestLabel}`} text={requestText(ex, CALLS.headers, CALLS.bodyHeader)} />
-                <p className="fp-api-label">{CALLS.responseLabel}</p>
-                <CodeBlock label={`${it.tab}: ${CALLS.responseLabel}`} text={prettyJson(ex.response)} />
-              </SampleOutputFrame>
-            ) : (
-              <div className="fp-api-ph">
-                <GraphMissingNote />
-                <p className="fp-api-disc" role="note">{API_DISCLAIMER}</p>
-                <p className="fp-api-label">{CALLS.readTitle}</p>
-                <ul className="fp-api-tells">{it.tells.map((n, k) => <li key={k}>{n}</li>)}</ul>
-              </div>
-            )}
-          </div>
-        );
-      })}
+      <Tabs
+        label={CALLS.tabListLabel}
+        active={active}
+        onChange={setActive}
+        panelClassName="fp-api-panel"
+        tabs={CALLS.items.map((it) => ({ id: it.id, label: it.tab, panel: <CallPanel demo={demo} it={it} /> }))}
+      />
     </div>
   );
 }
@@ -225,9 +199,6 @@ export function ApiUpdatesSection({ demo }: { demo: Demo }) {
 
 export function ApiCoverageSection({ demo }: { demo: Demo }) {
   const rows = demo.coverage;
-  const total = rows.reduce((n, r) => n + r.obligationCount, 0);
-  const split = new Map<string, number>();
-  for (const r of rows) for (const x of r.reviewSplit) split.set(x.status, (split.get(x.status) ?? 0) + x.count);
   return (
     <OfferSection id={COVERAGE.id} title={COVERAGE.title} lead={COVERAGE.lead}>
       <div className="fp-api-stack">
@@ -237,40 +208,12 @@ export function ApiCoverageSection({ demo }: { demo: Demo }) {
             <p>{COVERAGE.placeholder}</p>
           </>
         ) : (
-          <div className="fp-api-tablewrap" role="region" aria-label={COVERAGE.caption} tabIndex={0}>
-            <table className="co-table fp-api-table">
-              <caption>{COVERAGE.caption}. Graph version {demo.graphVersion}, as of {fmtDate(demo.asOf)}.</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{COVERAGE.head.instrument}</th>
-                  <th scope="col">{COVERAGE.head.jurisdiction}</th>
-                  <th scope="col">{COVERAGE.head.kind}</th>
-                  <th scope="col" className="fp-api-num">{COVERAGE.head.count}</th>
-                  <th scope="col">{COVERAGE.head.review}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.instrumentId}>
-                    <th scope="row">{r.shortName}<span className="fp-api-sub">{r.name}</span></th>
-                    <td>{r.jurisdiction}</td>
-                    <td>{r.bindingness === 'binding' ? COVERAGE.binding : COVERAGE.voluntary}</td>
-                    <td className="fp-api-num">{r.obligationCount}</td>
-                    <td>
-                      <ul className="fp-api-split">
-                        {r.reviewSplit.map((s) => (
-                          <li key={s.status}>{s.count} {s.status.replace(/_/g, ' ')} <ReviewBadge status={s.status} /></li>
-                        ))}
-                      </ul>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr><th scope="row">{COVERAGE.totalLabel}</th><td></td><td></td><td className="fp-api-num">{total}</td><td><ul className="fp-api-split">{[...split.entries()].map(([st, n]) => <li key={st}>{n} {st.replace(/_/g, ' ')}</li>)}</ul></td></tr>
-              </tfoot>
-            </table>
-          </div>
+          <>
+            <p className="fp-api-prov">{COVERAGE.caption}. Graph version {demo.graphVersion}, as of {fmtDate(demo.asOf)}.</p>
+            <Disclosure summary="All instruments in the graph" count={`${rows.length} laws and standards`} open={false}>
+              <InstrumentTable demo={demo} caption={COVERAGE.caption} total={COVERAGE.totalLabel} />
+            </Disclosure>
+          </>
         )}
         <p>{COVERAGE.after}</p>
       </div>
@@ -282,40 +225,38 @@ export function ApiCoverageSection({ demo }: { demo: Demo }) {
 
 export default function Api() {
   const demo = useDemo();
+  const termNames = TERMS.items.map((t) => t.term);
   return (
-    <OfferPage trail={TRAIL} toc={TOC}>
-      <OfferHero {...HERO} />
-
+    <OfferLayout toc={TOC} current="/api" header={<OfferHeader trail={TRAIL} hero={HERO} />}>
       <OfferSection id={WHO.id} title={WHO.title} lead={WHO.lead}>
-        <SoundsLikeYou items={SOUNDS} />
+        <ItemEntries items={SOUNDS} label="Who it is for" />
       </OfferSection>
 
-      <OfferSection id={TERMS.id} title={TERMS.title} lead={TERMS.lead}>
-        <dl className="fp-api-terms">
-          {TERMS.items.map((t) => (
-            <div key={t.id}><dt>{t.term}</dt><dd>{t.def}</dd></div>
-          ))}
-        </dl>
-      </OfferSection>
+      <ApiCallsSection demo={demo} />
 
       <OfferSection id={DATA.id} title={DATA.title} lead={DATA.lead}>
         <div className="fp-api-stack">
           <DataModelDiagram />
-          <h3 className="fp-api-h">{DATA.entitiesTitle}</h3>
-          <DeliverablesList items={DATA.entities} />
           <h3 className="fp-api-h">{DATA.reviewTitle}</h3>
           <p>{DATA.reviewLead}</p>
           <DeliverablesList items={DATA.review} />
-          <h3 className="fp-api-h">{DATA.versionsTitle}</h3>
-          <RichText text={DATA.versionsBody} />
+          <Disclosure summary={DATA.entitiesTitle} count={`${DATA.entities.length} entities`} open={holdsKeyFact(...DATA.entities.map((e) => e.body))}>
+            <DeliverablesList items={DATA.entities} />
+          </Disclosure>
+          <Disclosure summary={DATA.versionsTitle} open={holdsKeyFact(DATA.versionsBody)}>
+            <RichText text={DATA.versionsBody} />
+          </Disclosure>
+          <p>{TERMS.lead}</p>
+          <Disclosure id={TERMS.id} summary={TERMS.title} count={nameList(termNames)} open={holdsKeyFact(...TERMS.items.map((t) => t.def))}>
+            <dl className="fp-api-terms">
+              {TERMS.items.map((t) => (
+                <div key={t.id}><dt>{t.term}</dt><dd>{t.def}</dd></div>
+              ))}
+            </dl>
+          </Disclosure>
         </div>
       </OfferSection>
 
-      <OfferSection id={STORY_SECTION.id} title={STORY_SECTION.title} lead={STORY_SECTION.lead}>
-        <StoryCard story={STORY} />
-      </OfferSection>
-
-      <ApiCallsSection demo={demo} />
       <ApiUpdatesSection demo={demo} />
       <ApiCoverageSection demo={demo} />
 
@@ -328,17 +269,24 @@ export default function Api() {
           <ProcessTimeline steps={STEPS} idPrefix="access" label={ACCESS_LABEL} />
           <h3 className="fp-api-h">{ACCESS.priceTitle}</h3>
           <RichText text={ACCESS.priceBody} />
+          <AppliesToEveryPrice />
         </div>
       </OfferSection>
 
+      <OfferSection id={STORY_SECTION.id} title={STORY_SECTION.title} lead={STORY_SECTION.lead}>
+        <LayeredStory story={STORY} layered />
+      </OfferSection>
+
+      {/* O-10 "How we know" goes here (package trust). Sections are numbered by a counter, so nothing below needs renumbering. */}
+
       <OfferSection id={FAQ_SECTION.id} title={FAQ_SECTION.title} lead={FAQ_SECTION.lead}>
         <div className="fp-api-stack">
-          <FaqAccordion items={FAQ} />
+          <FaqAccordion items={FAQ} commonLink={<>More answers that hold for every offer: <Link to="/for-companies#common-to-all-offers">Common to all offers</Link></>} />
           <NotLegalAdvice>{NLA_NOTE}</NotLegalAdvice>
         </div>
       </OfferSection>
 
       <CtaBand {...BAND} />
-    </OfferPage>
+    </OfferLayout>
   );
 }

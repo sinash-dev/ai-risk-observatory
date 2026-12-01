@@ -5,6 +5,7 @@ import { Icon } from './icons';
 import type { Availability } from './types';
 
 export const ILLUSTRATIVE_TEXT = 'Illustrative example – fictional company';
+export const NLA_DEFAULT = 'This is general information, not legal advice. Where you need a legal opinion, ask a qualified lawyer.';
 export const GRAPH_MISSING_TEXT = 'Live data appears once the Obligation Graph snapshot is synced';
 
 /** Marks a story or sample built around a made-up company. Always shown on those blocks. */
@@ -27,7 +28,7 @@ export function NotLegalAdvice({ children }: { children?: ReactNode }) {
   return (
     <p className="fc-nla" role="note">
       <Icon name="info" size={16} />
-      <span>{children ?? 'This is general information, not legal advice. Where you need a legal opinion, ask a qualified lawyer.'}</span>
+      <span>{children ?? NLA_DEFAULT}</span>
     </p>
   );
 }

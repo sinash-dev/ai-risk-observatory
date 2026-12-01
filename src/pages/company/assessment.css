@@ -1,18 +1,19 @@
 /* Assessment page. Class prefix fp-assessment-. Tokens from :root in styles.css only. */
 .fp-assessment-table { width: 100%; border-collapse: collapse; font-size: var(--fs-copy); min-width: 640px; }
-.fp-assessment-table caption { text-align: start; padding-block-end: 8px; color: var(--muted); font-size: 13.5px; }
+.fp-assessment-table caption { text-align: start; padding-block-end: 8px; color: var(--muted); font-size: var(--fs-copy); }
 .fp-assessment-table th, .fp-assessment-table td { text-align: start; padding: 10px 12px; border-block-end: 1px solid var(--line); vertical-align: top; }
-.fp-assessment-table thead th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.fp-assessment-table thead th { font-size: var(--fs-meta); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .fp-assessment-table tbody th { font-weight: 650; color: var(--ink); }
 .fp-assessment-table td { color: var(--ink2); }
 .fp-assessment-table .fp-assessment-nowrap { white-space: nowrap; }
 .fp-assessment-table a { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
 .fp-assessment-small { min-width: 520px; }
-.fp-assessment-until { display: block; color: var(--muted); font-size: 13px; }
-.fp-assessment-prio { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line3); font-size: 12.5px; font-weight: 700; color: var(--ink); background: var(--wash-1); white-space: nowrap; }
+.fp-assessment-until { display: block; color: var(--muted); font-size: var(--fs-meta); }
+.fp-assessment-prio { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line3); font-size: var(--fs-meta); font-weight: 700; color: var(--ink); background: var(--wash-1); white-space: nowrap; }
 .fp-assessment-prio.high { border-width: 2px; border-color: var(--ink2); }
 .fp-assessment-prio.medium { border-style: dashed; }
-.fp-assessment-sub { display: block; margin-block-start: 4px; color: var(--muted); font-size: 13px; }
+.fp-assessment-sub { display: block; margin-block-start: 4px; color: var(--muted); font-size: var(--fs-label); }
+.fp-assessment-assume .fp-assessment-sub, .fp-assessment-items .fp-assessment-sub, .fp-assessment-prio + .fp-assessment-sub { font-size: var(--fs-copy); }
 
 .fp-assessment-stack { display: grid; gap: 18px; min-width: 0; }
 .fp-assessment-summary { display: grid; gap: 10px; }
@@ -39,3 +40,13 @@
 .fp-assessment-badges .pill { margin: 0; }
 
 .fp-assessment-below { margin-block-start: 14px; max-width: none; }
+
+/* the intake questions: one block per topic below 860 px, so nothing scrolls sideways */
+@media (max-width: 859px) {
+  .fp-assessment-stackable { min-width: 0; }
+  .fp-assessment-stackable thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .fp-assessment-stackable, .fp-assessment-stackable tbody, .fp-assessment-stackable tr, .fp-assessment-stackable th, .fp-assessment-stackable td { display: block; }
+  .fp-assessment-stackable tr { padding-block: var(--space-3); border-block-end: 1px solid var(--line); }
+  .fp-assessment-stackable th, .fp-assessment-stackable td { border: 0; padding: var(--space-1) 0; }
+  .fp-assessment-stackable td::before { content: attr(data-label); display: block; font-size: var(--fs-label); font-weight: 600; color: var(--muted); }
+}

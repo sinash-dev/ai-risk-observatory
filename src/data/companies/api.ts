@@ -22,14 +22,13 @@ export const API_SUBJECT = 'Obligation Graph API access';
 
 export const TOC: TocItem[] = [
   { id: 'who', label: 'Who it is for' },
-  { id: 'terms', label: 'Terms used here' },
-  { id: 'data', label: 'What the data is' },
-  { id: 'story', label: 'Example story' },
   { id: 'calls', label: 'Example calls' },
+  { id: 'data', label: 'What the data is' },
   { id: 'updates', label: 'Versions and updates' },
   { id: 'coverage', label: 'Coverage' },
   { id: 'formats', label: 'Formats' },
   { id: 'access', label: 'Getting access' },
+  { id: 'story', label: 'Example story' },
   { id: 'faq', label: 'FAQ' },
 ];
 

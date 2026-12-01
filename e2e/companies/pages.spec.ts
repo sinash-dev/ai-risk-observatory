@@ -26,7 +26,7 @@ for (const pg of COMPANY_PAGES) {
 
     test('every story card and sample frame carries the illustrative badge; "not legal advice" is shown', async ({ page }) => {
       await gotoPage(page, pg.path);
-      const frames = page.locator('main .fc-frame');
+      const frames = page.locator('main .fc-frame, main .ui-fv-frame');
       const stories = page.locator('main .fc-story');
       const nFrames = await frames.count();
       const nStories = await stories.count();

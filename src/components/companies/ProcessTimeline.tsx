@@ -24,8 +24,12 @@ export function WhoTag({ who }: { who: Who }) {
  * on find-in-page, before printing and with "Open all steps". A step whose text holds a price, date, fine or caveat
  * starts open, so none sits only inside a closed panel.
  */
-export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = false, label = 'Process steps' }: {
+export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = false, label = 'Process steps', start = 0, overview = true }: {
   steps: ProcessStep[]; idPrefix?: string; defaultExpanded?: boolean; label?: string;
+  /** Number of steps before this list, when a long process is shown in groups: the numbers continue. */
+  start?: number;
+  /** The strip of step links above the list. Off for a short group. */
+  overview?: boolean;
 }) {
   const goTo = (e: { preventDefault(): void }, anchor: string) => {
     e.preventDefault();
@@ -35,19 +39,19 @@ export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = fa
 
   return (
     <div className="fc-timeline" {...GROUP}>
-      <nav className="fc-overview" aria-label={`${label}, overview`}>
+      {overview && <nav className="fc-overview" aria-label={`${label}, overview`}>
         <ol>
           {steps.map((s, n) => (
             <li key={s.id}>
               <a href={`#${stepAnchor(idPrefix, s.id)}`} onClick={(e) => goTo(e, stepAnchor(idPrefix, s.id))}>
-                <span className="fc-ov-n">{n + 1}</span>
+                <span className="fc-ov-n">{start + n + 1}</span>
                 <span className="fc-ov-t">{s.title}</span>
                 <span className="fc-ov-w"><Icon name={WHO_ICON[s.who]} size={14} />{WHO_LABEL[s.who]}</span>
               </a>
             </li>
           ))}
         </ol>
-      </nav>
+      </nav>}
       <div className="fc-tl-tools no-print">
         <p className="small muted">{steps.length} {steps.length === 1 ? 'step' : 'steps'}. Title, who, duration and output are always shown.</p>
         <OpenAll openLabel="Open all steps" closeLabel="Close all steps" className="btn fc-expand" />
@@ -57,10 +61,10 @@ export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = fa
           const anchor = stepAnchor(idPrefix, s.id);
           return (
             <li key={s.id} id={anchor} className="fc-step">
-              <span className="fc-step-n" aria-hidden="true">{n + 1}</span>
+              <span className="fc-step-n" aria-hidden="true">{start + n + 1}</span>
               <div className="fc-step-card">
                 <h3 className="fc-step-h">
-                  <span className="sr-only">Step {n + 1}: </span>
+                  <span className="sr-only">Step {start + n + 1}: </span>
                   <span className="fc-step-title">{s.title}</span>
                 </h3>
                 <ul className="fc-step-meta">
