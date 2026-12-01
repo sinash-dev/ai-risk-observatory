@@ -112,7 +112,7 @@ function Orbit() {
               <circle cx={p.x} cy={p.y} r={r} fill="#14171c" stroke={c} strokeWidth={on ? 2.6 : 1.8} />
               <circle cx={p.x} cy={p.y} r={r} fill={c} opacity={lens === 'all' ? 0.08 : 0.28} />
               <circle cx={p.x - r * 0.3} cy={p.y - r * 0.35} r={r * 0.35} fill="#fff" opacity=".06" />
-              <text x={p.x} y={p.y + 4 * s} textAnchor="middle" fontSize={11.5 * s} fontWeight={700} fill={c} fontFamily="Sora Variable, Sora, sans-serif" style={{ pointerEvents: 'none' }}>{l.glyph}</text>
+              <text x={p.x} y={p.y + 4 * s} textAnchor="middle" fontSize={11.5 * s} fontWeight={700} fill={c} fontFamily="'Source Serif 4 Variable', Georgia, serif" style={{ pointerEvents: 'none' }}>{l.glyph}</text>
               {showLabel && <text x={p.x} y={p.y + r + 4 + 11 * s * lk} textAnchor="middle" fontSize={12 * s * lk} fill="var(--ink2)" stroke="#0c0e11" strokeWidth={4 * lk} style={{ paintOrder: 'stroke', pointerEvents: 'none' }}>{SHORT_NAME[l.id]}</text>}
             </g>
           );

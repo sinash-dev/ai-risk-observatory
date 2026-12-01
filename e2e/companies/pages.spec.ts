@@ -7,6 +7,9 @@ for (const pg of COMPANY_PAGES) {
       const errors = watchErrors(page);
       await gotoPage(page, pg.path);
       await expect(page.locator('h1')).toHaveCount(1);
+      // below 1200 px the contents are a closed disclosure ("On this page (n)"); from 1200 px it is an open rail
+      const tocBox = page.locator('nav.toc details');
+      if (!(await tocBox.evaluate((d) => (d as HTMLDetailsElement).open))) await page.locator('nav.toc summary').click();
       const links = page.locator('nav.toc a:visible');
       const n = await links.count();
       expect(n, 'On this page links').toBeGreaterThan(0);
@@ -90,13 +93,14 @@ test('header menu lists the five company pages', async ({ page }, info) => {
   if (info.project.name === 'mobile') {
     await page.getByRole('button', { name: 'Open menu' }).click();
     scope = page.getByRole('dialog', { name: 'Site menu' }).getByRole('navigation', { name: 'For companies' });
+    await scope.getByRole('button', { name: 'For companies' }).click(); // accordion, closed unless the page is in the group
   } else {
     const btn = page.getByRole('button', { name: /For companies/ });
     await btn.click();
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
     scope = page.locator('#menu-for-companies');
   }
-  for (const [name, href] of [['Overview', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']] as const) {
+  for (const [name, href] of [['Which offer fits you', 'for-companies/'], ['Cross-market assessment', 'services/assessment/'], ['AI Trust Kit', 'trust-kit/'], ['Obligation Graph API', 'api/'], ['Pricing', 'pricing/']] as const) {
     await expect(scope.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', BASE + href);
   }
   await expect(scope.getByRole('link')).toHaveCount(5);
