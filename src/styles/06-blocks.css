@@ -36,7 +36,7 @@
 
 .toggle { width: 100%; text-align: start; display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 14px; border-radius: var(--radius-panel); border: 1px solid var(--line-strong); background: var(--paper); transition: border-color var(--dur-1), background var(--dur-1); }
 .toggle:hover { border-color: var(--ink); }
-.toggle .sw { width: 34px; height: 20px; border-radius: 10px; background: var(--wash-3); border: 1px solid var(--line-strong); position: relative; margin-top: 2px; }
+.toggle .sw { width: 34px; height: 20px; border-radius: var(--radius-control); background: var(--wash-3); border: 1px solid var(--line-strong); position: relative; margin-top: 2px; }
 .toggle .sw { display: flex; align-items: center; padding: 0 3px; }
 .toggle.on .sw { justify-content: flex-end; background: var(--ink); }
 .toggle .knob { width: 14px; height: 14px; border-radius: 50%; background: var(--ink2); display: block; }
@@ -79,7 +79,7 @@
 .ctrl-l { display: flex; justify-content: space-between; font-size: var(--fs-meta); color: var(--muted); }
 .ctrl-l b { color: var(--text); font-family: var(--mono); }
 .scroll-x { overflow-x: auto; }
-input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 5px; background: var(--line2); outline: none; }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: var(--radius-label); background: var(--line2); outline: none; }
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); cursor: pointer; }
 input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: none; cursor: pointer; }
 
