@@ -266,7 +266,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
 
       <section className="wrap section" id="simulation">
         <h2>Try it: what can go wrong</h2>
-        <p className="muted" style={{ marginTop: 8, maxWidth: 820 }}>
+        <p className="muted" style={{ marginTop: 8, maxWidth: 'var(--measure)' }}>
           The dark panel is a small working simulation of this system. <b>Step 1:</b> switch on a problem from the list on the right and watch the results change. <b>Step 2:</b> switch on a safeguard and see whether it fixes the problem. Use <b>Share this setup</b> to send someone exactly what you see.
         </p>
         <div className="sr-only" aria-live="polite">{say}</div>
@@ -373,7 +373,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         <h2>How the rules apply</h2>
         {lens === 'all' ? (
           <>
-            <p className="muted" style={{ marginTop: 8, maxWidth: 820 }}>Each framework looks at this system differently. Pick one to see how it classifies the use, what it requires, and whether the safeguards you switched on meet it.</p>
+            <p className="muted" style={{ marginTop: 8, maxWidth: 'var(--measure)' }}>Each framework looks at this system differently. Pick one to see how it classifies the use, what it requires, and whether the safeguards you switched on meet it.</p>
             <div className="tabs" role="tablist" style={{ marginTop: 18 }}>
               {FRAMEWORKS.map((f) => (
                 <button key={f.id} role="tab" aria-selected={curTab === f.id} className={curTab === f.id ? 'on' : ''} onClick={() => setTab(f.id)}>

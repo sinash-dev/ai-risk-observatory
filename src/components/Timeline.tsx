@@ -1,27 +1,22 @@
 import { motion } from 'framer-motion';
 import { useInView } from '../lib/util';
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-/** "Aug 2024" | "2024" -> fractional year */
-export function parseDate(d: string) {
-  const m = d.trim().toLowerCase().match(/^([a-z]{3})?\s*(\d{4})$/);
-  if (!m) return 2024;
-  const mi = m[1] ? MONTHS.indexOf(m[1]) : 6;
-  return +m[2] + Math.max(0, mi) / 12;
-}
+import { parseDate, placeEvents, statusWords, yearNow } from '../lib/timelineDates';
+
+export { parseDate };
 const NOW = new Date();
 /** current date as a fractional year */
-export const TODAY = NOW.getFullYear() + NOW.getMonth() / 12;
+export const TODAY = yearNow(NOW);
 /** e.g. "November 2026" */
 export const TODAY_LABEL = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(NOW);
 
 /** Horizontal animated timeline with a "today" marker. */
 export function HTimeline({ events }: { events: { date: string; text: string }[] }) {
   const [ref, seen] = useInView<HTMLDivElement>();
-  const ev = events.map((e) => ({ ...e, y: parseDate(e.date) })).sort((a, b) => a.y - b.y);
+  const ev = placeEvents(events, new Date());
   const n = ev.length;
   const x = (i: number) => ((i + 0.5) / n) * 100;
-  const past = ev.filter((e) => e.y <= TODAY).length;
+  const past = ev.filter((e) => e.status === 'past').length;
   const todayX = (past / n) * 100;
   return (
     <div ref={ref} className="scroll-x" dir="ltr" tabIndex={0} role="region" aria-label="Timeline, scrolls sideways">
@@ -35,18 +30,19 @@ export function HTimeline({ events }: { events: { date: string; text: string }[]
           )}
         {ev.map((e, i) => {
             const up = i % 2 === 0;
-            const future = e.y > TODAY;
+            const future = e.status === 'upcoming';
+            const words = statusWords(e.date, e.status);
             return (
               <motion.div key={e.date + e.text} initial={{ opacity: 0, y: up ? 10 : -10 }} animate={seen ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.25 + i * 0.12 }}
                 style={{ position: 'absolute', left: `${x(i)}%`, top: up ? -112 : 30, width: 126, transform: 'translateX(-50%)', textAlign: 'center' }}>
                 <div style={{ position: 'absolute', left: '50%', top: up ? 'auto' : -30, bottom: up ? -14 : 'auto', width: 1, height: up ? 24 : 26, background: 'var(--line2)' }} />
-                <div className="mono" style={{ fontSize: 11.5, color: future ? 'var(--c-mid, #d6c06a)' : 'var(--accent)', fontWeight: 600 }}>{e.date}{future ? ' · upcoming' : ''}</div>
+                <div className="mono" style={{ fontSize: 11.5, color: future ? 'var(--c-mid, #d6c06a)' : 'var(--accent)', fontWeight: 600 }}>{e.date}{words ? ` · ${words}` : ''}</div>
                 <div style={{ fontSize: 12.5, color: 'var(--ink2)', lineHeight: 1.35, marginTop: 2 }}>{e.text}</div>
               </motion.div>
             );
           })}
           {ev.map((e, i) => (
-            <span key={'d' + e.date + e.text} style={{ position: 'absolute', left: `${x(i)}%`, top: -5, width: 12, height: 12, borderRadius: '50%', transform: 'translateX(-50%)', background: e.y > TODAY ? 'var(--bg)' : 'var(--accent)', border: `2px solid ${e.y > TODAY ? 'var(--c-mid, #d6c06a)' : 'var(--accent)'}` }} />
+            <span key={'d' + e.date + e.text} style={{ position: 'absolute', left: `${x(i)}%`, top: -5, width: 12, height: 12, borderRadius: '50%', transform: 'translateX(-50%)', background: e.status === 'past' ? 'var(--accent)' : 'var(--bg)', border: `2px solid ${e.status === 'upcoming' ? 'var(--c-mid, #d6c06a)' : 'var(--accent)'}` }} />
           ))}
         </div>
         <div style={{ height: 120 }} />

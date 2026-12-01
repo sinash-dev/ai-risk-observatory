@@ -65,7 +65,8 @@ describe('TrustKit page', () => {
     expect(page).toContain('planned');
     expect(page).toContain('trust-kit-import.json');
     expect(page).toContain('not legal advice');
-    expect(page).not.toContain('btn-primary');
+    expect((page.match(/btn-primary/g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(page).not.toMatch(/<a href="(?:https?:|mailto:)[^"]*" class="btn btn-primary"/); // only the hero in-page link may be solid
     expect(page).not.toContain('Get in touch');
     expect(page).not.toContain('Enquiries');
     expect(page).not.toContain('!');

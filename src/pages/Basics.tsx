@@ -130,7 +130,7 @@ const BASICS_TOC = [
   { id: 'm3', label: 'Where things go wrong' },
   { id: 'm4', label: 'Kinds of harm' },
   { id: 'm5', label: 'Laws and standards' },
-  { id: 'm6', label: 'Using this site' },
+  { id: 'm6', label: 'Using an example page' },
   { id: 'm8', label: 'Workshop' },
   { id: 'm7', label: 'Glossary' },
 ];
@@ -231,7 +231,8 @@ export function Basics() {
 
       <section className="wrap section" id="m6">
         <div className="narrow stack">
-          <h2>6. How to use this site</h2>
+          <h2>6. How to use an example page</h2>
+          <p>To start with your own AI systems, <a href={url('/register')}>add your first AI system to the register</a>. It asks the classification questions and shows what to do. The steps below explain how to read one of the worked examples.</p>
           <ol style={{ paddingInlineStart: 20, margin: 0 }} className="stack">
             <li><b>Pick an example</b> from the <a href={url('/')}>overview</a>. Each one pairs a model with a realistic use.</li>
             <li><b>Read the situation.</b> It explains what the organisation wants and who is affected.</li>

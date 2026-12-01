@@ -108,7 +108,8 @@ describe('pricing page', () => {
   });
   it('shows no dead button, no email link and no "Get in touch" without contact settings', () => {
     expect(html).not.toContain('mailto:');
-    expect(html).not.toContain('btn-primary');
+    expect((html.match(/btn-primary/g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(html).not.toMatch(/<a href="(?:https?:|mailto:)[^"]*" class="btn btn-primary"/); // only the hero in-page link may be solid
     expect(html).not.toContain('Get in touch');
     expect(html).not.toContain('Enquiries');
     expect(html).not.toMatch(/<a[^>]*>\s*<\/a>/);

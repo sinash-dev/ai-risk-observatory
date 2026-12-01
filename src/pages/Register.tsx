@@ -9,7 +9,7 @@ import { copyText, toast } from '../components/Toast';
 import { LAB_BY_ID } from '../data/labs';
 import type { Answers } from '../lib/classify';
 import { AREAS, BANNED, INTERACT, ROLE, SERVICES, WHERE } from '../lib/classifyOptions';
-import { REG_LABEL, STATUS_LABEL, actionsOf, categoryOf, deadlines, euCell, loadRegister, newSystem, parseImport, progressOf, registerCsv, registerJson, registerMarkdown, resultOf, saveRegister, systemMarkdown, type RegCat, type RegSystem, type RegisterData, type Status } from '../lib/register';
+import { REG_LABEL, STATUS_LABEL, actionsOf, categoryOf, confirmPreselected, deadlines, euCell, loadRegister, missingKeys, newSystem, parseImport, preselectedKeys, progressOf, registerCsv, registerJson, registerMarkdown, resultOf, saveRegister, systemMarkdown, withAnswers, type QKey, type RegCat, type RegSystem, type RegisterData, type Status } from '../lib/register';
 import { CategoryBar, DeadlineChart } from '../components/RegisterCharts';
 import { PyramidMini } from '../components/RiskPyramid';
 import { tierOfCategory } from '../data/euTiers';
@@ -26,8 +26,29 @@ const TONE: Record<RegCat, string> = { unassessed: SEV.soft, banned: SEV.severe,
 function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSystem) => void; onDelete: () => void }) {
   const [tab, setTab] = useState<'details' | 'questions' | 'actions'>(s.name ? 'actions' : 'details');
   const set = (p: Partial<RegSystem>) => onChange({ ...s, ...p, updated: new Date().toISOString().slice(0, 10) });
-  // answering any question counts as assessing the system
-  const setA = (p: Partial<Answers>) => set({ answers: { ...s.answers, ...p }, assessed: true });
+  // answering a question marks it as answered; the system counts as assessed only when every question is answered or confirmed
+  const setA = (p: Partial<Answers>) => onChange({ ...withAnswers(s, p), updated: new Date().toISOString().slice(0, 10) });
+  const pre = preselectedKeys(s);
+  const missing = missingKeys(s);
+  const [checked, setChecked] = useState(false);
+  const [msg, setMsg] = useState('');
+  const checkRef = useRef<HTMLInputElement>(null);
+  const msgRef = useRef<HTMLParagraphElement>(null);
+  const seeActions = () => {
+    if (pre.length > 0 && !checked) {
+      setMsg(`${pre.length} ${pre.length === 1 ? 'answer is' : 'answers are'} still pre-selected. Check ${pre.length === 1 ? 'it' : 'them'} and change any that are wrong, then tick the box above the button and press See what to do again. Until then this system stays not yet assessed.`);
+      checkRef.current?.focus();
+      return;
+    }
+    const next = confirmPreselected(s);
+    set(next);
+    if (next.assessed) { setMsg(''); setTab('actions'); return; }
+    setMsg(`${missing.length === 1 ? 'One question has' : `${missing.length} questions have`} no answer yet. Answer ${missing.length === 1 ? 'it' : 'them'}, then press See what to do again. Until then this system stays not yet assessed.`);
+    msgRef.current?.focus();
+  };
+  const Q = (k: QKey, children: string) => (
+    <legend>{children}{pre.includes(k) && <> <span className="tag">Pre-selected, please check</span></>}{missing.includes(k) && <> <span className="tag">Needs an answer</span></>}</legend>
+  );
   const r = resultOf(s);
   const cat = categoryOf(s);
   const acts = actionsOf(s, r);
@@ -72,24 +93,30 @@ function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSyst
         {tab === 'questions' && (
           <div className="reg-q">
             <p className="small muted">The same questions as the <a href={url('/classify')}>classification wizard</a>, on one page. The category updates as you answer.</p>
-            <fieldset><legend>Where will it be used or offered?</legend><Multi opts={WHERE} value={s.answers.where} set={(v) => setA({ where: v })} /></fieldset>
-            <fieldset><legend>What is your role?</legend><Radio name={`${n}-role`} opts={ROLE} value={s.answers.role} set={(v) => setA({ role: v })} /></fieldset>
-            <fieldset><legend>Does it do any of the practices the EU AI Act bans?</legend><Multi opts={BANNED} value={s.answers.banned} set={(v) => setA({ banned: v })} none="None of these" /></fieldset>
-            <fieldset><legend>Is it, or a safety part of, a product under EU product law that needs a third-party check?</legend><Radio name={`${n}-product`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }, { v: 'unsure', l: 'Not sure' }]} value={s.answers.product} set={(v) => setA({ product: v as Answers['product'] })} /></fieldset>
-            <fieldset><legend>Which area does it make or support decisions in?</legend>
+            <fieldset>{Q('where', 'Where will it be used or offered?')}<Multi opts={WHERE} value={s.answers.where} set={(v) => setA({ where: v })} /></fieldset>
+            <fieldset>{Q('role', 'What is your role?')}<Radio name={`${n}-role`} opts={ROLE} value={s.answers.role} set={(v) => setA({ role: v })} /></fieldset>
+            <fieldset>{Q('banned', 'Does it do any of the practices the EU AI Act bans?')}<Multi opts={BANNED} value={s.answers.banned} set={(v) => setA({ banned: v })} none="None of these" /></fieldset>
+            <fieldset>{Q('product', 'Is it, or a safety part of, a product under EU product law that needs a third-party check?')}<Radio name={`${n}-product`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }, { v: 'unsure', l: 'Not sure' }]} value={s.answers.product} set={(v) => setA({ product: v as Answers['product'] })} /></fieldset>
+            <fieldset>{Q('area', 'Which area does it make or support decisions in?')}
               <Radio name={`${n}-area`} opts={AREAS} value={s.answers.area} set={(v) => setA({ area: v, service: v === 'services' ? s.answers.service : undefined, narrow: v === 'none' ? undefined : s.answers.narrow })} />
-              {s.answers.area === 'services' && <div className="sub"><Radio name={`${n}-service`} opts={SERVICES} value={s.answers.service} set={(v) => setA({ service: v })} /></div>}
+              {s.answers.area === 'services' && <div className="sub">{missing.includes('service') && <p className="small"><span className="tag">Needs an answer</span></p>}<Radio name={`${n}-service`} opts={SERVICES} value={s.answers.service} set={(v) => setA({ service: v })} /></div>}
             </fieldset>
             {s.answers.area !== 'none' && s.answers.product !== 'yes' && s.answers.service !== 'fraud' && (
-              <fieldset><legend>Does it only do a narrow procedural or preparatory task, without profiling people (Art. 6(3))?</legend><Radio name={`${n}-narrow`} opts={[{ v: 'yes', l: 'Yes, all of that applies' }, { v: 'no', l: 'No' }]} value={s.answers.narrow} set={(v) => setA({ narrow: v as 'yes' | 'no' })} /></fieldset>
+              <fieldset>{Q('narrow', 'Does it only do a narrow procedural or preparatory task, without profiling people (Art. 6(3))?')}<Radio name={`${n}-narrow`} opts={[{ v: 'yes', l: 'Yes, all of that applies' }, { v: 'no', l: 'No' }]} value={s.answers.narrow} set={(v) => setA({ narrow: v as 'yes' | 'no' })} /></fieldset>
             )}
-            <fieldset><legend>Is it a general-purpose AI model that you develop and place on the market?</legend><Radio name={`${n}-gpai`} opts={[{ v: 'no', l: 'No' }, { v: 'yes', l: 'Yes' }, { v: 'systemic', l: 'Yes, trained with more than 10²⁵ floating-point operations' }]} value={s.answers.gpai} set={(v) => setA({ gpai: v as Answers['gpai'] })} /></fieldset>
-            <fieldset><legend>Does it do any of these?</legend><Multi opts={INTERACT} value={s.answers.interact} set={(v) => setA({ interact: v })} none="None of these" /></fieldset>
-            <fieldset><legend>Does it process personal data?</legend><Radio name={`${n}-personal`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={s.answers.personal} set={(v) => setA({ personal: v as 'yes' | 'no' })} /></fieldset>
-            <fieldset><legend>Does it make decisions with legal or similarly significant effects without meaningful human involvement?</legend><Radio name={`${n}-auto`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={s.answers.automated} set={(v) => setA({ automated: v as 'yes' | 'no' })} /></fieldset>
-            <fieldset><legend>Does it act on its own with tools, such as payments, email, code or a browser?</legend><Radio name={`${n}-agent`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={s.answers.agent} set={(v) => setA({ agent: v as 'yes' | 'no' })} /></fieldset>
-            {/* the answers shown are accepted as they are, even if none was changed */}
-            <button className="btn btn-primary" onClick={() => { if (!s.assessed) set({ assessed: true }); setTab('actions'); }}>See what to do</button>
+            <fieldset>{Q('gpai', 'Is it a general-purpose AI model that you develop and place on the market?')}<Radio name={`${n}-gpai`} opts={[{ v: 'no', l: 'No' }, { v: 'yes', l: 'Yes' }, { v: 'systemic', l: 'Yes, trained with more than 10²⁵ floating-point operations' }]} value={s.answers.gpai} set={(v) => setA({ gpai: v as Answers['gpai'] })} /></fieldset>
+            <fieldset>{Q('interact', 'Does it do any of these?')}<Multi opts={INTERACT} value={s.answers.interact} set={(v) => setA({ interact: v })} none="None of these" /></fieldset>
+            <fieldset>{Q('personal', 'Does it process personal data?')}<Radio name={`${n}-personal`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={s.answers.personal} set={(v) => setA({ personal: v as 'yes' | 'no' })} /></fieldset>
+            <fieldset>{Q('automated', 'Does it make decisions with legal or similarly significant effects without meaningful human involvement?')}<Radio name={`${n}-auto`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={s.answers.automated} set={(v) => setA({ automated: v as 'yes' | 'no' })} /></fieldset>
+            <fieldset>{Q('agent', 'Does it act on its own with tools, such as payments, email, code or a browser?')}<Radio name={`${n}-agent`} opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={s.answers.agent} set={(v) => setA({ agent: v as 'yes' | 'no' })} /></fieldset>
+            {pre.length > 0 && (
+              <label className="check" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input ref={checkRef} type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} aria-describedby={`${n}-msg`} />
+                <span>I have checked the pre-selected answers</span>
+              </label>
+            )}
+            <p id={`${n}-msg`} ref={msgRef} role="status" tabIndex={-1} className="small" style={{ margin: msg ? undefined : 0 }}>{msg}</p>
+            <button className="btn btn-primary" aria-describedby={`${n}-msg`} onClick={seeActions}>See what to do</button>
           </div>
         )}
         {tab === 'actions' && !s.assessed && (

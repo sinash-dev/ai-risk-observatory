@@ -29,6 +29,9 @@ export interface CtaSpec { subject: string; label: string; event: string }
 /** An internal link ("/pricing", "/pricing#faq") or in-page anchor ("#process") rendered as a plain button. */
 export interface LinkSpec { label: string; to: string; event?: string }
 
+/** One deciding fact for the hero strip, for example status, price or typical time. */
+export interface HeroFact { label: string; value: string; note?: string }
+
 export interface HeroContent {
   title: string;
   /** The one-sentence promise, shown as the lead paragraph. */
@@ -38,6 +41,10 @@ export interface HeroContent {
   availability?: Availability;
   primary?: CtaSpec;
   secondary?: LinkSpec;
+  /** Two to four deciding facts, shown as a strip under the promise. Omit for no strip. */
+  facts?: HeroFact[];
+  /** One short line directly under the strip (founding-price and VAT sentences). */
+  factsNote?: Rich;
 }
 
 export interface SituationItem { id: string; title: string; body: Rich; icon?: IconName }

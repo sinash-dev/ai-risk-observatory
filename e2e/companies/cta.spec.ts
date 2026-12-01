@@ -15,7 +15,9 @@ for (const pg of COMPANY_PAGES) {
     const primary = await page.locator('main .btn-primary').count();
     if (noContact) {
       expect(await page.locator('a[href^="mailto:"]').count(), 'mailto links in fallback state').toBe(0);
-      expect(primary, 'btn-primary elements').toBe(0);
+      // The hero in-page link is the one solid button while there is no contact route.
+      expect(primary, 'btn-primary elements').toBeLessThanOrEqual(1);
+      expect(await page.locator('main .btn-primary[target], main a.btn-primary[href^="http"]').count(), 'solid external or contact buttons').toBe(0);
       await expect(page.getByText('Our contact link is not open yet.')).toHaveCount(1);
     } else {
       expect(primary, 'contact buttons when a contact is set').toBeGreaterThan(0);

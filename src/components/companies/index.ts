@@ -6,6 +6,7 @@ export { parseRich, parseInline, stripRich, classifyHref } from './rich';
 export { Icon } from './icons';
 export { OfferPage, OfferSection, OnThisPage } from './OfferPage';
 export { OfferHero } from './OfferHero';
+export { FactStrip } from './FactStrip';
 export { SoundsLikeYou, StoryCard, DeliverablesList, PriceCard, PriceGrid } from './Cards';
 export { ProcessTimeline, WhoTag } from './ProcessTimeline';
 export { SampleOutputFrame } from './SampleOutputFrame';

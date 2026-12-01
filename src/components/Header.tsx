@@ -1,7 +1,7 @@
 import { availableLocales, type Locale } from '../i18n/locales';
 import { setTheme, useTheme } from '../lib/theme';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Lens } from '../data/frameworks';
 import { FW_LIST, FW_LIST_BY_ID } from '../data/fwList';
 import { fwColor } from '../data/fwKind';
@@ -129,6 +129,8 @@ function Menu({ label, items, page }: { label: string; items: NavItem[]; page: s
 /** Full-height sheet for small screens. Focus is trapped while open. */
 function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; page: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const theme = useTheme();
+  const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const changed = useGraphChanged(page === 'changes');
   useEffect(() => {
     if (!open) return;
@@ -172,6 +174,8 @@ function Sheet({ open, onClose, page }: { open: boolean; onClose: () => void; pa
               <button className="icon-btn" onClick={onClose} aria-label="Close menu">✕</button>
             </div>
             <button className="btn sheet-search" onClick={() => { onClose(); setTimeout(openSearch, 50); }}>⌕ Search the site</button>
+            {/* on very narrow screens the theme button leaves the bar and lives here (CSS shows this row only then) */}
+            <button className="btn sheet-theme" onClick={() => setTheme(nextTheme)}>{theme === 'dark' ? '☀' : '☾'} Switch to {nextTheme} theme</button>
             {LENS_PAGES.includes(page) && <><LensSelect id="lens-sheet" /><p className="small muted sheet-help">{LENS_HELP}.</p></>}
             <div className="sheet-lang"><LanguageSwitch /></div>
             {groups.filter(([, items]) => items.length).map(([g, items]) => (
@@ -211,16 +215,46 @@ function LensBar() {
   );
 }
 
+/**
+ * Collapse the nav to the burger when the header row does not fit, whatever the cause: a narrow window, a wider font,
+ * or WCAG text spacing applied by the visitor. Measured, not guessed from a pixel width; re-measured when the window
+ * resizes, fonts load, or a part of the row changes size.
+ */
+function useHeaderFit(row: React.RefObject<HTMLDivElement>) {
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    let raf = 0;
+    const fit = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.removeAttribute('data-compact');
+        if (el.scrollWidth > el.clientWidth + 1) el.setAttribute('data-compact', '');
+      });
+    };
+    el.removeAttribute('data-compact');
+    if (el.scrollWidth > el.clientWidth + 1) el.setAttribute('data-compact', '');
+    window.addEventListener('resize', fit);
+    void document.fonts?.ready.then(fit);
+    // the parts of the row change size whenever text spacing, fonts or their content change
+    const ro = new ResizeObserver(fit);
+    for (const part of Array.from(el.children)) ro.observe(part);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', fit); ro.disconnect(); };
+  }, [row]);
+}
+
 export function Header({ page }: { page: string }) {
   const [sheet, setSheet] = useState(false);
   const [kbd, setKbd] = useState('Ctrl K');
+  const row = useRef<HTMLDivElement>(null);
+  useHeaderFit(row);
   useEffect(() => { if (isMac()) setKbd('⌘K'); }, []);
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="header">
-        <div className="wrap header-in">
+        <div className="wrap header-in" ref={row}>
           <div className="brand-wrap">
             <a href={url('/')} className="brand"><Logo /> AI Risk Explorer</a>
             <BrandBy className="brand-by header-by" />

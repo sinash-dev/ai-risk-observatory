@@ -48,6 +48,34 @@
 .fc-hero-promise p { font-size: var(--fs-lead); color: var(--ink2); }
 .fc-hero-sub p { color: var(--muted); }
 .fc-hero-actions { margin-block-start: 6px; }
+.fc-hero--facts { max-width: none; gap: 14px; padding-block-end: 32px; }
+.fc-hero--facts { gap: 12px; padding-block-start: 12px; }
+.fc-hero--facts h1 { max-width: 34ch; }
+.fc-hero--facts .fc-hero-promise { max-width: 78ch; }
+.fc-hero--facts .fc-hero-sub { max-width: 92ch; }
+.fc-hero--facts .fc-hero-actions { margin-block-start: 2px; }
+
+/* ---------- fact strip ---------- */
+.fc-fstrip { display: grid; grid-template-columns: repeat(var(--fc-n, 4), minmax(0, 1fr)); inline-size: 100%; margin: 6px 0 0; border-block: 2px solid var(--ink); }
+.fc-fstat { min-width: 0; margin: 0; padding: 12px 16px; border-inline-start: 1px solid var(--line2); overflow-wrap: anywhere; }
+.fc-fstat:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.fc-fstat dt { margin: 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.fc-fstat dd { margin: 0; }
+.fc-fstat-value { margin-block-start: 2px; font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+.fc-fstat-note { margin-block-start: 2px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.fc-fstrip-note { max-width: 800px; }
+.fc-fstrip-note p { font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) {
+  .fc-fstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-fstat:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+  .fc-fstat:nth-child(even) { padding-inline-end: 0; }
+  .fc-fstat:nth-child(n+3) { border-block-start: 1px solid var(--line2); }
+}
+@media (max-width: 400px) {
+  .fc-fstrip { grid-template-columns: minmax(0, 1fr); }
+  .fc-fstat { padding-inline: 0; border-inline-start: 0; }
+  .fc-fstat:nth-child(n+2) { border-block-start: 1px solid var(--line2); }
+}
 
 /* ---------- sounds like you ---------- */
 .fc-sit-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr)); gap: 14px; }
@@ -225,6 +253,10 @@
 
 /* ---------- print ---------- */
 @media print {
+  .fc-fstrip { border-block-color: #000; }
+  .fc-fstat, .fc-fstat:nth-child(n+3) { border-color: #999; }
+  .fc-fstat dt, .fc-fstat-note, .fc-fstrip-note p { color: #333; }
+  .fc-fstat-value { color: #000; }
   .fc-panel[hidden] { display: block !important; }
   .fc-chev, .fc-overview { display: none !important; }
   .fc-frame, .fc-step, .fc-faq-item, .fc-price, .fc-story, .fc-band { break-inside: avoid; }

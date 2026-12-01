@@ -23,6 +23,9 @@ test('register: add, classify, tick, export, reload and import', async ({ page }
   await page.getByRole('tab', { name: '2. Questions' }).click();
   await page.getByLabel(/Employment and management of workers/).check();
   await page.locator('fieldset', { hasText: 'narrow procedural' }).getByLabel('No', { exact: true }).check();
+  // the other answers are still pre-selected: confirm them before the system counts as assessed
+  await expect(page.getByText('Pre-selected, please check').first()).toBeVisible();
+  await page.getByLabel('I have checked the pre-selected answers').check();
   await page.getByRole('button', { name: 'See what to do' }).click();
 
   const editor = page.locator('.reg-editor');
@@ -90,6 +93,32 @@ test('register: an unanswered system is "Not yet assessed", and a Classify resul
   await expect(page.getByText('Indicative, not legal advice.')).toBeVisible();
   await expect(page.locator('.reg-summary .cat-legend')).toContainText(/High-risk\s*1/);
   await expect(page.locator('.reg-summary .cat-legend')).toContainText(/Not yet assessed\s*1/);
+});
+
+test('register: pressing "See what to do" without answers does not assess the system', async ({ page }) => {
+  await page.goto(BASE + 'register/');
+  await page.getByRole('button', { name: 'Add your first system' }).click();
+  await page.getByRole('tab', { name: '2. Questions' }).click();
+  await expect(page.getByText('Pre-selected, please check').first()).toBeVisible();
+  await page.getByRole('button', { name: 'See what to do' }).click();
+  const msg = page.getByRole('status').filter({ hasText: 'still pre-selected' });
+  await expect(msg).toBeVisible();
+  await expect(msg).toContainText('stays not yet assessed');
+  await expect(page.getByLabel('I have checked the pre-selected answers')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'See what to do' })).toHaveAttribute('aria-describedby', /-msg$/);
+  await expect(page.locator('.reg-editor')).toContainText('EU AI Act: Not yet assessed');
+  await expect(page.locator('.reg-editor')).not.toContainText('Minimal risk');
+  await expect(page.locator('.reg-summary .cat-legend')).toContainText(/Not yet assessed\s*1/);
+
+  // one answer is not enough
+  await page.locator('fieldset', { hasText: 'personal data' }).getByLabel('Yes', { exact: true }).check();
+  await page.getByRole('button', { name: 'See what to do' }).click();
+  await expect(page.locator('.reg-editor')).toContainText('EU AI Act: Not yet assessed');
+
+  // confirming the rest assesses it
+  await page.getByLabel('I have checked the pre-selected answers').check();
+  await page.getByRole('button', { name: 'See what to do' }).click();
+  await expect(page.locator('.reg-editor')).toContainText('EU AI Act: Minimal risk');
 });
 
 test('register: one button when empty, then keyboard-accessible Export and Backup menus', async ({ page }) => {

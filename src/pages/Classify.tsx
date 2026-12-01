@@ -11,7 +11,7 @@ import { track } from '../lib/track';
 import { CtaCard } from '../components/Cta';
 import { CTA_EVENTS } from '../lib/ctaEvents';
 import { navigate, url } from '../lib/util';
-import { loadRegister, newSystem, saveRegister } from '../lib/register';
+import { QUESTIONS, loadRegister, newSystem, saveRegister } from '../lib/register';
 import type { PageProps } from './registry';
 import { Multi, Radio } from '../components/Choice';
 import { LazyBoundary } from '../components/LazyBoundary';
@@ -70,6 +70,9 @@ const STEPS: Step[] = [
   { id: 'agent', legend: 'Does it act on its own with tools, such as payments, email, code or a web browser?', body: (a, set) => <Radio name="agent" opts={[{ v: 'yes', l: 'Yes' }, { v: 'no', l: 'No' }]} value={a.agent} set={(v) => set({ agent: v as 'yes' | 'no' })} />, summary: (a) => (a.agent === 'yes' ? 'Yes' : 'No') },
 ];
 
+/** answers each step shows pre-selected (the starting answers in EMPTY); the "where" and "narrow" questions start empty */
+const STEP_KEYS: Record<string, (keyof Answers)[]> = { role: ['role'], banned: ['banned'], product: ['product'], area: ['area'], gpai: ['gpai'], interact: ['interact'], data: ['personal', 'automated'], agent: ['agent'] };
+
 function resultMarkdown(a: Answers) {
   const r = classify(a);
   const lines = ['# AI system classification (indicative)', '', '> Indicative only. Not legal advice. Check the official text and get legal review.', ''];
@@ -90,7 +93,10 @@ export default function Classify({ query }: PageProps) {
   const steps = STEPS.filter((s) => !s.show || s.show(a));
   const done = i >= steps.length;
   const step = steps[Math.min(i, steps.length - 1)];
-  const set = (p: Partial<Answers>) => setA((x) => ({ ...x, ...p }));
+  // answers the person has chosen or confirmed with Next; a shared link counts as chosen
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(initial ? Object.keys(initial) : []));
+  const set = (p: Partial<Answers>) => { setA((x) => ({ ...x, ...p })); setChosen((c) => new Set([...c, ...Object.keys(p)])); };
+  const preselected = (STEP_KEYS[step.id] ?? []).some((k) => !chosen.has(k) && JSON.stringify(a[k]) === JSON.stringify(EMPTY[k]));
   const result = useMemo(() => (done ? classify(a) : null), [done, a]);
 
   useEffect(() => { if (done) track('classify-result'); }, [done]);
@@ -102,7 +108,7 @@ export default function Classify({ query }: PageProps) {
   }, [a, done]);
   useEffect(() => { head.current?.focus({ preventScroll: true }); }, [i]);
 
-  const go = (d: number) => { setDir(d); setI((x) => Math.max(0, Math.min(steps.length, x + d))); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = (d: number) => { if (d > 0 && !done) setChosen((c) => new Set([...c, ...(STEP_KEYS[step.id] ?? [])])); setDir(d); setI((x) => Math.max(0, Math.min(steps.length, x + d))); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const canNext = !step.ok || step.ok(a);
 
   return (
@@ -124,6 +130,7 @@ export default function Classify({ query }: PageProps) {
                 <fieldset className="wiz-step">
                   <legend><h2 ref={head} tabIndex={-1} className="wiz-q">{step.legend}</h2></legend>
                   {step.hint && <p className="muted small">{step.hint}</p>}
+                  {preselected && <p className="small"><span className="tag">Pre-selected, please check</span></p>}
                   {step.body(a, set)}
                 </fieldset>
                 {!canNext && <p className="small" style={{ color: 'var(--c-level-medium, #e0b25c)' }}>Please choose an answer to continue.</p>}
@@ -161,7 +168,7 @@ export default function Classify({ query }: PageProps) {
                   <button className="btn btn-primary" onClick={() => {
                     // a new register entry with these answers; the register opens it so it can be named
                     const d = loadRegister();
-                    const s = { ...newSystem(), answers: { ...a }, assessed: true };
+                    const s = { ...newSystem(), answers: { ...a }, assessed: true, touched: [...QUESTIONS] };
                     saveRegister({ ...d, systems: [...d.systems, s] });
                     track('classify-to-register');
                     navigate(`/register?open=${s.id}`);
@@ -170,7 +177,7 @@ export default function Classify({ query }: PageProps) {
                   <button className="btn" onClick={async () => { if (await copyText(resultMarkdown(a))) toast('Result copied as Markdown'); }}>Copy as Markdown</button>
                   <button className="btn" onClick={async () => { if (await copyText(location.href)) toast('Link copied'); }}>Copy link</button>
                   <button className="btn" onClick={() => window.print()}>Print result</button>
-                  <button className="btn" onClick={() => { setA(EMPTY); setDir(-1); setI(0); }}>Start again</button>
+                  <button className="btn" onClick={() => { setA(EMPTY); setChosen(new Set()); setDir(-1); setI(0); }}>Start again</button>
                 </div>
                 <LazyBoundary>
                   <Suspense fallback={<p className="small muted" role="status">Loading obligations and dates…</p>}>

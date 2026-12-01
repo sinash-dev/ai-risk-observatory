@@ -80,7 +80,8 @@ describe('assessment page', () => {
   it('renders one h1, the required phrases and no dead buttons', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     for (const t of ['not legal advice', 'qualified lawyer', 'not a legal opinion', 'gaps to close', 'comply once control plan']) expect(html).toContain(t);
-    expect(html).not.toContain('btn-primary');
+    expect((html.match(/btn-primary/g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(html).not.toMatch(/<a href="(?:https?:|mailto:)[^"]*" class="btn btn-primary"/); // only the hero in-page link may be solid
     expect(html).not.toContain('!');
     expect(html).not.toMatch(/\b(null|undefined|NaN)\b/);
   });

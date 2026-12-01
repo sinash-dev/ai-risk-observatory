@@ -17,6 +17,10 @@ import type {
 export const ASSESSMENT_SUBJECT = 'Assessment request';
 export const ASSESSMENT_CTA_LABEL = 'Request an assessment';
 
+const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "typically 2–3 weeks from intake to report, depending on ..." split at " from " into a short value and its note. */
+const [DURATION_VALUE, ...DURATION_REST] = ASSESSMENT_TYPICAL_DURATION.split(' from ');
+
 export const HERO: HeroContent = {
   title: 'Cross-market Applicability Assessment',
   promise: 'Find out which AI rules apply to each of your AI systems in each market, with the duties, their dates and a single control plan to work from.',
@@ -24,6 +28,13 @@ export const HERO: HeroContent = {
   availability: 'now',
   primary: { subject: ASSESSMENT_SUBJECT, label: ASSESSMENT_CTA_LABEL, event: 'assessment-hero' },
   secondary: { label: 'See a sample report', to: '#sample' },
+  facts: [
+    { label: 'Status', value: 'Available now' },
+    { label: 'Price', value: `From ${fmtEur(ASSESSMENT_PRICE_FROM)}`, note: 'per system' },
+    { label: 'Typical time', value: capFirst(DURATION_VALUE), note: DURATION_REST.length ? `from ${DURATION_REST.join(' from ')}` : undefined },
+    { label: 'What you get', value: 'A written report and a walkthrough call' },
+  ],
+  factsNote: `${FOUNDING_PRICE_NOTE}. ${capFirst(VAT_NOTE)}.`,
 };
 
 export const TOC: TocItem[] = [

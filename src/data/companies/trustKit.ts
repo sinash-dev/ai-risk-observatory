@@ -26,6 +26,10 @@ export const TOC: TocItem[] = [
   { id: 'faq', label: 'FAQ' },
 ];
 
+const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Shared by the hero fact and the Readiness Pack delivery line. */
+export const READINESS_DURATION = 'agreed in writing at onboarding';
+
 export const HERO: HeroContent = {
   title: 'AI Trust Kit',
   promise: 'Answer your customers\' AI due-diligence questionnaires from your own evidence, and keep a trust page that shows what you do today.',
@@ -33,6 +37,13 @@ export const HERO: HeroContent = {
   availability: 'early',
   primary: { subject: SUBJECT, label: 'Join early access', event: 'trust-kit-hero' },
   secondary: { label: 'See how it works', to: '#process' },
+  facts: [
+    { label: 'Status', value: 'Early access' },
+    { label: 'Price', value: `From ${fmtEur(TRUSTKIT_PACK_PRICE)}`, note: `one-off Readiness Pack; then Keep Current ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month` },
+    { label: 'Scope and time', value: capFirst(READINESS_DURATION) },
+    { label: 'What you get', value: 'Questionnaire answers, documents and a trust page' },
+  ],
+  factsNote: `${FOUNDING_PRICE_NOTE}. ${capFirst(VAT_NOTE)}.`,
 };
 
 export const SITUATIONS_HEADING = 'Does this sound like you?';
@@ -317,7 +328,7 @@ export const PLANS = {
       'Generated documents.',
       'A first trust page.',
     ],
-    delivery: 'The exact scope and duration are agreed in writing at onboarding.',
+    delivery: `The exact scope and duration are ${READINESS_DURATION}.`,
     featured: true,
     cta: { subject: SUBJECT, label: 'Join early access', event: 'trust-kit-plan-readiness' },
   } as PriceCardContent,
