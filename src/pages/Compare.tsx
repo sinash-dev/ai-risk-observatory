@@ -82,9 +82,9 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
               <AnimatePresence mode="popLayout">
                 {rows.map(({ f, cell }, i) => (
                   <motion.div layout key={topic + f.id} className="card card-pad" style={{ borderColor: f.id === fwHi ? 'color-mix(in srgb, var(--accent-tint) 50%, transparent)' : undefined }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: i * 0.03 }}>
-                    <div className="cmp-head">
+                    <div className="cmp-head-row">
                       <h3><a href={url(`/rules/${f.id}`)} className="cmp-inherit">{f.short}</a></h3>
-                      <span className="cmp-bars"><span className="dim small">{LEVEL[cell[0]]}</span><Bars lv={cell[0]} /></span>
+                      <span className="cmp-bars-row"><span className="dim small">{LEVEL[cell[0]]}</span><Bars lv={cell[0]} /></span>
                     </div>
                     <p className="muted small cmp-mt8">{cell[1]}</p>
                     {lab && <p className="small cmp-mt8"><a href={url(`/model/${lab.id}`)} onClick={() => setLens(f.id)}>See {lowerFirst(lab.app)} through {f.short} →</a></p>}
