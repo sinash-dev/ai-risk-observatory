@@ -12,6 +12,7 @@ import { exportFile, textBlob } from '../lib/exportFile';
 import { PremiumSlot } from '../components/Premium';
 import { Tabs } from '../components/ui/Tabs';
 import '../components/ui/tools.css';
+import { Icon } from '../components/companies/icons';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 const minutes = (p: TeamPlan) => p.tracks.reduce((a, id) => a + TRACK_BY_ID[id].steps.reduce((b, s) => b + s.min, 0), 0) + p.quizzes.length * 4;
@@ -220,7 +221,7 @@ export default function Team({ query }: PageProps) {
         ) : (
           <>
             <p className="lead">Set up AI literacy training for a team in a few minutes. Choose tracks and quizzes, send one link, and collect a record of who completed what.</p>
-            <p className="small muted">Under EU AI Act Art. 4, providers and deployers must take measures to support their staff's AI literacy. The Commission's Q&A says there is no need for a certificate, that the law does not oblige you to measure your staff's knowledge, and that you can keep an internal record of training. Since the 2026 Omnibus, no particular level of literacy is required. <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers" target="_blank" rel="noopener noreferrer">Read the Q&A ↗</a></p>
+            <p className="small muted">Under EU AI Act Art. 4, providers and deployers must take measures to support their staff's AI literacy. The Commission's Q&A says there is no need for a certificate, that the law does not oblige you to measure your staff's knowledge, and that you can keep an internal record of training. Since the 2026 Omnibus, no particular level of literacy is required. <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers" target="_blank" rel="noopener noreferrer">Read the Q&A<Icon name="external" size={16} className="ico-end" /></a></p>
           </>
         )}
         {raw && !plan && <div className="banner" role="alert">This plan link is incomplete or damaged. Ask for the link again, or set up a new plan below.</div>}
