@@ -12,6 +12,7 @@ import { FRAMEWORKS } from '../data/frameworks';
 import { RISKS, TIERS } from '../data/risks';
 import { SHORT_NAME } from '../data/shortNames';
 import './Basics.css';
+import { Icon } from '../components/companies/icons';
 
 const PIPE = [
   { t: 'Data', d: 'Past examples, e.g. 10 years of loan applications and whether each was repaid' },
@@ -265,7 +266,7 @@ export function Basics() {
               <div className="mono accent small">{time}</div>
               <h3 className="bas-mt4">{t}</h3>
               <p className="muted small bas-mt6">{d}</p>
-              {link && <p className="small bas-mt8"><a href={url(link.to)}>{link.l} →</a></p>}
+              {link && <p className="small bas-mt8"><a href={url(link.to)}>{link.l}<Icon name="arrow" size={16} className="ico-end" /></a></p>}
             </div>
           ))}
         </div>
