@@ -140,7 +140,7 @@ test('register: "Export for AI Trust Kit" downloads trust-kit-import.json', asyn
   await page.getByRole('button', { name: 'Add your first system' }).click();
   await page.getByLabel('Name of the system').fill('Chat assistant');
   await page.waitForTimeout(200);
-  await page.getByRole('button', { name: 'Backup', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export for AI Trust Kit' }).click()]);
   expect(dl.suggestedFilename()).toBe('trust-kit-import.json');
   const json = JSON.parse(readFileSync((await dl.path())!, 'utf8'));
@@ -201,17 +201,19 @@ test.describe('classifier: obligations and dates', () => {
 test.describe('framework guide summary card', () => {
   test('/rules/eu/ takes its next date from the graph', async ({ page }) => {
     await page.goto(BASE + 'rules/eu/');
-    const card = page.locator('section.one-min');
-    await expect(card.locator('dt', { hasText: 'Next date' })).toBeVisible();
-    await expect(card.locator('dt', { hasText: 'Sources' })).toBeVisible();
-    await expect(card).toContainText(/Last verified \d{1,2} \w{3} \d{4}/);
-    await expect(card.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
-    await expect(card).not.toContainText('Not yet in the Obligation Graph');
+    const facts = page.locator('.ui-facts');
+    await expect(facts.locator('dt', { hasText: 'Next date' })).toBeVisible();
+    const sources = page.locator('.ui-note', { hasText: 'Sources' });
+    await expect(sources).toBeVisible();
+    await expect(sources).toContainText(/Last verified \d{1,2} \w{3} \d{4}/);
+    await expect(sources.locator('.pill.draft').first()).toContainText('Draft – not yet reviewed');
+    await expect(page.locator('#timeline .g-dates').first()).toBeVisible();
+    await expect(page.locator('.ui-note', { hasText: 'Not yet in the Obligation Graph' })).toHaveCount(0);
   });
 
   test('/rules/owasp/ says it is not yet in the graph', async ({ page }) => {
     await page.goto(BASE + 'rules/owasp/');
-    await expect(page.locator('section.one-min')).toContainText('Not yet in the Obligation Graph');
+    await expect(page.locator('.ui-note', { hasText: 'Not yet in the Obligation Graph' })).toBeVisible();
   });
 });
 

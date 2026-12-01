@@ -40,7 +40,7 @@ test.describe('graph-funnel screenshots', () => {
   test('guide summary card', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop');
     await page.goto(BASE + 'rules/eu/'); await settle(page);
-    await page.locator('section.one-min').scrollIntoViewIfNeeded();
+    await page.locator('.ui-facts').first().scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
     await shoot(page, 'rules-eu-summary-card');
   });

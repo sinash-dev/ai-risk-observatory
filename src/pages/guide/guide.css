@@ -2,7 +2,6 @@
 
 /* ---------- the guide ---------- */
 .g-page { padding-block: var(--space-4) var(--space-7); }
-.g-body { margin-block-start: var(--space-5); }
 .g-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-3); }
 .g-lens { align-self: center; }
 .g-sec { padding-block: var(--space-5) var(--space-6); border-block-start: 1px solid var(--line-strong); min-width: 0; }
@@ -11,7 +10,7 @@
 .g-num { color: var(--rubric); font-family: var(--serif); margin-inline-end: var(--space-1); }
 .g-sec > h3, .g-block > h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-h3); line-height: 1.35; }
 .g-sec > h3:first-of-type { margin-block-start: 0; }
-.g-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.g-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .g-two > div > h3 { margin: 0 0 var(--space-1); font-size: var(--fs-h3); line-height: 1.35; }
 .g-sec > p, .g-two p, .g-block > p, .g-sec .ui-disc-body > p { max-inline-size: var(--measure); margin-block: 0 var(--space-3); }
 .g-sec > p.small, .g-block > p.small, .g-sec .ui-disc-body > p.small, .g-intro { font-size: var(--fs-label); line-height: var(--lh-label); }
@@ -46,7 +45,6 @@
 .g-quiz .btn { margin-block-start: var(--space-1); }
 .g-learn .ui-entry-title { font-size: var(--fs-copy); }
 @media (min-width: 860px) {
-  .g-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
   .g-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

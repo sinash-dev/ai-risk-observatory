@@ -20,16 +20,7 @@
 .fp-pr-grid .fc-price-del { order: 7; }
 .fp-pr-grid .fc-price-actions { order: 8; }
 
-/* Compact hero and section head, so every price line is above 900 px */
-.fp-pr-hero .fc-hero { gap: var(--space-2); padding-block: 0 var(--space-3); }
-.fp-pr-hero .fc-hero-promise p { font-size: var(--fs-copy); line-height: var(--lh-copy); }
-.fp-pr-hero .ui-facts { margin-block-start: 0; }
-.fp-pr-hero .fc-hero-actions { margin-block-start: 0; }
-.fp-pr-hero + #offers { padding-block: var(--space-2) var(--space-6); border-block-start: 0; }
-.fp-pr-hero + #offers .fc-section-head { gap: var(--space-2); }
-.fp-pr-hero + #offers .fc-lead p { font-size: var(--fs-copy); line-height: var(--lh-copy); }
 .fp-pr-grid .card-pad { padding: var(--space-3) var(--space-4) var(--space-4); }
-.fp-pr-hero + #offers .fc-section-head + * { margin-block-start: var(--space-3); }
 
 /* "Applies to every price" */
 .fp-pr-applies { display: grid; gap: var(--space-4); min-width: 0; }

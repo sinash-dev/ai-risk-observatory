@@ -4,7 +4,7 @@ import { track } from '../../lib/track';
 import { MarginNote, WithMargin } from '../ui/MarginNote';
 import { PageHeader } from '../ui/PageHeader';
 import type { Fact } from '../ui/FactStrip';
-import { OnThisPage } from './OfferPage';
+import { HeadedRail } from './OfferPage';
 import { AvailabilityBadge, NLA_DEFAULT } from './Notes';
 import { ContactCta, LinkButton, canContactFor } from './parts';
 import { RichText } from './RichText';
@@ -21,12 +21,13 @@ function PrimaryLink({ spec }: { spec: LinkSpec }) {
 /**
  * The top of an offer page (spec 4.7, layout 4): crumbs, the one h1, the promise, the fact strip with the status as a
  * label, the price sentences as the note, and the actions. The contact action appears only when a contact route exists;
- * without one the secondary link is the single solid button.
+ * without one the secondary link is the single solid button (when there is a fact strip; without one it stays plain).
  */
 export function OfferHeader({ trail, hero, contact, extra = [] }: { trail: { to?: string; label: string }[]; hero: HeroContent; contact?: ContactConfig; extra?: LinkSpec[] }) {
   const { title, promise, subline, availability, primary, secondary, facts, factsNote } = hero;
   const showPrimary = !!primary && canContactFor(primary.subject, contact);
   const list: Fact[] | undefined = facts?.map((f) => (f.label === 'Status' && availability ? { ...f, value: <AvailabilityBadge availability={availability} /> } : f));
+  const hasFacts = (list?.length ?? 0) >= 2; // as OfferHero: without a fact strip the in-page link stays a plain button
   const hasActions = showPrimary || !!secondary || extra.length > 0;
   return (
     <PageHeader
@@ -38,7 +39,7 @@ export function OfferHeader({ trail, hero, contact, extra = [] }: { trail: { to?
       actions={hasActions ? (
         <>
           {showPrimary && primary && <ContactCta cta={primary} contact={contact} />}
-          {secondary && (showPrimary ? <LinkButton spec={secondary} /> : <PrimaryLink spec={secondary} />)}
+          {secondary && (showPrimary || !hasFacts ? <LinkButton spec={secondary} /> : <PrimaryLink spec={secondary} />)}
           {extra.map((l) => <LinkButton key={l.to} spec={l} />)}
         </>
       ) : undefined}
@@ -84,16 +85,8 @@ export function OfferLayout({ header, toc, current, children }: { header: ReactN
     </>
   );
   return (
-    <div className="fc-offer fc-page">
-      <div className="fc-offer-head">{header}</div>
-      <div className="with-rail">
-        <OnThisPage items={toc} />
-        <div className="rail-main">
-          <div className="wrap fc-wrap fc-offer-body">
-            <WithMargin notes={notes} className="fc-offer-margin">{children}</WithMargin>
-          </div>
-        </div>
-      </div>
-    </div>
+    <HeadedRail header={header} toc={toc} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
+      <WithMargin notes={notes} className="fc-offer-margin">{children}</WithMargin>
+    </HeadedRail>
   );
 }

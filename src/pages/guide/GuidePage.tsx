@@ -4,7 +4,7 @@ import { CtaCard } from '../../components/Cta';
 import { CTA_EVENTS } from '../../lib/ctaEvents';
 import { RiskPyramid } from '../../components/RiskPyramid';
 import { BindMeter, ExamplesTable, firstExamples } from '../../components/GuideParts';
-import { Toc } from '../../components/Nav';
+import { HeadedRail } from '../../components/companies/OfferPage';
 import { Roadmap, VTimeline } from '../../components/Timeline';
 import { ReviewBadge } from '../../components/ReviewBadge';
 import { Disclosure } from '../../components/ui/Disclosure';
@@ -34,7 +34,7 @@ type Extra = NonNullable<Framework['extras']>[number];
 function Slot({ id, n, title, children }: { id: SlotId; n: number; title: string; children?: ReactNode }) {
   return (
     <section className="g-sec" id={id} aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="g-h"><span className="g-num" aria-hidden>{n}.</span> {title}</h2>
+      <h2 id={`${id}-h`} className="g-h"><span className="g-num" aria-hidden>{n}</span> {title}</h2>
       {children}
     </section>
   );
@@ -152,10 +152,11 @@ export function FrameworkPage({ id }: { id: string }) {
   );
 
   return (
-    <div className="with-rail">
-      <Toc items={toc} />
-      <div className="rail-main">
-        <div className="wrap g-page">
+    <HeadedRail
+      className="g-shell"
+      bodyClassName="g-page"
+      toc={toc}
+      header={(
           <PageHeader
             trail={[{ to: '/rules', label: 'Frameworks' }, { label: f.short }]}
             title={f.name}
@@ -177,7 +178,8 @@ export function FrameworkPage({ id }: { id: string }) {
               </>
             )}
           />
-
+      )}
+    >
           <WithMargin notes={notes} className="g-body">
             <div>
               {n('overview') > 0 && (
@@ -301,7 +303,7 @@ export function FrameworkPage({ id }: { id: string }) {
                     <div className="g-block" id="myths">
                       <h3>Common misconceptions</h3>
                       <EntryList label="Common misconceptions">
-                        {g.myths.map((x) => <Entry key={x.myth} reference="Myth" as="h4" title={<>“{x.myth}”</>}><p>{x.fact}</p></Entry>)}
+                        {g.myths.map((x) => <Entry key={x.myth} reference="Myth" as="h4" title={<>“{x.myth}”</>}><p>{`Fact: ${x.fact}`}</p></Entry>)}
                       </EntryList>
                     </div>
                   )}
@@ -326,8 +328,6 @@ export function FrameworkPage({ id }: { id: string }) {
           <div className="no-print">
             <CtaCard title="Need a cross-market view?" body={`If you sell in more than one market, we can map which rules may apply alongside ${fwName(f.id)} and which controls cover them.`} to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.guide} />
           </div>
-        </div>
-      </div>
-    </div>
+    </HeadedRail>
   );
 }

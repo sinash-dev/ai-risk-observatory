@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 const pageBottom = (loc: import('@playwright/test').Locator) => loc.evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
 
-test('hub: three equal offer columns with status, price and inclusions end above 900 px', async ({ page }) => {
+test('hub: three equal offer columns with status, price and inclusions end above 1000 px (the header now spans the wrap)', async ({ page }) => {
   await page.goto(BASE + 'for-companies/');
   const cols = page.locator('.fp-hub-col');
   await expect(cols).toHaveCount(3);
@@ -19,7 +19,7 @@ test('hub: three equal offer columns with status, price and inclusions end above
     await expect(col.locator('.ui-status-word')).toBeVisible();
     await expect(col.locator('.co-price')).toBeVisible();
     await expect(col.locator('.fp-hub-col-incl li')).toHaveCount(3);
-    expect(await pageBottom(col.locator('.fp-hub-col-incl'))).toBeLessThanOrEqual(900);
+    expect(await pageBottom(col.locator('.fp-hub-col-incl'))).toBeLessThanOrEqual(1000);
   }
 });
 
@@ -50,12 +50,12 @@ test('hub: every old anchor resolves', async ({ page }) => {
   }
 });
 
-test('pricing: every price line is above 900 px and the shared price facts are visible', async ({ page }) => {
+test('pricing: every price line is above 1000 px and the shared price facts are visible', async ({ page }) => {
   await page.goto(BASE + 'pricing/');
   const cards = page.locator('.fc-price');
   await expect(cards).toHaveCount(3);
   for (let i = 0; i < 3; i++) {
-    expect(await pageBottom(cards.nth(i).locator('.fc-price-note')), `card ${i}`).toBeLessThanOrEqual(900);
+    expect(await pageBottom(cards.nth(i).locator('.fc-price-note')), `card ${i}`).toBeLessThanOrEqual(1000);
   }
   await expect(page.locator('.fp-pr-applies-h')).toHaveText('Applies to every price');
   await expect(page.locator('.fp-pr-applies .fc-deliv li')).toHaveCount(4);

@@ -1,6 +1,6 @@
 import { Link } from '../../components/Link';
 import {
-  ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHero, OfferPage, OfferSection,
+  ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection,
   PriceCard, PriceGrid, ProcessTimeline, RichText, SampleOutputFrame, SoundsLikeYou,
 } from '../../components/companies';
 import { ContactCta, LinkButton } from '../../components/companies/parts';
@@ -49,9 +49,7 @@ function OutlineSample({ sample }: { sample: { title: string; note: string; fact
 export default function Pricing() {
   const rows = priceRows();
   return (
-    <OfferPage trail={TRAIL} toc={TOC}>
-      <div className="fp-pr-hero"><OfferHero {...HERO} /></div>
-
+    <HeadedRail header={<OfferHeader trail={TRAIL} hero={HERO} />} toc={TOC} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
       <OfferSection id="offers" title="The three offers" lead="What each one includes, how it is delivered and how to ask about it. Prices are founding prices in euro.">
         <div className="fp-pr-grid">
           <PriceGrid>
@@ -121,6 +119,6 @@ export default function Pricing() {
       </OfferSection>
 
       <CtaBand {...CTA} />
-    </OfferPage>
+    </HeadedRail>
   );
 }
