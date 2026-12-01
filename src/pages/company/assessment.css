@@ -22,7 +22,7 @@
 .fp-assessment-summary ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 6px; color: var(--ink2); }
 
 .fp-assessment-roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.fp-assessment-roadmap > li { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--wash-1); display: grid; gap: 8px; align-content: start; min-width: 0; }
+.fp-assessment-roadmap > li { border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 14px; background: var(--wash-1); display: grid; gap: 8px; align-content: start; min-width: 0; }
 .fp-assessment-bucket { font-weight: 700; color: var(--ink); margin: 0; }
 .fp-assessment-rule { color: var(--muted); font-size: var(--fs-copy); margin: 0; }
 .fp-assessment-items { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: var(--fs-copy); color: var(--ink2); }

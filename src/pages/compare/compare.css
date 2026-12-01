@@ -2,7 +2,7 @@
 
 /* three bars: filled = ink, empty = outline, so a level reads in greyscale */
 .cmp-bars { display: inline-flex; gap: 3px; align-items: flex-end; block-size: 18px; flex: none; }
-.cmp-bar { inline-size: 6px; border-radius: 2px; transform-origin: bottom; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.cmp-bar { inline-size: 6px; border-radius: var(--radius-label); transform-origin: bottom; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .cmp-bar.is-on { background: var(--ink); box-shadow: none; }
 .cmp-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .cmp-legend-i { display: inline-flex; gap: var(--space-2); align-items: center; }
