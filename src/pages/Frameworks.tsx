@@ -168,13 +168,14 @@ export function Frameworks() {
 
       <section className="section">
         <h2>At a glance</h2>
-        <div className="card" style={{ marginTop: 18, overflowX: 'auto' }}>
+        <div className="card" tabIndex={0} role="region" aria-label="Frameworks at a glance, scrolls sideways" style={{ marginTop: 18, overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 780 }}>
-            <thead><tr style={{ textAlign: 'start' }}>{['Framework', 'Type', 'Where', 'Binding?', 'How it sorts AI systems'].map((h) => <th key={h} className="label" style={{ padding: '14px 16px', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
+            <caption className="sr-only">The frameworks side by side: type, where it applies, whether it is binding, and how it sorts AI systems</caption>
+            <thead><tr style={{ textAlign: 'start' }}>{['Framework', 'Type', 'Where', 'Binding?', 'How it sorts AI systems'].map((h) => <th key={h} scope="col" className="label" style={{ padding: '14px 16px', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
             <tbody>
               {FRAMEWORKS.map((f) => (
                 <tr key={f.id} className="row-link" onClick={() => go(`/rules/${f.id}`)} style={{ cursor: 'pointer' }}>
-                  <td style={{ padding: '13px 16px', borderTop: '1px solid var(--line)', fontWeight: 700 }}><a href={url(`/rules/${f.id}`)}>{f.short}</a></td>
+                  <th scope="row" style={{ padding: '13px 16px', borderTop: '1px solid var(--line)', fontWeight: 700, textAlign: 'start' }}><a href={url(`/rules/${f.id}`)}>{f.short}</a></th>
                   <td style={{ padding: '13px 16px', borderTop: '1px solid var(--line)' }}>{f.type}</td>
                   <td style={{ padding: '13px 16px', borderTop: '1px solid var(--line)' }}>{f.where}</td>
                   <td style={{ padding: '13px 16px', borderTop: '1px solid var(--line)' }}>{f.binding}</td>
@@ -223,24 +224,35 @@ export function Frameworks() {
   );
 }
 
-export function FrameworkPage({ id }: { id: string }) {
-  const f = FW_BY_ID[id as FwId];
-  const lens = useLens();
-  if (!f) return <div className="wrap section"><h1>Not found</h1><p><a href={url('/rules')}>All frameworks</a></p></div>;
-  const counts = f.cats.map((c) => LABS.filter((l) => fwEntry(f.id, l.id).cat === c.id).length);
-  const total = LABS.length;
-  const toc = [
+/** Contents of a guide: full labels, at most `TOC_MAX` items. Every section keeps its anchor; extra sections beyond the free slots share one entry that opens the first of them. */
+const TOC_MAX = 10;
+export function frameworkToc(f: { roadmap?: unknown; learn?: unknown; extras?: { title: string }[] }): { id: string; label: string }[] {
+  const extras = (f.extras ?? []).map((x, i) => ({ id: `more-${i}`, label: x.title }));
+  const before = [
     { id: 'overview', label: 'Overview' },
     { id: 'definitions', label: 'Definitions' },
     { id: 'categories', label: 'Categories' },
     { id: 'requirements', label: 'Key requirements' },
     { id: 'timeline', label: 'Timeline' },
     ...(f.roadmap || f.learn ? [{ id: 'roadmap', label: 'Roadmap' }] : []),
-    ...(f.extras ?? []).map((x, i) => ({ id: `more-${i}`, label: x.title.length > 28 ? x.title.slice(0, 26).replace(/\s+\S*$/, '') + '…' : x.title })),
+  ];
+  const after = [
     { id: 'enforcement', label: 'Who enforces it' },
     { id: 'myths', label: 'Myths' },
     { id: 'examples', label: 'Examples' },
   ];
+  const free = TOC_MAX - before.length - after.length;
+  const middle = extras.length <= free ? extras : extras.length ? [{ id: 'more-0', label: 'More on this framework' }] : [];
+  return [...before, ...middle, ...after];
+}
+
+export function FrameworkPage({ id }: { id: string }) {
+  const f = FW_BY_ID[id as FwId];
+  const lens = useLens();
+  if (!f) return <div className="wrap section"><h1>Not found</h1><p><a href={url('/rules')}>All frameworks</a></p></div>;
+  const counts = f.cats.map((c) => LABS.filter((l) => fwEntry(f.id, l.id).cat === c.id).length);
+  const total = LABS.length;
+  const toc = frameworkToc(f);
   const g = FW_GUIDE[f.id];
   // "In one minute": what it is, who it covers and the next dated event, all from the guide's own data
   const [whatItIs, introRest] = splitOpening(f.intro);
