@@ -14,11 +14,13 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const PAGE_TRAIL = [{ label: 'For companies' }];
 
 export const TOC: TocItem[] = [
-  { id: 'problem', label: 'The problem' },
-  { id: 'journey', label: 'The path' },
+  { id: 'offers', label: 'The three offers' },
   { id: 'chooser', label: 'Which offer fits you' },
   { id: 'compare', label: 'Compare the offers' },
+  { id: 'problem', label: 'The problem' },
+  { id: 'journey', label: 'The path' },
   { id: 'how-we-work', label: 'How we work' },
+  { id: 'common-to-all-offers', label: 'Common to all offers' },
   { id: 'faq', label: 'Questions' },
   { id: 'cta', label: 'Next step' },
 ];
@@ -355,6 +357,80 @@ export const COMPARISON: ComparisonContent = {
   ],
 };
 export const COMPARE_NOTE = `${FOUNDING_PRICE_NOTE}. ${cap(VAT_NOTE)}. Payment: ${PAYMENT_NOTE}.`;
+
+/* ---------- The three offers as columns (O-02) and the shared price line (O-05) ---------- */
+export const OFFERS_HEADING = 'The three offers';
+export const APPLIES_TO_ALL_LABEL = 'Applies to every price';
+/** The full sentences, each as it stands in the comparison note. */
+export const APPLIES_TO_ALL = COMPARE_NOTE;
+
+export interface OfferColumn {
+  id: OfferId;
+  /** Who it is for: the same sentence as the first row of the comparison table. */
+  forWhom: string;
+  /** The "from" figure with its unit, and an optional line under it. */
+  price: { value: string; unit?: string; note?: string };
+  /** Three inclusions, short forms of the "What you get" row of the table. */
+  includes: [string, string, string];
+}
+
+/** The start of each "Who it is for" sentence in the table, up to its first clause. The full sentence stays in the table. */
+const whoRow = COMPARISON.rows.find((r) => r.id === 'who')!.cells.map((c) => c.split(/ (?:and need|that need|and answer)/)[0]);
+
+export const OFFER_COLUMNS: OfferColumn[] = [
+  {
+    id: 'assessment',
+    forWhom: whoRow[0],
+    price: {
+      value: `From ${fmtEur(ASSESSMENT_PRICE_FROM)}`,
+      unit: 'per system',
+      note: 'The final price depends on the number of systems, markets and entities, and on urgency.',
+    },
+    includes: [
+      'A written report with a part per AI system',
+      'A comply once control plan and gaps to close',
+      'A roadmap and a walkthrough call',
+    ],
+  },
+  {
+    id: 'trust-kit',
+    forWhom: whoRow[1],
+    price: {
+      value: `From ${fmtEur(TRUSTKIT_PACK_PRICE)}`,
+      unit: 'one-off, Readiness Pack',
+      note: `Keep Current ${fmtEur(TRUSTKIT_MONTHLY_PRICE)} per month.`,
+    },
+    includes: [
+      'A workspace with classification and an evidence library',
+      'A code scan that produces an AI-BOM',
+      'Drafted questionnaire answers, documents and a self-assessed trust page',
+    ],
+  },
+  {
+    id: 'api',
+    forWhom: whoRow[2],
+    price: {
+      value: 'On request',
+      note: `Pilots from ${fmtEur(API_PILOT_PRICE_FROM)}; annual licences in the range ${CURRENCY}${API_ANNUAL_RANGE}.`,
+    },
+    includes: [
+      'Obligations, controls, dates and change events as versioned data',
+      'An applicability endpoint',
+      'Change feeds',
+    ],
+  },
+];
+
+/** The price as one line, for the chooser result: figure, unit and the line under it. */
+export function offerPrice(id: OfferId): { value: string; unit?: string; note?: string } {
+  return OFFER_COLUMNS.find((c) => c.id === id)!.price;
+}
+
+/* ---------- Common to all offers (O-04): links to existing FAQ answers only ---------- */
+export const COMMON_HEADING = 'Common to all offers';
+export const COMMON_LEAD = 'These questions have the same answer for every offer. Each link goes to the full answer in the questions below.';
+/** Ids of existing FAQ items. No answer is moved, merged or removed. */
+export const COMMON_FAQ_IDS = ['legal-advice', 'accuracy', 'confidentiality', 'prices', 'proof-claims'] as const;
 
 /* ---------- How we work ---------- */
 export const HOW_LEAD =

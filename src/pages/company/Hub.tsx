@@ -6,9 +6,11 @@ import { JourneyDiagram } from '../../components/companies/viz';
 import { Link } from '../../components/Link';
 import { track } from '../../lib/track';
 import { url } from '../../lib/util';
+import { CommonToAll } from './hub/CommonToAll';
+import { OfferColumns } from './hub/OfferColumns';
 import {
-  CHOOSER, COMPARE_LEAD, COMPARE_NOTE, COMPARISON, FAQ, FAQ_LEAD, HERO, HOW_ITEMS, HOW_LEAD, JOURNEY_CAPTION, JOURNEY_HREFS, JOURNEY_LEAD, JOURNEY_STAGES,
-  OFFERS, PAGE_TRAIL, PROBLEM, PROBLEM_HEADING, PROBLEM_LEAD, Q_B2B, Q_MULTI, Q_NEED, TOC, decide, isComplete,
+  CHOOSER, COMMON_HEADING, COMMON_LEAD, COMPARE_LEAD, COMPARE_NOTE, COMPARISON, FAQ, FAQ_LEAD, HERO, HOW_ITEMS, HOW_LEAD, JOURNEY_CAPTION, JOURNEY_HREFS, JOURNEY_LEAD, JOURNEY_STAGES,
+  OFFERS, OFFERS_HEADING, PAGE_TRAIL, PROBLEM, PROBLEM_HEADING, PROBLEM_LEAD, Q_B2B, Q_MULTI, Q_NEED, TOC, decide, isComplete, offerPrice,
   type Answers, type OfferId, type Question,
 } from '../../data/companies/hub';
 import './hub.css';
@@ -25,12 +27,18 @@ export function ChooserResult({ answers }: { answers: Answers }) {
   const rec = decide(answers);
   const o = OFFERS[rec.offer];
   const second = rec.secondary ? OFFERS[rec.secondary.offer] : null;
+  const price = offerPrice(rec.offer);
   return (
     <div className="card card-pad raised fp-hub-res">
       <p className="fp-hub-res-k">{CHOOSER.resultHeading}</p>
       <h3>{o.name}</h3>
       <p className="fp-hub-res-av"><AvailabilityBadge availability={o.availability} /> <span className="muted">{o.availabilityNote}</span></p>
       <p>{rec.reason}</p>
+      <p className="fp-hub-res-price">
+        <span className="fp-hub-res-k">Price</span>{' '}
+        <span className="co-price">{price.value}</span>{price.unit && <span className="fp-hub-col-unit"> {price.unit}</span>}
+        {price.note && <span className="small muted"> {price.note}</span>}
+      </p>
       <p className="co-actions"><OfferLink offer={rec.offer} className="btn" /></p>
       {rec.secondary && second && (
         <div className="fp-hub-also">
@@ -82,15 +90,10 @@ export default function Hub() {
   const hrefs = { learn: url(JOURNEY_HREFS.learn), assess: url(JOURNEY_HREFS.assess), prove: url(JOURNEY_HREFS.prove) };
   return (
     <OfferPage trail={PAGE_TRAIL} toc={TOC}>
-      <OfferHero {...HERO} />
+      <div className="fp-hub-hero"><OfferHero {...HERO} /></div>
 
-      <OfferSection id="problem" title={PROBLEM_HEADING} lead={PROBLEM_LEAD}>
-        <SoundsLikeYou items={PROBLEM} />
-      </OfferSection>
-
-      <OfferSection id="journey" title="From learning the rules to staying current" lead={JOURNEY_LEAD}>
-        <JourneyDiagram hrefs={hrefs} caption={JOURNEY_CAPTION} />
-        <DeliverablesList items={JOURNEY_STAGES} />
+      <OfferSection id="offers" title={OFFERS_HEADING}>
+        <OfferColumns />
       </OfferSection>
 
       <OfferSection id="chooser" title={CHOOSER.heading} lead={CHOOSER.lead}>
@@ -108,9 +111,22 @@ export default function Hub() {
         </p>
       </OfferSection>
 
+      <OfferSection id="problem" title={PROBLEM_HEADING} lead={PROBLEM_LEAD}>
+        <SoundsLikeYou items={PROBLEM} />
+      </OfferSection>
+
+      <OfferSection id="journey" title="From learning the rules to staying current" lead={JOURNEY_LEAD}>
+        <JourneyDiagram hrefs={hrefs} caption={JOURNEY_CAPTION} />
+        <DeliverablesList items={JOURNEY_STAGES} />
+      </OfferSection>
+
       <OfferSection id="how-we-work" title="How we work" lead={HOW_LEAD}>
         <DeliverablesList items={HOW_ITEMS} />
         <NotLegalAdvice />
+      </OfferSection>
+
+      <OfferSection id="common-to-all-offers" title={COMMON_HEADING} lead={COMMON_LEAD}>
+        <CommonToAll />
       </OfferSection>
 
       <OfferSection id="faq" title="Questions about working with us" lead={FAQ_LEAD}>
