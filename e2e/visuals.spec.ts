@@ -29,6 +29,7 @@ test('classifier result shows where the system sits on the pyramid', async ({ pa
   await page.goto(BASE + 'register/');
   await page.getByRole('button', { name: 'Add your first system' }).click();
   await page.getByRole('tab', { name: '2. Questions' }).click();
+  await page.getByRole('button', { name: 'Show all questions' }).click();
   await page.getByLabel(/Employment and management of workers/).check();
   await page.locator('fieldset', { hasText: 'narrow procedural' }).getByLabel('No', { exact: true }).check();
   await page.getByLabel('I have checked the pre-selected answers').check();

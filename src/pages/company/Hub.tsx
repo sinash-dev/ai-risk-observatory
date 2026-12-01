@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  AvailabilityBadge, ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHero, OfferPage, OfferSection, RichText, SoundsLikeYou,
+  AvailabilityBadge, ComparisonTable, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection, RichText, SoundsLikeYou,
 } from '../../components/companies';
 import { JourneyDiagram } from '../../components/companies/viz';
 import { Link } from '../../components/Link';
@@ -89,9 +89,7 @@ export function Chooser({ initial = {} }: { initial?: Partial<Answers> }) {
 export default function Hub() {
   const hrefs = { learn: url(JOURNEY_HREFS.learn), assess: url(JOURNEY_HREFS.assess), prove: url(JOURNEY_HREFS.prove) };
   return (
-    <OfferPage trail={PAGE_TRAIL} toc={TOC}>
-      <div className="fp-hub-hero"><OfferHero {...HERO} /></div>
-
+    <HeadedRail header={<OfferHeader trail={PAGE_TRAIL} hero={HERO} />} toc={TOC} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
       <OfferSection id="offers" title={OFFERS_HEADING}>
         <OfferColumns />
       </OfferSection>
@@ -148,6 +146,6 @@ export default function Hub() {
           { label: 'Pricing', to: '/pricing' },
         ]}
       />
-    </OfferPage>
+    </HeadedRail>
   );
 }

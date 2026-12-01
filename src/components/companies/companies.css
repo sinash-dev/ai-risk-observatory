@@ -120,7 +120,6 @@
 .fc-frame-title { font-weight: 650; font-size: 14.5px; color: var(--ink); }
 .fc-frame-flags { margin-inline-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .fc-frame-flags .pill { margin: 0; }
-.fc-ribbon { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 .fc-frame-body { padding: var(--card-pad); overflow-x: auto; min-width: 0; }
 .fc-howto { padding: 14px 16px; border-radius: 12px; background: var(--wash-1); border-inline-start: 3px solid var(--accent-tint); font-size: var(--fs-copy); color: var(--ink2); }
 .fc-howto-t { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 650; color: var(--ink); }

@@ -15,6 +15,8 @@ export const ANCHORS = {
   changes: '/changes',
   toolkit: { everyday: '/toolkit#everyday', packs: '/toolkit#packs' },
   sector: { eu: 'sec-eu', other: 'sec-other' },
+  /** Panels inside an offer page that are not contents items, so they are listed here to stay findable. */
+  offerPanels: { deliverables: 'deliverables', terms: 'terms' },
   guide: { requirements: 'requirements', definitions: 'definitions', enforcement: 'enforcement', myths: 'myths' },
 } as const;
 
@@ -43,9 +45,9 @@ export function loadSearchSources(): Promise<void> {
     // offer pages: each section of the page, and each question of its FAQ
     const offers = [
       { name: 'For companies', path: '/for-companies', toc: hub.TOC, faq: hub.FAQ },
-      { name: 'Cross-market assessment', path: '/services/assessment', toc: assessment.TOC, faq: assessment.FAQ },
+      { name: 'Cross-market assessment', path: '/services/assessment', toc: [...assessment.TOC, { id: ANCHORS.offerPanels.deliverables, label: assessment.SECTION_TITLES.deliverables }], faq: assessment.FAQ },
       { name: 'AI Trust Kit', path: '/trust-kit', toc: trustKit.TOC, faq: trustKit.FAQ },
-      { name: 'Obligation Graph API', path: '/api', toc: api.TOC, faq: api.FAQ },
+      { name: 'Obligation Graph API', path: '/api', toc: [...api.TOC, { id: ANCHORS.offerPanels.terms, label: api.TERMS.title }], faq: api.FAQ },
       { name: 'Pricing', path: '/pricing', toc: pricing.TOC, faq: pricing.FAQ },
     ];
     for (const o of offers) {

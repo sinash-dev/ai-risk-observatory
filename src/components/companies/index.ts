@@ -4,7 +4,7 @@ export * from './types';
 export { RichText } from './RichText';
 export { parseRich, parseInline, stripRich, classifyHref } from './rich';
 export { Icon } from './icons';
-export { OfferPage, OfferSection, OnThisPage } from './OfferPage';
+export { HeadedRail, OfferPage, OfferSection, OnThisPage } from './OfferPage';
 export { OfferHero } from './OfferHero';
 export { OfferHeader, OfferLayout, OtherOffersNote } from './OfferLayout';
 export type { OfferPath } from './OfferLayout';

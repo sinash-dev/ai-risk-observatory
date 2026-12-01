@@ -5,6 +5,7 @@ import { marketLabel } from '../../lib/companiesDemo';
 import type { Demo } from '../../lib/companiesDemo';
 import { ReviewBadge } from '../ReviewBadge';
 import { Disclosure } from '../ui/Disclosure';
+import { Status } from '../ui/Status';
 import { Entry, EntryList } from '../ui/Entry';
 import { holdsKeyFact } from '../ui/logic';
 import { DraftBadge, GraphMissingNote, IllustrativeBadge } from './Notes';
@@ -92,7 +93,7 @@ export function LayeredStory({ story, shown = 1, layered = false, summary = 'The
 export function FrameLabels({ draft = false }: { draft?: boolean }) {
   return (
     <>
-      <span className="fc-ribbon">Example output</span>
+      <Status tone="none" label="Example output" />
       <IllustrativeBadge />
       {draft && <DraftBadge />}
     </>

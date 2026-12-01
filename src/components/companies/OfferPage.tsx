@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Breadcrumbs, Toc } from '../Nav';
+import './offer.css';
 import { RichText } from './RichText';
 import type { Rich, TocItem } from './types';
 
@@ -20,6 +21,27 @@ export function OfferPage({ trail, toc, children }: { trail: { to?: string; labe
         <div className="wrap fc-wrap">
           <Breadcrumbs trail={trail} />
           {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The arrangement of the offer pages, guides, hub and pricing: the header across the whole wrap, the contents rail
+ * below it beside the first section. `className` goes on the outer element, `bodyClassName` on the content wrap.
+ * The header and rail rules are the one shared `.fc-offer-head` block in offer.css.
+ */
+export function HeadedRail({ header, toc, className, bodyClassName, children }: {
+  header: ReactNode; toc: TocItem[]; className?: string; bodyClassName?: string; children: ReactNode;
+}) {
+  return (
+    <div className={className}>
+      <div className="fc-offer-head">{header}</div>
+      <div className="with-rail">
+        <OnThisPage items={toc} />
+        <div className="rail-main">
+          <div className={['wrap', bodyClassName].filter(Boolean).join(' ')}>{children}</div>
         </div>
       </div>
     </div>

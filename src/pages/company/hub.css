@@ -43,13 +43,3 @@
 .fp-hub-common { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); max-inline-size: var(--measure); }
 .fp-hub-common a { display: inline-block; padding-block: var(--space-1); }
 
-/* Compact hero, so the offers start on the first screen (O-02) */
-.fp-hub-hero .fc-hero { max-inline-size: none; gap: var(--space-2); padding-block: 0 var(--space-4); }
-.fp-hub-hero .fc-hero h1 { max-inline-size: none; }
-.fp-hub-hero .fc-hero-promise, .fp-hub-hero .fc-hero-sub, .fp-hub-hero .fc-hero-promise p, .fp-hub-hero .fc-hero-sub p { max-inline-size: 110ch; }
-.fp-hub-hero .fc-hero-sub p { font-size: var(--fs-copy); line-height: var(--lh-copy); }
-.fp-hub-hero .fc-hero-promise p { font-size: var(--fs-copy); line-height: var(--lh-copy); }
-.fp-hub-hero .fc-hero-actions { margin-block-start: 0; }
-.fp-hub-hero + #offers { padding-block: var(--space-3) var(--space-6); border-block-start: 0; }
-.fp-hub-hero + #offers .fc-section-head { gap: var(--space-2); }
-.fp-hub-hero + #offers .fc-lead p { font-size: var(--fs-copy); }
