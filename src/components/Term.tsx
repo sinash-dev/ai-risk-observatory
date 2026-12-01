@@ -3,6 +3,7 @@ import { useEffect, useId, useReducer, useRef, type ReactNode } from 'react';
 import { GLOSSARY_BY_ID } from '../data/glossary';
 import { url } from '../lib/util';
 import './ui/tools.css';
+import { Icon } from './companies/icons';
 
 export interface TermState { pinned: boolean; hover: boolean }
 export type TermAction = 'enter' | 'leave' | 'click' | 'close';
@@ -52,7 +53,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
         <span id={tip} className="term-pop">
           <b>{g.term}</b>
           <span>{g.def}</span>
-          <a href={url(`/glossary#${g.id}`)}>In the glossary →</a>
+          <a href={url(`/glossary#${g.id}`)}>In the glossary<Icon name="arrow" size={16} className="ico-end" /></a>
         </span>
       )}
     </span>
