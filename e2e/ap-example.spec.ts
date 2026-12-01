@@ -42,7 +42,10 @@ test('result line: same text in the live region, beside the controls at 1366', a
   await expect(line).toContainText('No problems switched on.');
   await page.locator('.toggle.problem').first().click();
   const live = page.locator('#simulation .sr-only[role="status"]');
-  await expect(live).toHaveText((await line.innerText()).replace(/\s+/g, ' ').trim());
+  // the live region ends with the result text, after the sentence about what was switched
+  const lineText = (await line.innerText()).replace(/\s+/g, ' ').trim();
+  await expect(live).toContainText('Problem “');
+  expect(((await live.textContent()) ?? '').endsWith(lineText)).toBe(true);
   await page.locator('.toggle.fix').last().scrollIntoViewIfNeeded();
   const box = await line.boundingBox();
   expect(box!.y).toBeGreaterThanOrEqual(0);

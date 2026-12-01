@@ -201,18 +201,21 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
   };
   const lineOf = (xs: Set<string>, ms: Set<string>, changes: Fig[]) => { const f = snapshot(xs, ms); return resultLine({ active: f.active, unhandled: f.unhandled, trust: f.trust, value: f.value, top: f.top, changes }); };
   /** apply a change by the visitor: the result line and the live region show the same text */
-  const change = (ns: Set<string>, nm: Set<string>) => {
+  const change = (ns: Set<string>, nm: Set<string>, said = '') => {
     const figs = movedBetween(ns, nm);
     setS(ns); setM(nm); setMoved(figs);
-    setSay(lineOf(ns, nm, figs).text);
+    setSay([said, lineOf(ns, nm, figs).text].filter(Boolean).join(' '));
   };
   const flipProblem = (st: Stressor) => {
     const n = new Set(s); n.has(st.id) ? n.delete(st.id) : n.add(st.id);
-    change(n, m);
+    const on = n.has(st.id);
+    change(n, m, on ? `Problem “${st.label}” switched on. It is ${isCountered(lab, st.id, m) ? 'handled' : 'not handled'}.` : `Problem “${st.label}” switched off.`);
   };
   const flipSafeguard = (mit: Mitigation) => {
     const n = new Set(m); n.has(mit.id) ? n.delete(mit.id) : n.add(mit.id);
-    change(s, n);
+    const on = n.has(mit.id);
+    const fixed = mit.counters.filter((c) => s.has(c)).map((c) => lab.stressors.find((x) => x.id === c)!.label);
+    change(s, n, `Safeguard “${mit.label}” ${on ? 'on' : 'off'}.${fixed.length ? ` ${fixed.join(' and ')} ${on ? 'now handled' : 'no longer handled by it'}.` : ''}`);
   };
   const share = async () => {
     const link = location.origin + location.pathname + setupQuery(s, m);
@@ -224,6 +227,9 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
     value: <span className="m-fact"><span className="swatch" style={{ background: f.color }} aria-hidden />{f.status}</span>,
   }));
   const result = lineOf(s, m, moved);
+  const eu = fwEntry('eu', lab.id);
+  const euCat = FW_BY_ID.eu.cats.find((c) => c.id === eu.cat)!;
+  const owaspStatus = fwEntry('owasp', lab.id).status;
 
   return (
     <div className="with-rail m-page">
@@ -236,6 +242,10 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           lead={(
             <>
               <p className="m-type">{lab.model}</p>
+              <div className="chip-row m-chips">
+                <span className="tag"><span className="swatch" style={{ background: euCat.color }} />EU AI Act: {euCat.label}</span>
+                <span className="tag"><span className="swatch" style={{ background: fwColor(FW_BY_ID.owasp) }} />OWASP: {owaspStatus}</span>
+              </div>
               <p className="m-short"><b>In short.</b> {lab.lesson}</p>
             </>
           )}
@@ -311,7 +321,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <h3>1. Problems</h3>
-                {(s.size > 0 || m.size > 0) && <button className="btn btn-sm" onClick={() => change(new Set(), new Set())}>Reset</button>}
+                {(s.size > 0 || m.size > 0) && <button className="btn btn-sm" onClick={() => change(new Set(), new Set(), 'Simulation reset.')}>Reset</button>}
               </div>
               <div className="stack" style={{ marginTop: 10 }}>
                 {lab.stressors.map((st) => {

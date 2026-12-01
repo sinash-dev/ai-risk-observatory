@@ -61,3 +61,4 @@
 
 /* anchors inside the simulation section land below the sticky result line as well */
 #results, #residual { scroll-margin-block-start: calc(var(--space-8) + var(--space-3)); }
+.m-chips { margin-block-start: 0; }
