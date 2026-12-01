@@ -739,3 +739,8 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
 
 /* A-06: stacked links in tables and lists are at least 24 px high (WCAG 2.5.8) */
 .ex-table td a, .stage-sg a { display: inline-block; min-height: 24px; padding-block: 3px; }
+
+/* The page area is never shorter than the screen below the sticky header (77px, see scroll-padding-top), so the footer starts below the fold
+   while the skeleton is replaced by a short page (/certificate/, the 404 page) and does not jump (layout shift 0). */
+main#main { min-height: calc(100svh - 77px); }
+@media print { main#main { min-height: 0; } }
