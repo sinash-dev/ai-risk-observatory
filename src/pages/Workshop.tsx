@@ -6,6 +6,7 @@ import { SLIDES, WORKSHOP_SUB, WORKSHOP_TITLE, type Slide } from '../data/worksh
 import { track } from '../lib/track';
 import { BASE, url } from '../lib/util';
 import { PremiumSlot } from '../components/Premium';
+import { Icon } from '../components/companies/icons';
 
 /** the timed activities, to scale, for the agenda bar */
 const AGENDA = [
@@ -25,7 +26,7 @@ function SlideBody({ s }: { s: Slide }) {
       <h2 className="ws-title">{s.title}</h2>
       {s.points && <ul className="ws-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>}
       {s.task && <div className="ws-task"><span className="label">Your task</span><p>{s.task}</p></div>}
-      {s.link && <p className="ws-link"><a href={url(s.link.to)} target="_blank" rel="noopener">{s.link.label} ↗</a></p>}
+      {s.link && <p className="ws-link"><a href={url(s.link.to)} target="_blank" rel="noopener">{s.link.label}<Icon name="external" size={16} className="ico-end" /></a></p>}
     </>
   );
 }
@@ -89,9 +90,9 @@ export default function Workshop() {
           </aside>
         )}
         <div className="ws-bar">
-          <button className="btn btn-sm" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous slide">←</button>
+          <button className="btn btn-sm" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous slide"><Icon name="back" size={18} /></button>
           <span className="mono small" aria-live="polite">{i + 1} / {SLIDES.length}</span>
-          <button className="btn btn-sm" onClick={() => go(i + 1)} disabled={i === SLIDES.length - 1} aria-label="Next slide">→</button>
+          <button className="btn btn-sm" onClick={() => go(i + 1)} disabled={i === SLIDES.length - 1} aria-label="Next slide"><Icon name="arrow" size={18} /></button>
           <span style={{ flex: 1 }} />
           <button className="btn btn-sm" onClick={() => setNotes((x) => !x)} aria-pressed={notes}>{notes ? 'Hide notes' : 'Show notes'}</button>
           <button className="btn btn-sm" onClick={full}>Full screen</button>
