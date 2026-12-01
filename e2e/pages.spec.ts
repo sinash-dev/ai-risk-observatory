@@ -79,7 +79,7 @@ test('cases: filters narrow the list', async ({ page }) => {
   const all = await page.locator('.case-lib').count();
   await page.locator('.chips', { hasText: 'Outcome' }).getByRole('button', { name: 'Fine or settlement' }).click();
   await expect(async () => expect(await page.locator('.case-lib').count()).toBeLessThan(all)).toPass();
-  await page.getByRole('tab', { name: 'Timeline' }).click();
+  await page.getByRole('button', { name: 'Timeline' }).click();
   await expect(page.locator('.case-year').first()).toBeVisible();
 });
 

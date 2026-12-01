@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Breadcrumbs } from '../components/Nav';
 import { copyText, toast } from '../components/Toast';
 import { LAB_BY_ID, fwEntry } from '../data/labs';
@@ -15,6 +15,8 @@ import { QUESTIONS, loadRegister, newSystem, saveRegister } from '../lib/registe
 import type { PageProps } from './registry';
 import { Multi, Radio } from '../components/Choice';
 import { LazyBoundary } from '../components/LazyBoundary';
+import { useFocusOnMount } from '../components/ui/toolsLogic';
+import '../components/ui/tools.css';
 
 const GraphObligations = lazy(() => import('../components/GraphObligations'));
 
@@ -89,7 +91,8 @@ export default function Classify({ query }: PageProps) {
   const [a, setA] = useState<Answers>(initial ?? EMPTY);
   const [i, setI] = useState(initial && query?.get('r') ? STEPS.length : 0);
   const [dir, setDir] = useState(1);
-  const head = useRef<HTMLHeadingElement>(null);
+  // focus moves to each new question heading and to the result, but not on the first load (a shared link must not steal focus)
+  const head = useFocusOnMount<HTMLHeadingElement>();
   const steps = STEPS.filter((s) => !s.show || s.show(a));
   const done = i >= steps.length;
   const step = steps[Math.min(i, steps.length - 1)];
@@ -106,7 +109,6 @@ export default function Classify({ query }: PageProps) {
     const t = setTimeout(() => { if (location.pathname === path) history.replaceState(history.state, '', path + `?a=${encode(a)}${done ? '&r=1' : ''}`); }, 200);
     return () => clearTimeout(t);
   }, [a, done]);
-  useEffect(() => { head.current?.focus({ preventScroll: true }); }, [i]);
 
   const go = (d: number) => { if (d > 0 && !done) setChosen((c) => new Set([...c, ...(STEP_KEYS[step.id] ?? [])])); setDir(d); setI((x) => Math.max(0, Math.min(steps.length, x + d))); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const canNext = !step.ok || step.ok(a);
@@ -133,10 +135,10 @@ export default function Classify({ query }: PageProps) {
                   {preselected && <p className="small"><span className="tag">Pre-selected, please check</span></p>}
                   {step.body(a, set)}
                 </fieldset>
-                {!canNext && <p className="small" style={{ color: 'var(--c-level-medium, #e0b25c)' }}>Please choose an answer to continue.</p>}
+                <p id="wiz-hint" role="status" className="small wiz-hint">{canNext ? '' : 'Please choose an answer to continue.'}</p>
                 <div className="wiz-nav">
                   <button type="button" className="btn" disabled={i === 0} onClick={() => go(-1)}>Back</button>
-                  <button type="submit" className="btn btn-primary" disabled={!canNext}>{i === steps.length - 1 ? 'See the result' : 'Next'}</button>
+                  <button type="submit" className="btn btn-primary" disabled={!canNext} aria-describedby="wiz-hint">{i === steps.length - 1 ? 'See the result' : 'Next'}</button>
                 </div>
               </motion.form>
             ) : (

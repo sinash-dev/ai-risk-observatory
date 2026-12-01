@@ -16,6 +16,9 @@ import type { LabDef, Mitigation, RiskKey, Stressor } from '../data/types';
 import { VIZ } from '../labs/viz';
 import { setLens, useLens } from '../lib/lens';
 import { recordLab, url, useProgress } from '../lib/util';
+import { Tabs } from '../components/ui/Tabs';
+import { describeChange } from '../components/ui/toolsLogic';
+import '../components/ui/tools.css';
 
 const STAGE_LABEL = Object.fromEntries(STAGES.map((s) => [s.id, s.label])) as Record<string, string>;
 const isCode = (r: string) => /OWASP|LLM\d|ASI\d|\bML\d|NIST AI RMF (GOVERN|MAP|MEASURE|MANAGE)/.test(r);
@@ -187,19 +190,29 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
   const owaspStatus = fwEntry('owasp', lab.id).status;
   const explored = !!progress.labs?.[lab.id];
 
+  /** the changed figures between two setups, e.g. "Fairness 38, was 16. Trust 62, was 91." */
+  const changeLine = (ns: Set<string>, nm: Set<string>) => {
+    const figs = (xs: Set<string>, ms: Set<string>) => { const sc = computeScores(lab, xs, ms).risk; return { sc, ...tradeOff(lab, xs, ms, sc) }; };
+    const a = figs(s, m), b = figs(ns, nm);
+    return describeChange([
+      ...RISKS.map((r) => ({ label: r.label, before: a.sc[r.key], after: b.sc[r.key] })),
+      { label: 'Trust', before: a.trust, after: b.trust },
+      { label: 'Business value', before: a.value, after: b.value },
+    ]);
+  };
   const flipProblem = (st: Stressor) => {
     const on = !s.has(st.id);
     const n = new Set(s); on ? n.add(st.id) : n.delete(st.id);
     setS(n);
     const handled = on && isCountered(lab, st.id, m);
-    setSay(on ? `Problem “${st.label}” switched on. It is ${handled ? 'handled' : 'not handled'}.` : `Problem “${st.label}” switched off.`);
+    setSay([on ? `Problem “${st.label}” switched on. It is ${handled ? 'handled' : 'not handled'}.` : `Problem “${st.label}” switched off.`, changeLine(n, m)].filter(Boolean).join(' '));
   };
   const flipSafeguard = (mit: Mitigation) => {
     const on = !m.has(mit.id);
     const n = new Set(m); on ? n.add(mit.id) : n.delete(mit.id);
     setM(n);
     const fixed = mit.counters.filter((c) => s.has(c)).map((c) => lab.stressors.find((x) => x.id === c)!.label);
-    setSay(`Safeguard “${mit.label}” ${on ? 'on' : 'off'}.${fixed.length ? ` ${fixed.join(' and ')} ${on ? 'now handled' : 'no longer handled by it'}.` : ''}`);
+    setSay(`Safeguard “${mit.label}” ${on ? 'on' : 'off'}.${fixed.length ? ` ${fixed.join(' and ')} ${on ? 'now handled' : 'no longer handled by it'}.` : ''} ${changeLine(s, n)}`.trim());
   };
   const share = async () => {
     const link = location.origin + location.pathname + setupQuery(s, m);
@@ -210,15 +223,19 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
     <div>
       <Toc items={TOC} />
       <section className="wrap" style={{ padding: '26px 0 8px' }}>
-        <Breadcrumbs trail={[{ to: '/', label: 'Models' }, { label: tier.label }, { label: SHORT_NAME[lab.id] ?? lab.model }]} />
+        <Breadcrumbs trail={[{ to: '/', label: 'Models' }, { label: tier.label }, { label: lab.app }]} />
         <div className="eyebrow" style={{ color: tier.color, marginTop: 14 }}>{tier.label}</div>
-        <h1 style={{ marginTop: 6 }}>{lab.model}</h1>
-        <p className="lead" style={{ marginTop: 6 }}>Example: {lab.app.charAt(0).toLowerCase() + lab.app.slice(1)}</p>
+        <h1 style={{ marginTop: 6 }}>{lab.app}</h1>
+        <p className="lead" style={{ marginTop: 6 }}>{lab.model}</p>
         <div className="chip-row">
           <span className="tag"><span className="swatch" style={{ background: euCat.color }} />EU AI Act: {euCat.label}</span>
           <span className="tag"><span className="swatch" style={{ background: fwColor(FW_BY_ID.owasp) }} />OWASP: {owaspStatus}</span>
           {explored && <span className="tag explored">Explored ✓</span>}
           <button className="btn share-btn" onClick={share}>Share this setup</button>
+        </div>
+        <div className="in-short">
+          <h2>In short</h2>
+          <blockquote className="pull">{lab.lesson}</blockquote>
         </div>
       </section>
 
@@ -269,7 +286,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         <p className="muted" style={{ marginTop: 8, maxWidth: 'var(--measure)' }}>
           The dark panel is a small working simulation of this system. <b>Step 1:</b> switch on a problem from the list on the right and watch the results change. <b>Step 2:</b> switch on a safeguard and see whether it fixes the problem. Use <b>Share this setup</b> to send someone exactly what you see.
         </p>
-        <div className="sr-only" aria-live="polite">{say}</div>
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{say}</div>
         <div className="try-grid">
           <div className={`figure sticky-fig ${allHandled ? 'complete' : ''}`}>
             <Suspense fallback={<div className="viz-skeleton" aria-label="Loading simulation" />}><Viz s={s} m={m} live={live} /></Suspense>
@@ -278,7 +295,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <h3>1. Problems</h3>
-                {(s.size > 0 || m.size > 0) && <button className="btn btn-sm" onClick={() => { setS(new Set()); setM(new Set()); setSay('Simulation reset.'); }}>Reset</button>}
+                {(s.size > 0 || m.size > 0) && <button className="btn btn-sm" onClick={() => { setS(new Set()); setM(new Set()); setSay(`Simulation reset. ${changeLine(new Set(), new Set())}`.trim()); }}>Reset</button>}
               </div>
               <div className="stack" style={{ marginTop: 10 }}>
                 {lab.stressors.map((st) => {
@@ -374,20 +391,25 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         {lens === 'all' ? (
           <>
             <p className="muted" style={{ marginTop: 8, maxWidth: 'var(--measure)' }}>Each framework looks at this system differently. Pick one to see how it classifies the use, what it requires, and whether the safeguards you switched on meet it.</p>
-            <div className="tabs" role="tablist" style={{ marginTop: 18 }}>
-              {FRAMEWORKS.map((f) => (
-                <button key={f.id} role="tab" aria-selected={curTab === f.id} className={curTab === f.id ? 'on' : ''} onClick={() => setTab(f.id)}>
-                  <span className="tab-dot" style={{ background: fwColor(f) }} aria-hidden />{f.short}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              label="Frameworks"
+              style={{ marginTop: 18 }}
+              tabs={FRAMEWORKS.map((f) => ({ id: f.id, label: <><span className="tab-dot" style={{ background: fwColor(f) }} aria-hidden />{f.short}</> }))}
+              active={curTab}
+              onChange={(id) => setTab(id as FwId)}
+              panelClassName="card card-pad"
+              panelStyle={{ borderTopLeftRadius: 0 }}
+              shared={<FrameworkBlock key={curTab} lab={lab} fw={curTab} m={m} />}
+            />
           </>
         ) : (
-          <p className="muted" style={{ marginTop: 8 }}>Showing {fwName(lens)} only. <a href="#" onClick={(ev) => { ev.preventDefault(); setLens('all'); }}>Show all frameworks</a></p>
+          <>
+            <p className="muted" style={{ marginTop: 8 }}>Showing {fwName(lens)} only. <a href="#" onClick={(ev) => { ev.preventDefault(); setLens('all'); }}>Show all frameworks</a></p>
+            <div className="card card-pad" style={{ marginTop: 18 }}>
+              <FrameworkBlock key={curTab} lab={lab} fw={curTab} m={m} />
+            </div>
+          </>
         )}
-        <div className="card card-pad" role={lens === 'all' ? 'tabpanel' : undefined} style={{ marginTop: lens === 'all' ? 0 : 18, borderTopLeftRadius: lens === 'all' ? 0 : 10 }}>
-          <FrameworkBlock key={curTab} lab={lab} fw={curTab} m={m} />
-        </div>
       </section>
 
       <section className="wrap section" id="cases">
@@ -412,16 +434,14 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
             <p className="muted" style={{ margin: '8px 0 16px' }}>What a careful team would check before switching this system on.</p>
             <Checklist lab={lab} />
           </div>
-          <div className="stack">
-            <h2>In short</h2>
-            <blockquote className="pull">{lab.lesson}</blockquote>
-            {lab.discuss && lab.discuss.length > 0 && (
+          {lab.discuss && lab.discuss.length > 0 && (
+            <div className="stack">
               <details className="discuss">
                 <summary>Workshop prompts ({lab.discuss.length})</summary>
                 <ol>{lab.discuss.map((q) => <li key={q}>{q}</li>)}</ol>
               </details>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         <div className="no-print">
           <CtaCard title="Is your product like this?" body="We can map which rules may apply to a system like yours in each market where you sell it." to="/services/assessment" label="Get a cross-market assessment" event={CTA_EVENTS.example} />

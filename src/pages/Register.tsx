@@ -20,11 +20,19 @@ import { CtaCard } from '../components/Cta';
 import { CTA_EVENTS } from '../lib/ctaEvents';
 import { PremiumSlot } from '../components/Premium';
 import { hasFeature } from '../lib/entitlements';
+import { Tabs } from '../components/ui/Tabs';
+import '../components/ui/tools.css';
 
 const TONE: Record<RegCat, string> = { unassessed: SEV.soft, banned: SEV.severe, high: SEV.high, 'gpai-systemic': SEV.info, gpai: SEV.info, limited: SEV.mid, minimal: SEV.low, outside: SEV.neutral };
 
 function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSystem) => void; onDelete: () => void }) {
   const [tab, setTab] = useState<'details' | 'questions' | 'actions'>(s.name ? 'actions' : 'details');
+  // a button inside one panel can switch to another: the old panel is then hidden, so keyboard focus goes to the new panel's heading
+  const heads = useRef<Record<string, HTMLHeadingElement | null>>({});
+  const want = useRef<string | null>(null);
+  const goTab = (t: 'details' | 'questions' | 'actions') => { want.current = t; setTab(t); };
+  useEffect(() => { if (want.current === tab) { want.current = null; heads.current[tab]?.focus({ preventScroll: true }); } }, [tab]);
+  const panelHead = (id: string, text: string) => <h3 className="sr-only" tabIndex={-1} ref={(el) => { heads.current[id] = el; }}>{text}</h3>;
   const set = (p: Partial<RegSystem>) => onChange({ ...s, ...p, updated: new Date().toISOString().slice(0, 10) });
   // answering a question marks it as answered; the system counts as assessed only when every question is answered or confirmed
   const setA = (p: Partial<Answers>) => onChange({ ...withAnswers(s, p), updated: new Date().toISOString().slice(0, 10) });
@@ -42,7 +50,7 @@ function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSyst
     }
     const next = confirmPreselected(s);
     set(next);
-    if (next.assessed) { setMsg(''); setTab('actions'); return; }
+    if (next.assessed) { setMsg(''); goTab('actions'); return; }
     setMsg(`${missing.length === 1 ? 'One question has' : `${missing.length} questions have`} no answer yet. Answer ${missing.length === 1 ? 'it' : 'them'}, then press See what to do again. Until then this system stays not yet assessed.`);
     msgRef.current?.focus();
   };
@@ -63,16 +71,15 @@ function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSyst
         </div>
         <Ring n={p.done} total={p.total} size={54} />
       </div>
-      <div className="tabs" role="tablist" aria-label="System sections">
-        {(['details', 'questions', 'actions'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {t === 'details' ? '1. Details' : t === 'questions' ? '2. Questions' : `3. Actions (${p.done}/${p.total})`}
-          </button>
-        ))}
-      </div>
-      <div className="reg-ed-body" role="tabpanel">
-        {tab === 'details' && (
+      <Tabs
+        label="System sections"
+        active={tab}
+        onChange={(t) => setTab(t as 'details' | 'questions' | 'actions')}
+        panelClassName="reg-ed-body"
+        tabs={[
+          { id: 'details', label: '1. Details', panel: (
           <div className="reg-form">
+{panelHead('details', 'Details')}
             <label>Name of the system<input value={s.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. CV screening tool" maxLength={200} /></label>
             <label>Owner<input value={s.owner} onChange={(e) => set({ owner: e.target.value })} placeholder="Person or team accountable for it" maxLength={200} /></label>
             <label className="wide">What it is used for<textarea value={s.purpose} onChange={(e) => set({ purpose: e.target.value })} rows={3} maxLength={1000} placeholder="One or two sentences" /></label>
@@ -85,13 +92,14 @@ function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSyst
             <label>Next review<input type="date" value={s.nextReview} onChange={(e) => set({ nextReview: e.target.value })} /></label>
             <label className="wide">Notes<textarea value={s.notes} onChange={(e) => set({ notes: e.target.value })} rows={3} maxLength={5000} placeholder="Decisions, evidence, links to documents" /></label>
             <div className="wide" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn btn-primary" onClick={() => setTab('questions')}>Next: answer the questions</button>
+              <button className="btn btn-primary" onClick={() => goTab('questions')}>Next: answer the questions</button>
               <button className="btn" onClick={() => { if (confirm(`Delete “${s.name || 'this system'}” from your register? This cannot be undone.`)) onDelete(); }}>Delete system</button>
             </div>
           </div>
-        )}
-        {tab === 'questions' && (
+          ) },
+          { id: 'questions', label: '2. Questions', panel: (
           <div className="reg-q">
+{panelHead('questions', 'Questions')}
             <p className="small muted">The same questions as the <a href={url('/classify')}>classification wizard</a>, on one page. The category updates as you answer.</p>
             <fieldset>{Q('where', 'Where will it be used or offered?')}<Multi opts={WHERE} value={s.answers.where} set={(v) => setA({ where: v })} /></fieldset>
             <fieldset>{Q('role', 'What is your role?')}<Radio name={`${n}-role`} opts={ROLE} value={s.answers.role} set={(v) => setA({ role: v })} /></fieldset>
@@ -118,18 +126,10 @@ function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSyst
             <p id={`${n}-msg`} ref={msgRef} role="status" tabIndex={-1} className="small" style={{ margin: msg ? undefined : 0 }}>{msg}</p>
             <button className="btn btn-primary" aria-describedby={`${n}-msg`} onClick={seeActions}>See what to do</button>
           </div>
-        )}
-        {tab === 'actions' && !s.assessed && (
+          ) },
+          { id: 'actions', label: `3. Actions (${p.done}/${p.total})`, panel: s.assessed ? (
           <div className="reg-actions">
-            <div className="reg-card">
-              <h3>Not yet assessed</h3>
-              <p>Answer the questions first. Until then this system has no category, actions or dates, and reports list it as not yet assessed.</p>
-              <button className="btn btn-primary" onClick={() => setTab('questions')}>Answer the questions</button>
-            </div>
-          </div>
-        )}
-        {tab === 'actions' && s.assessed && (
-          <div className="reg-actions">
+{panelHead('actions', 'Actions')}
             {r.cards.map((c) => (
               <div key={c.id} className="reg-card">
                 <div className="res-h"><h3>{c.title}</h3><span className="res-v" style={{ fontSize: 15 }}>{c.verdict}</span></div>
@@ -156,8 +156,18 @@ function Editor({ s, onChange, onDelete }: { s: RegSystem; onChange: (s: RegSyst
               <button className="btn" onClick={async () => { if (await copyText(systemMarkdown(s))) { toast('Copied as Markdown'); track('register-copy-system'); } }}>Copy this system as Markdown</button>
             </div>
           </div>
-        )}
-      </div>
+          ) : (
+          <div className="reg-actions">
+{panelHead('actions', 'Actions')}
+            <div className="reg-card">
+              <h3>Not yet assessed</h3>
+              <p>Answer the questions first. Until then this system has no category, actions or dates, and reports list it as not yet assessed.</p>
+              <button className="btn btn-primary" onClick={() => goTab('questions')}>Answer the questions</button>
+            </div>
+          </div>
+          ) },
+        ]}
+      />
     </div>
   );
 }
