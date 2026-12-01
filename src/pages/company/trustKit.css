@@ -1,5 +1,5 @@
 /* Page-specific styles for /trust-kit. Tokens from :root only, logical properties, prefix fp-trustkit-. */
-.fp-trustkit-sub { margin-block: 28px 10px; font-size: var(--fs-h3, 1.15rem); }
+.fp-trustkit-sub { margin-block: 28px 10px; font-size: var(--fs-h3); }
 .fp-trustkit-sub:first-child { margin-block-start: 0; }
 
 .fp-trustkit-table { inline-size: 100%; min-inline-size: 720px; border-collapse: collapse; font-size: var(--fs-copy); line-height: 1.45; }
@@ -26,7 +26,7 @@
 .fp-trustkit-mock { min-inline-size: 280px; max-inline-size: 640px; margin-inline: auto; border: 1px solid var(--line2); border-radius: 12px; background: var(--paper); overflow: hidden; }
 .fp-trustkit-banner { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--accent-soft); border-block-end: 1px solid var(--line2); color: var(--ink); font-weight: 700; font-size: var(--fs-copy); }
 .fp-trustkit-mock-body { padding: 18px 16px 20px; }
-.fp-trustkit-mock-title { margin: 0 0 6px; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+.fp-trustkit-mock-title { margin: 0 0 6px; font-family: var(--serif); font-size: var(--fs-h3); font-weight: 600; color: var(--ink); }
 .fp-trustkit-mock-intro { margin: 0 0 14px; color: var(--ink2); font-size: var(--fs-copy); line-height: 1.5; }
 .fp-trustkit-mock-h { margin: 18px 0 6px; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
 .fp-trustkit-docs { margin: 0; padding: 0; list-style: none; }
