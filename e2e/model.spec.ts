@@ -69,7 +69,7 @@ test('compare: CSV downloads, PNG downloads, gap finder reacts', async ({ page }
   await expect(gap).toContainText('No topic where');
   await gap.locator('select').nth(1).selectOption('eu');
   await gap.locator('select').first().selectOption('owasp');
-  await expect(gap.locator('.gap-list li').first()).toBeVisible();
+  await expect(gap.locator('.cmp-row.is-gap').first()).toBeVisible();
 });
 
 test('compare: ?topic= opens that topic', async ({ page }) => {
