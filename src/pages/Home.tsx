@@ -1,5 +1,8 @@
-import { motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Disclosure } from '../components/ui/Disclosure';
+import { Entry, EntryList } from '../components/ui/Entry';
+import { countLabs, filterGroups } from './home/homeLogic';
+import './home/home.css';
 import { UPDATES } from '../data/updates';
 import { fmtDate } from '../data/site';
 import { Ring } from '../components/model/Panels';
@@ -135,6 +138,7 @@ const PURPOSES = [
   { t: 'Learn one framework properly', d: 'Read a guide to one law or standard: who it applies to, what it asks for and when. Then follow its learning path through the examples.', href: url('/rules'), cta: 'Choose a framework', icon: 0 },
   { t: 'Compare frameworks on a topic', d: 'How do the frameworks treat transparency, human oversight or bias? See them side by side in a strength grid and radar chart.', href: url('/compare'), cta: 'Open the comparison', icon: 1 },
   { t: 'Run a training session', d: 'Presenter slides for a 60-minute hands-on workshop, with notes for you, and team plans that keep a record of who completed what.', href: url('/workshop'), cta: 'Open the slides', icon: 3 },
+  { t: 'Get help from Tarpud', d: 'Three ways we help companies with AI rules: an applicability assessment, the AI Trust Kit for customer due diligence, and rules data through an API.', href: url('/for-companies'), cta: 'Find the offer that fits', icon: 4 },
 ];
 
 /** the three steps of the main journey */
@@ -151,6 +155,7 @@ function Icon({ i }: { i: number }) {
     <path key="b" d="M5 19V9m7 10V5m7 14v-7" />,
     <path key="c" d="M12 3l9 16H3z M12 10v4 M12 17h.01" />,
     <path key="d" d="M4 5h16v11H4z M8 20h8 M12 16v4" />,
+    <path key="e" d="M4 20V8l8-4 8 4v12 M9 20v-6h6v6" />,
   ][i];
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{p}</svg>;
 }
@@ -159,8 +164,8 @@ function Row({ lab, lens, explored }: { lab: LabDef; lens: FwId | 'all'; explore
   const e = lens === 'all' ? null : fwEntry(lens, lab.id);
   const cat = e ? FW_BY_ID[lens as FwId].cats.find((c) => c.id === e.cat) : null;
   return (
-    <a href={url(`/model/${lab.id}`)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 16, padding: '12px 18px', borderTop: '1px solid var(--line)', color: 'inherit' }} className="row-link">
-      <span><span style={{ fontWeight: 700 }}>{lab.model}</span><span className="muted"> · {lab.app}</span>{explored && <span className="done-badge" title="Explored" aria-label="Explored">✓</span>}</span>
+    <a href={url(`/model/${lab.id}`)} className="row-link home-row">
+      <span><span className="home-row-model">{lab.model}</span><span className="muted"> · {lab.app}</span>{explored && <span className="done-badge" title="Explored" aria-label="Explored">✓</span>}</span>
       {cat ? <span className="tag"><span className="swatch" style={{ background: cat.color }} />{cat.label}</span> : <span className="dim small">→</span>}
     </a>
   );
@@ -172,6 +177,8 @@ export function Home() {
   const groups = fw
     ? fw.cats.map((c) => ({ key: c.id, title: c.label, color: c.color, desc: c.desc, labs: LABS.filter((l) => fwEntry(fw.id, l.id).cat === c.id) })).filter((g) => g.labs.length)
     : TIERS.map((t) => ({ key: t.id, title: t.label, color: t.color, desc: t.tagline, labs: LABS.filter((l) => l.tier === t.id) }));
+  const [family, setFamily] = useState('all');
+  const shown = filterGroups(groups, family);
   const progress = useProgress();
   const nodes: UniverseNode[] = useMemo(() => LABS.map((l) => {
     const c = colourFor(l, lens);
@@ -183,10 +190,10 @@ export function Home() {
   const cases = LABS.reduce((n, l) => n + l.incidents.length, 0);
   const upcoming = useMemo(() => nextDeadlinesLite(4, todayUtc()), []);
   return (
-    <div>
-      <section className="hero">
-        <div className="wrap hero-grid">
-          <motion.div className="hero-text stack" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+    <div className="home">
+      <section className="home-hero">
+        <div className={`wrap home-hero-grid${upcoming.length ? '' : ' home-hero-solo'}`}>
+          <div className="hero-text stack">
             <div className="eyebrow">{fw ? `Viewing through: ${fw.short}` : 'AI Risk Explorer'}</div>
             <h1 className="hero-h1">{fw ? `${LABS.length} AI systems, seen through ${fwName(fw.id)}` : HOME_H1}</h1>
             {fw ? (
@@ -200,8 +207,69 @@ export function Home() {
             </div>
             <p className="small muted hero-counts">{LABS.length} worked examples. {FRAMEWORKS.length} frameworks. {cases} real cases.</p>
             {!fw && <p className="hero-start"><a href={url('/start')}>Teaching, building or studying AI? Start here</a></p>}
-          </motion.div>
-          <figure className="hero-figure">
+          </div>
+          {upcoming.length > 0 && (
+            <section className="home-next" role="region" aria-label="Upcoming deadlines">
+              <span className="home-next-l">Coming up</span>
+              <h2 className="home-next-h">What starts next</h2>
+              <p className="home-next-src">From the Obligation Graph.</p>
+              <EntryList label="Next dates">
+                {upcoming.map((d) => {
+                  const fwId = fwOfInstrument(d.instrumentId);
+                  return (
+                    <Entry
+                      key={d.instrumentId + d.date}
+                      reference={<span className="mono ticker-d">{fmtDate(d.date)}</span>}
+                      date
+                      title={fwId ? <a href={url(`/rules/${fwId}`)}>{d.shortName}</a> : <span className="ticker-plain">{d.shortName}</span>}
+                    >
+                      <span className="muted">{dutiesText(d.count)}</span> <ReviewBadge status={d.reviewStatus} />
+                    </Entry>
+                  );
+                })}
+              </EntryList>
+              <p className="home-next-more"><a href={url('/changes')}>All rule changes</a></p>
+            </section>
+          )}
+        </div>
+      </section>
+
+      {!fw && (
+        <section className="wrap section how" aria-labelledby="how-h">
+          <h2 id="how-h">Your first three steps</h2>
+          <ol className="how-steps">
+            {HOW.map((h, i) => (
+              <li key={h.t}>
+                <a href={url(h.to)} className="card card-pad lift how-step">
+                  <span className="how-n" aria-hidden>{i + 1}</span>
+                  <span><b>{h.t}</b><span className="muted small home-step-d">{h.d}</span></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {!fw && (
+        <section className="wrap section">
+          <h2>Or start from what you need</h2>
+          <div className="home-doors">
+            {PURPOSES.map((p) => (
+              <a key={p.t} href={p.href} className="card card-pad lift home-door">
+                <Icon i={p.icon} />
+                <h3>{p.t}</h3>
+                <p className="muted small">{p.d}</p>
+                <span className="accent home-door-cta">{p.cta} →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="wrap section home-examples" aria-labelledby="ex-h">
+        <h2 id="ex-h">Worked examples: pick one, break it, repair it</h2>
+        <div className="home-ex-grid">
+          <figure className="hero-figure home-stage">
             <div className="hero-legend" aria-hidden>
               {fw
                 ? fw.cats.map((c) => { const n = LABS.filter((l) => fwEntry(fw.id, l.id).cat === c.id).length; return n ? <span key={c.id}><span className="swatch" style={{ background: c.color }} />{c.label} ({n})</span> : null; })
@@ -223,91 +291,51 @@ export function Home() {
               <span className="small muted">{exploredN ? `${exploredN} of ${LABS.length} explored. Switch on a problem and a safeguard in any example to count it.` : 'Your progress shows here: switch on a problem and a safeguard in any example.'}</span>
             </div>
           </figure>
+
+          <div className="home-list" id="all-examples" tabIndex={-1}>
+            <Disclosure
+              open
+              id="all-examples-list"
+              watchId="all-examples"
+              summary={fw ? `All ${LABS.length} examples, grouped by category under ${fwName(fw.id)}` : `Browse all ${LABS.length} examples as a list`}
+              count={`${countLabs(shown)} shown`}
+            >
+              <p className="muted home-list-intro">Every example opens a simulation and shows how the rules apply to it.</p>
+              <div className="home-filter" role="group" aria-label={fw ? 'Filter by category' : 'Filter by family'}>
+                <button type="button" className={`chip-btn${family === 'all' ? ' on' : ''}`} aria-pressed={family === 'all'} onClick={() => setFamily('all')}>All</button>
+                {groups.map((g) => (
+                  <button key={g.key} type="button" className={`chip-btn${family === g.key ? ' on' : ''}`} aria-pressed={family === g.key} onClick={() => setFamily(g.key)}>{g.title}</button>
+                ))}
+              </div>
+              <div className="home-groups">
+                {shown.map((g) => (
+                  <div key={g.key} className="card home-group">
+                    <div className="home-group-h">
+                      <span className="swatch home-group-sw" style={{ background: g.color }} />
+                      <div>
+                        <h4>{g.title}</h4>
+                        <p className="muted small">{g.desc}</p>
+                      </div>
+                    </div>
+                    {g.labs.map((l) => <Row key={l.id} lab={l} lens={lens} explored={!!progress.labs?.[l.id]} />)}
+                  </div>
+                ))}
+              </div>
+            </Disclosure>
+          </div>
         </div>
       </section>
-
-      {!fw && (
-        <section className="wrap section how" aria-labelledby="how-h">
-          <h2 id="how-h">How it works</h2>
-          <ol className="how-steps">
-            {HOW.map((h, i) => (
-              <li key={h.t}>
-                <a href={url(h.to)} className="card card-pad lift how-step">
-                  <span className="how-n" aria-hidden>{i + 1}</span>
-                  <span><b>{h.t}</b><span className="muted small" style={{ display: 'block', marginTop: 4 }}>{h.d}</span></span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {upcoming.length > 0 && (
-        <div className="wrap">
-          <div className="ticker" role="region" aria-label="Upcoming deadlines">
-            <span className="ticker-l">Coming up</span>
-            <ul>
-              {upcoming.map((d) => {
-                const fwId = fwOfInstrument(d.instrumentId);
-                const body = <><span className="mono ticker-d">{fmtDate(d.date)}</span> <b>{d.shortName}</b> <span className="muted">{dutiesText(d.count)}</span> <ReviewBadge status={d.reviewStatus} /></>;
-                return (
-                  <li key={d.instrumentId + d.date}>
-                    {fwId ? <a href={url(`/rules/${fwId}`)}>{body}</a> : <span className="ticker-plain">{body}</span>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      )}
-
-      {!fw && (
-        <section className="wrap section">
-          <h2>What do you want to do?</h2>
-          <div className="grid3" style={{ marginTop: 20 }}>
-            {PURPOSES.map((p, i) => (
-              <motion.a key={p.t} href={p.href} className="card card-pad lift" style={{ color: 'inherit', display: 'flex', flexDirection: 'column', gap: 10 }} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
-                <Icon i={p.icon} />
-                <h3>{p.t}</h3>
-                <p className="muted small" style={{ flex: 1 }}>{p.d}</p>
-                <span className="accent small" style={{ fontWeight: 700 }}>{p.cta} →</span>
-              </motion.a>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="wrap news-strip" aria-label="What’s new">
         <div className="news-strip-h"><span className="eyebrow">What’s new</span><a className="small" href={url('/updates')}>All site updates →</a></div>
         <div className="grid2">
           {UPDATES.slice(0, 2).map((u) => (
-            <a key={u.title} className="card card-pad lift" href={url(u.links?.[0]?.to ?? '/updates')} style={{ color: 'inherit' }}>
+            <a key={u.title} className="card card-pad lift home-news" href={url(u.links?.[0]?.to ?? '/updates')}>
               <span className="mono small accent">{fmtDate(u.date)}</span>
-              <b style={{ display: 'block', marginTop: 4 }}>{u.title}</b>
+              <b>{u.title}</b>
             </a>
           ))}
         </div>
-      </section>
-
-      <section className="wrap section" id="all-examples" tabIndex={-1}>
-        <details className="all-ex" open={!!fw}>
-          <summary><h2>{fw ? `All ${LABS.length} examples, grouped by category under ${fwName(fw.id)}` : `Browse all ${LABS.length} examples as a list`}</h2></summary>
-          <p className="muted" style={{ marginTop: 6, marginBottom: 20 }}>Every example opens a simulation and shows how the rules apply to it.</p>
-          <div className="grid2" style={{ alignItems: 'start' }}>
-            {groups.map((g, i) => (
-              <motion.div key={g.key} className="card" style={{ overflow: 'hidden' }} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 2) * 0.08 }}>
-                <div style={{ padding: '18px 18px 14px', display: 'flex', gap: 12 }}>
-                  <span className="swatch" style={{ background: g.color, width: 10, height: 10, marginTop: 7 }} />
-                  <div>
-                    <h3>{g.title}</h3>
-                    <p className="muted small" style={{ marginTop: 4 }}>{g.desc}</p>
-                  </div>
-                </div>
-                {g.labs.map((l) => <Row key={l.id} lab={l} lens={lens} explored={!!progress.labs?.[l.id]} />)}
-              </motion.div>
-            ))}
-          </div>
-        </details>
       </section>
     </div>
   );
