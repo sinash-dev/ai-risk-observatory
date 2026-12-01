@@ -12,7 +12,24 @@ import { todayUtc } from '../lib/graphCore';
 import { useMarkGraphSeen } from '../lib/useGraphSeen';
 import { BASE, url } from '../lib/util';
 import { groupChanges, groupOf } from './changes/logic';
+import { ChangeLanes } from './changes/ChangeLanes';
+import { leadWithNewest } from './changes/lanesLogic';
 import './changes/changes.css';
+
+const NARROW = '(max-width: 639px)';
+/** Below 640 px the figure is not drawn; the list then starts with the three newest entries. */
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia(NARROW).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(NARROW);
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
 
 const obligationAnchor = (changeId: string, obligationId: string) => `${changeId}__${obligationId}`;
 
@@ -43,7 +60,12 @@ export default function Changes() {
   const all = useMemo(() => changes(), []);
   const options = useMemo(() => jurisdictionOptions([...new Set(all.map((c) => inst.get(c.instrumentId)?.jurisdiction).filter((j): j is string => !!j))]), [all, inst]);
   const shown = all.filter((c) => matchesJurisdiction(inst.get(c.instrumentId)?.jurisdiction ?? '', filter));
-  const groups = useMemo(() => groupChanges(shown, today), [shown, today]);
+  const narrow = useNarrow();
+  const groups = useMemo(() => {
+    if (!narrow || shown.length <= 3) return groupChanges(shown, today);
+    const { lead, rest } = leadWithNewest(shown);
+    return [{ id: 'newest', label: 'Newest', items: lead }, ...groupChanges(rest, today)];
+  }, [shown, today, narrow]);
   const upcoming = all.filter((c) => groupOf(c, today) === 'upcoming').length;
 
   // the page loads late, so jump to a linked item (feed links use #<change id>) once it exists
@@ -81,6 +103,8 @@ export default function Changes() {
         <OpenAll openLabel="Open all affected obligations" closeLabel="Close all affected obligations" className="btn btn-sm" />
         <p role="status" aria-live="polite">{shown.length === 1 ? '1 change shown' : `${shown.length} changes shown`}{filter !== 'all' ? ` of ${all.length}` : ''}.</p>
       </div>
+
+      {shown.length > 0 && <ChangeLanes items={shown} all={all} today={today} shortName={(id) => inst.get(id)?.shortName ?? id} />}
 
       {groups.map((g) => (
         <section key={g.id} className="chg-group" aria-labelledby={`chg-g-${g.id}`}>
