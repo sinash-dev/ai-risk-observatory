@@ -12,7 +12,7 @@ const KEY_FACT: RegExp[] = [
   /\b(?:fines?|penalt(?:y|ies)|sanctions?)\b/i, // a fine
   /\d\s?%/, // a share of turnover, a rate
   /\b(?:VAT|price|prices|priced|fees?)\b/i, // price wording
-  /\blegal advice\b/i, // the standing caveat
+  /\blegal (?:advice|opinions?)\b|\blawyers?\b|\bcertif(?:y|ied|icates?|ications?)\b|\bmachine draft\b/i, // the standing caveats
   /\bArticles?\s\d/i, // a duty that names its provision
 ];
 

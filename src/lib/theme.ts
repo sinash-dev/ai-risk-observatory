@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 const KEY = 'are-theme';
-const META = { light: '#f5f4f0', dark: '#0c0e11' };
+const META = { light: '#f5f4f0', dark: '#0f1216' };
 
 const current = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 function saved(): Theme | null {
