@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Icon } from '../components/companies/icons';
+import type { IconName } from '../components/companies/types';
 import { startTour } from '../components/Tour';
-import { Entry, EntryList } from '../components/ui/Entry';
 import { PageHeader } from '../components/ui/PageHeader';
-import { Status } from '../components/ui/Status';
-import { setLens } from '../lib/lens';
-import { url } from '../lib/util';
-import { readStepStates, type StepState } from './start/startLogic';
+import { MainPath, RolePath, type StartStep } from './start/StartPath';
+import { readStepStates, splitLead, type StepState } from './start/startLogic';
 import './start/start.css';
 
-interface Step { t: string; d: string; to: string; lens?: 'eu' }
-interface Audience { id: string; title: string; lead: string; steps: Step[] }
+type Step = StartStep;
+interface Audience { id: string; title: string; lead: string; steps: Step[]; icon?: IconName }
 
 /** The main reader: the person who has just been handed AI compliance. */
 export const MAIN: Audience = {
@@ -17,17 +16,18 @@ export const MAIN: Audience = {
   title: 'Start with your AI inventory',
   lead: 'For compliance, privacy, risk or legal staff, often the person who has just been told “you own AI now”. You get the rules that apply to each of your AI systems, the next step for each, and templates to adapt.',
   steps: [
-    { t: 'List your AI systems', d: 'Add each system to your register and answer a few questions. It stays in your browser.', to: '/register' },
-    { t: 'Check one system in depth', d: 'Run the classification wizard and keep the result as a link or a Markdown file.', to: '/classify' },
-    { t: 'Find your law', d: 'Definitions, deadlines, who enforces it and common misreadings, including the 2026 changes to the EU AI Act.', to: '/rules/eu' },
-    { t: 'Reuse one control for many laws', d: 'The crosswalk shows where one control, such as human oversight, meets several frameworks at once.', to: '/crosswalk' },
-    { t: 'Take the templates', d: 'Intake form, inventory, risk assessment, fundamental-rights impact assessment and more.', to: '/toolkit' },
+    { t: 'List your AI systems', d: 'Add each system to your register and answer a few questions. It stays in your browser.', to: '/register', icon: 'clipboard' },
+    { t: 'Check one system in depth', d: 'Run the classification wizard and keep the result as a link or a Markdown file.', to: '/classify', icon: 'search' },
+    { t: 'Find your law', d: 'Definitions, deadlines, who enforces it and common misreadings, including the 2026 changes to the EU AI Act.', to: '/rules/eu', icon: 'flag' },
+    { t: 'Reuse one control for many laws', d: 'The crosswalk shows where one control, such as human oversight, meets several frameworks at once.', to: '/crosswalk', icon: 'swap' },
+    { t: 'Take the templates', d: 'Intake form, inventory, risk assessment, fundamental-rights impact assessment and more.', to: '/toolkit', icon: 'file' },
   ],
 };
 
 export const OTHERS: Audience[] = [
   {
     id: 'trainers',
+    icon: 'together',
     title: 'You run training',
     lead: 'For trainers, L&D teams, consultants and lecturers. You get simulations people can break and fix, workshop slides with notes, team plans, quizzes for your learning platform and a printable certificate.',
     steps: [
@@ -40,6 +40,7 @@ export const OTHERS: Audience[] = [
   },
   {
     id: 'builders',
+    icon: 'box',
     title: 'You build or buy AI systems',
     lead: 'For product managers, data scientists, engineers and security teams. You get the ways your type of system fails, the controls that work, and the security weaknesses attackers use.',
     steps: [
@@ -51,6 +52,7 @@ export const OTHERS: Audience[] = [
   },
   {
     id: 'learners',
+    icon: 'book',
     title: 'You study or teach AI governance',
     lead: 'For students, researchers and lecturers. You get free, citable material that compares frameworks on the same examples.',
     steps: [
@@ -64,27 +66,6 @@ export const OTHERS: Audience[] = [
 
 /** kept for anything that still imports the full list */
 export const AUDIENCES: Audience[] = [MAIN, ...OTHERS];
-
-/** `states`: ticks read from the register in this browser (main steps only). */
-function Steps({ a, className, states }: { a: Audience; className: string; states?: StepState[] }) {
-  return (
-    <EntryList ordered className={className}>
-      {a.steps.map((s, i) => {
-        const st = states?.[i];
-        return (
-          <Entry
-            key={s.t}
-            reference={i + 1}
-            title={<a href={url(s.to)} className="start-step" onClick={() => { if (s.lens) setLens(s.lens); }}>{s.t}</a>}
-            status={st === 'done' ? <Status tone="now" label="Done" /> : st === 'next' ? <Status tone="next" label="Next step" /> : undefined}
-          >
-            {s.d}
-          </Entry>
-        );
-      })}
-    </EntryList>
-  );
-}
 
 export default function Start() {
   // old links such as /start/#trainers open the matching card
@@ -113,21 +94,30 @@ export default function Start() {
       <section id={MAIN.id} className="start-main" aria-labelledby="start-main-h">
         <h2 id="start-main-h">{MAIN.title}</h2>
         <p className="start-main-lead">{MAIN.lead}</p>
-        <Steps a={MAIN} className="start-steps" states={states} />
+        <MainPath steps={MAIN.steps} states={states} label={MAIN.title} />
       </section>
 
       <section className="start-others" aria-labelledby="start-others-h">
         <h2 id="start-others-h" className="start-others-h">Here for something else?</h2>
-        {OTHERS.map((a) => (
-          <details key={a.id} id={a.id} className="start-other">
-            <summary><span><b>{a.title}</b><span className="muted start-other-lead">{a.lead}</span></span></summary>
-            <Steps a={a} className="start-list" />
-          </details>
-        ))}
+        {OTHERS.map((a) => {
+          // the head shows who the role is for; the rest of the lead sits inside, above the steps
+          const { who, gets } = splitLead(a.lead);
+          return (
+            <details key={a.id} id={a.id} className="start-other">
+              <summary>
+                {a.icon && <span className="start-role-ico" aria-hidden="true"><Icon name={a.icon} size={24} /></span>}
+                <span><b>{a.title}</b><span className="muted start-other-lead">{who}</span></span>
+              </summary>
+              {gets && <p className="start-other-gets">{gets}</p>}
+              <RolePath steps={a.steps} label={a.title} />
+            </details>
+          );
+        })}
       </section>
 
       <p className="start-tour">
-        New to the site? <button className="link-btn" onClick={startTour}>Take the 60-second tour</button> of the examples map.
+        <Icon name="route" size={20} className="start-tour-ico" />
+        <span>New to the site? <button className="link-btn" onClick={startTour}>Take the 60-second tour</button> of the examples map.</span>
       </p>
     </div>
   );

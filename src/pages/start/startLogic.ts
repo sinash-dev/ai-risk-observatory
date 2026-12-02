@@ -23,3 +23,18 @@ export function readStepStates(count = 5): StepState[] {
   try { systems = loadRegister().systems; } catch { /* blocked storage */ }
   return stepStates(doneSteps(systems, count));
 }
+
+/** The state of a step as the Path draws it: `open` is "to do". */
+export function pathStateOf(s: StepState): 'done' | 'next' | 'todo' {
+  return s === 'open' ? 'todo' : s;
+}
+
+/**
+ * Splits a role's lead at its first full stop: who it is for, and what you get. Both halves are the lead's own
+ * sentences, in order; joined with a space they give the lead back. A lead with one sentence has an empty `gets`.
+ */
+export function splitLead(lead: string): { who: string; gets: string } {
+  const m = /^(.+?\.)\s+(?=[A-Z])/.exec(lead);
+  if (!m) return { who: lead, gets: '' };
+  return { who: m[1], gets: lead.slice(m[0].length) };
+}
