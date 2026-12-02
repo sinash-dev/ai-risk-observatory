@@ -22,7 +22,7 @@ export function Entry({ reference, date = false, title, status, as: Heading = 'h
   children?: ReactNode;
 }) {
   return (
-    <li className="ui-entry" id={id}>
+    <li className={reference != null ? "ui-entry" : "ui-entry ui-entry--noref"} id={id}>
       {reference != null && <div className={`ui-entry-ref${date ? ' ui-entry-ref--date' : ''}`}>{reference}</div>}
       <div className="ui-entry-main">
         <Heading className="ui-entry-title">{title}{status != null && <span className="ui-entry-status">{status}</span>}</Heading>
