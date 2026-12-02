@@ -129,7 +129,8 @@ describe('FilterFigures markup', () => {
   const props = { harms: RISKS.map((r) => r.key), jurs: ['Italy', 'Spain'], min: MIN, max: MAX, setHarm: noop, setJur: noop, setRange: noop };
   const html = renderToStaticMarkup(h(FilterFigures, { ...props, filters: open }));
   it('draws every bar as a button named by its label and count', () => {
-    const names = Array.from(html.matchAll(/aria-label="([^"]+, \d+ cases?)"/g)).map((m) => m[1]);
+    // the visible text (count, then label) starts the name and an sr-only word completes it, so no aria-label can disagree with what is shown
+    const names = Array.from(html.replace(/<!-- -->/g, '').matchAll(/<button[^>]*csf-bar[^>]*><span class="csf-bar-n">(\d+)<\/span>.*?<span class="csf-bar-l">([^<]+)<\/span><span class="sr-only"> (cases?)<\/span>/g)).map((m) => `${m[2]}, ${m[1]} ${m[3]}`);
     expect(names).toHaveLength(5 + RISKS.length + 2);
     expect(names).toContain('2020–2025, 40 cases');
     expect(names).toContain('Italy, 1 case');

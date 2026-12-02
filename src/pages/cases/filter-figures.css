@@ -13,7 +13,7 @@
     linear-gradient(to left, var(--line-strong), transparent) 100% 0 / 10px 100% no-repeat scroll; }
 .csf-fig-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .csf-fig-bars { display: flex; min-inline-size: 100%; inline-size: max-content; }
-.csf-bar { flex: 1 0 var(--cs-bw); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 40px auto; justify-items: center; align-items: start; align-content: start; gap: var(--space-1); min-block-size: 44px; padding: var(--space-1) 0; border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--ink2); font-family: var(--sans); font-size: var(--fs-label); line-height: var(--lh-label); text-align: center; }
+.csf-bar { position: relative; flex: 1 0 var(--cs-bw); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 40px auto; justify-items: center; align-items: start; align-content: start; gap: var(--space-1); min-block-size: 44px; padding: var(--space-1) 0; border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--ink2); font-family: var(--sans); font-size: var(--fs-label); line-height: var(--lh-label); text-align: center; }
 .csf-bar:hover { border-color: var(--line-strong); color: var(--ink); }
 .csf-bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .csf-bar.on { border-color: var(--ink); background: var(--wash-2); color: var(--ink); font-weight: 600; }

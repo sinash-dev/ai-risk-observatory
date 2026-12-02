@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties } from 'react';
 import { CASES } from '../../data/cases';
 import { RISK_BY_KEY } from '../../data/risks';
 import type { RiskKey } from '../../data/types';
-import { barSize, bucketCounts, casesWord, harmCounts, jurCounts, yearBuckets, type CaseFilters } from './logic';
+import { barSize, bucketCounts, harmCounts, jurCounts, yearBuckets, type CaseFilters } from './logic';
 import './filter-figures.css';
 
 const BAR_PX = 40;
@@ -17,12 +17,13 @@ function Figure({ title, hint, bars, top, kind }: { title: string; hint: string;
       <div className="csf-fig-scroll scroll-x" tabIndex={0} role="region" aria-label={`${title}, ${hint}`}>
         <div className="csf-fig-bars">
           {bars.map((b) => (
-            <button key={b.key} type="button" className={`csf-bar${b.on ? ' on' : ''}`} aria-pressed={b.on} aria-label={`${b.label}, ${casesWord(b.count)}`} onClick={b.onClick}>
+            <button key={b.key} type="button" className={`csf-bar${b.on ? ' on' : ''}`} aria-pressed={b.on} onClick={b.onClick}>
               <span className="csf-bar-n">{b.count}</span>
               <span className="csf-bar-track" aria-hidden="true">
                 <span className="csf-bar-fill" style={{ blockSize: barSize(b.count, top, BAR_PX), background: b.color }} />
               </span>
               <span className="csf-bar-l">{b.label}</span>
+              <span className="sr-only"> {b.count === 1 ? 'case' : 'cases'}</span>
             </button>
           ))}
         </div>
