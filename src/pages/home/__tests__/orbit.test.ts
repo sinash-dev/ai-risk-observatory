@@ -12,19 +12,36 @@ import { FLAT, apart, clampLabelX, flatLayout, labelBox, placeLabels, type Label
 const item = (id: string, x: number, y: number, d: number, w = 80, h = 16): LabelItem => ({ id, x, y, w, h, d });
 
 describe('placeLabels', () => {
-  it('shows the nearest first and drops a label that would overlap one already shown', () => {
+  it('places the nearest first; a later name that would overlap it moves to its other side, or drops when neither fits', () => {
     const shown = placeLabels([item('far', 100, 100, 9), item('near', 110, 102, 1)], { W: 400, H: 300, max: 5 });
-    expect([...shown]).toEqual(['near']);
+    expect([...shown.entries()]).toEqual([['near', false], ['far', true]]);
+    const tight = placeLabels([item('far', 100, 100, 9), item('near', 110, 102, 1), item('top', 110, 76, 0)], { W: 400, H: 300, max: 5 });
+    expect(tight.has('far')).toBe(false);
   });
   it('always shows the hovered label, even over another', () => {
     const shown = placeLabels([item('a', 100, 100, 1), item('b', 105, 100, 9)], { W: 400, H: 300, max: 5, hover: 'b' });
-    expect(shown.has('b')).toBe(true);
-    expect(shown.has('a')).toBe(false);
+    expect(shown.get('b')).toBe(false);
+    expect(shown.get('a')).toBe(true); // a gives way to the other side
   });
   it('keeps clear of obstacles (the core word, the key, the Pause button) and of the frame edge', () => {
     const core = { x0: 150, x1: 250, y0: 140, y1: 160 };
-    const shown = placeLabels([item('onCore', 200, 145, 1), item('clipped', 395, 50, 2), item('free', 60, 250, 3)], { W: 400, H: 300, max: 5, obstacles: [core] });
-    expect([...shown]).toEqual(['free']);
+    const shown = placeLabels([item('onCore', 200, 130, 1), item('clipped', 395, 50, 2), item('free', 60, 250, 3)], { W: 400, H: 300, max: 5, obstacles: [core] });
+    expect([...shown.entries()]).toEqual([['onCore', true], ['free', false]]); // the name under the core word goes above its node
+    expect(placeLabels([item('boxed', 200, 145, 1)], { W: 400, H: 300, max: 5, obstacles: [core, { x0: 150, x1: 250, y0: 100, y1: 140 }] }).size).toBe(0);
+  });
+  it('hangs a name past its own sphere: below it, or above it in the lower half', () => {
+    expect(labelBox({ x: 100, y: 100, w: 60, h: 16, r: 10 }, 6)).toEqual({ x0: 70, x1: 130, y0: 116, y1: 132 });
+    expect(labelBox({ x: 100, y: 100, w: 60, h: 16, r: 10, above: true }, 6)).toEqual({ x0: 70, x1: 130, y0: 68, y1: 84 });
+  });
+  it('drops a name that would sit on the sphere of another node, but not on its own', () => {
+    const a = { ...item('a', 100, 100, 1), r: 10 };
+    const b = { ...item('b', 100, 130, 2), r: 12 }; // right under a's name
+    const shown = placeLabels([a, b], { W: 400, H: 300, max: 5 });
+    expect(shown.get('a')).toBe(true); // below is taken by b's sphere, so a's name goes above
+    expect(shown.get('b')).toBe(false);
+    const boxed = { ...a, y: 20 }; // no room above either
+    expect(placeLabels([boxed, { ...b, y: 50 }], { W: 400, H: 300, max: 5 }).has('a')).toBe(false);
+    expect(placeLabels([a], { W: 400, H: 300, max: 5 }).has('a')).toBe(true);
   });
   it('shows at most `max` labels besides none overlapping', () => {
     const many = Array.from({ length: 12 }, (_, i) => item(`n${i}`, 40 + (i % 4) * 100, 30 + Math.floor(i / 4) * 80, i));

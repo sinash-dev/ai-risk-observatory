@@ -146,8 +146,9 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
           </mesh>
         )}
       </group>
-      <Html center position={[0, -0.46, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-        <span className={`u-label ${hovered ? 'on' : ''}`} data-node={n.id}>{n.short}</span>
+      <Html center position={[0, 0, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+        {/* hidden until Declutter has moved it beside the node */}
+        <span className={`u-label ${hovered ? 'on' : ''}`} data-node={n.id} style={{ opacity: 0 }}>{n.short}</span>
       </Html>
     </group>
   );
@@ -194,7 +195,7 @@ function Core({ glow, paused }: { glow: THREE.Texture; paused?: boolean }) {
   const s = useRef<THREE.Sprite>(null);
   useFrame(({ clock }) => { if (!paused && s.current) s.current.scale.setScalar(2.4 + Math.sin(clock.elapsedTime * 1.4) * 0.12); });
   return (
-    <group>
+    <group name="core">
       <mesh>
         <sphereGeometry args={[0.35, 32, 24]} />
         <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={0.6} roughness={0.4} />
@@ -255,32 +256,59 @@ function obstacles(canvas: HTMLCanvasElement): Box[] {
     .map((b) => ({ x0: b.left - c.left - 4, x1: b.right - c.left + 4, y0: b.top - c.top - 4, y1: b.bottom - c.top + 4 }));
 }
 
+/** Drawn radius of a node in world units: the rim, or the wire edge of an agent. */
+const nodeRadius = (ring: number) => R * (ring === 3 ? 1.45 : 1.15);
+/** Space between a node's sphere and its name, in pixels. */
+const LABEL_GAP = 6;
+
 /**
- * Keeps labels readable: about eight times a second, measure every name where it is drawn, walk them nearest first,
- * and show at most a few whose box clears the names already shown, the core's word and the Pause button, and
- * stays inside the frame. The hovered name always shows. Only label opacity changes, directly on the DOM, so React does not re-render.
+ * Keeps labels readable: about eight times a second, project every node to the screen with its drawn radius, hang its
+ * name below it (above it in the lower half of the frame, so names point inwards; the other side if that is taken), then
+ * walk them nearest first and show at most a few whose box stays inside the frame and clears the names already shown, every other node's sphere, the
+ * core's word and the Pause button. The hovered name always shows. Only each name's offset and opacity change, directly
+ * on the DOM, so React does not re-render.
  */
-function Declutter({ ids, hover }: { ids: string[]; hover: string | null }) {
+function Declutter({ nodes, hover }: { nodes: UniverseNode[]; hover: string | null }) {
   const { scene, camera, gl } = useThree();
   const last = useRef(-1);
   const v = useMemo(() => new THREE.Vector3(), []);
+  const s = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     if (t - last.current < 0.12) return;
     last.current = t;
     const host = gl.domElement.closest('.universe');
     if (!host) return;
-    const c = gl.domElement.getBoundingClientRect();
+    const W = gl.domElement.clientWidth, H = gl.domElement.clientHeight;
+    const cam = camera as THREE.PerspectiveCamera;
+    const pxPerUnit = (dist: number) => H / (2 * dist * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
+    // the core's height on screen splits the frame into upper and lower halves
+    const core = v.set(0, 0, 0);
+    scene.getObjectByName('core')?.getWorldPosition(core);
+    const coreY = ((1 - core.project(camera).y) / 2) * H;
     const items: (LabelItem & { el: HTMLElement })[] = [];
-    for (const id of ids) {
-      const o = scene.getObjectByName(`node-${id}`);
-      const el = host.querySelector<HTMLElement>(`.u-label[data-node="${id}"]`);
+    for (const n of nodes) {
+      const o = scene.getObjectByName(`node-${n.id}`);
+      const el = host.querySelector<HTMLElement>(`.u-label[data-node="${n.id}"]`);
       if (!o || !el) continue;
-      const b = el.getBoundingClientRect();
-      items.push({ id, el, x: b.left - c.left + b.width / 2, y: b.top - c.top, w: b.width + 8, h: b.height, d: o.getWorldPosition(v).distanceTo(camera.position) });
+      o.getWorldPosition(v);
+      const d = v.distanceTo(camera.position);
+      o.getWorldScale(s);
+      const r = nodeRadius(n.ring) * s.x * pxPerUnit(d);
+      v.project(camera);
+      const x = ((v.x + 1) / 2) * W, y = ((1 - v.y) / 2) * H;
+      const w = el.offsetWidth + 8, h = el.offsetHeight;
+      items.push({ id: n.id, el, x, y, w, h, d, r, above: y > coreY });
     }
-    const shown = placeLabels(items, { W: c.width, H: c.height, hover, max: MAX_LABELS, obstacles: obstacles(gl.domElement), gap: 0 });
-    for (const it of items) it.el.style.opacity = shown.has(it.id) ? '' : '0';
+    const shown = placeLabels(items, { W, H, hover, max: MAX_LABELS, obstacles: obstacles(gl.domElement), gap: LABEL_GAP });
+    for (const it of items) {
+      const above = shown.get(it.id);
+      if (above === undefined) { it.el.style.opacity = '0'; continue; }
+      // the name is drawn centred on the node: move it to its side
+      const off = (it.r ?? 0) + LABEL_GAP + it.h / 2;
+      it.el.style.transform = `translateY(${above ? -off : off}px)`;
+      it.el.style.opacity = '';
+    }
   });
   return null;
 }
@@ -291,8 +319,8 @@ const MAX_POLAR = THREE.MathUtils.degToRad(80);
 
 /**
  * Sets the camera distance from the frame's shape, so the whole outer ring, its dots and the labels under them fit
- * at every turn of the auto-rotation, then centres the drawing vertically (a projection offset, so nothing in the scene
- * moves). Runs when the frame is resized. The fog moves with the camera.
+ * at every turn of the auto-rotation, then centres the drawing as it is seen now, with equal room above and below (a
+ * projection offset, so nothing in the scene moves). Runs when the frame is resized. The fog moves with the camera.
  * On first load (not when motion is paused) the camera eases in once from a little farther out.
  */
 function FitCamera({ paused }: { paused?: boolean }) {
@@ -304,37 +332,45 @@ function FitCamera({ paused }: { paused?: boolean }) {
     if (!W || !H) return;
     const tilt = new THREE.Matrix4().makeRotationX(TILT);
     const RR = RADII[3] + R * 1.5; // outer ring plus a dot and its wire edge
-    const pts: THREE.Vector3[] = [];
+    const pts: THREE.Vector3[] = [], ring: THREE.Vector3[] = [];
     for (let i = 0; i < 48; i++) {
       const a = (i / 48) * Math.PI * 2;
-      for (const y of [-0.75, R * 1.5]) pts.push(new THREE.Vector3(Math.cos(a) * RR, y, Math.sin(a) * RR).applyMatrix4(tilt)); // -0.75 leaves room for a label
+      for (const y of [-R * 1.5, R * 1.5]) pts.push(new THREE.Vector3(Math.cos(a) * RR, y, Math.sin(a) * RR).applyMatrix4(tilt)); // names point inwards, so only the nodes need room
+      ring.push(new THREE.Vector3(Math.cos(a) * RADII[3], 0, Math.sin(a) * RADII[3]).applyMatrix4(tilt)); // the drawn outer ring, to centre on
     }
     const polar = cam.position.angleTo(new THREE.Vector3(0, 1, 0));
     const probe = new THREE.PerspectiveCamera(cam.fov, W / H, cam.near, cam.far);
     const v = new THREE.Vector3();
-    // horizontal extent and vertical range (in screen units, -1..1) over a full turn at distance d
-    const extent = (d: number) => {
-      let x = 0, y0 = Infinity, y1 = -Infinity;
-      for (let k = 0; k < 16; k++) {
-        const az = (k / 16) * Math.PI * 2;
-        probe.position.set(d * Math.sin(polar) * Math.sin(az), d * Math.cos(polar), d * Math.sin(polar) * Math.cos(az));
-        probe.lookAt(0, 0, 0);
-        probe.updateMatrixWorld();
-        for (const p of pts) {
-          v.copy(p).project(probe);
-          x = Math.max(x, Math.abs(v.x)); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
-        }
+    const az0 = Math.atan2(cam.position.x, cam.position.z); // where the turn starts now
+    // horizontal extent and vertical range (in screen units, -1..1) seen from azimuth `az` at distance d
+    const view = (d: number, az: number) => {
+      let x = 0, y0 = Infinity, y1 = -Infinity, r0 = Infinity, r1 = -Infinity;
+      probe.position.set(d * Math.sin(polar) * Math.sin(az), d * Math.cos(polar), d * Math.sin(polar) * Math.cos(az));
+      probe.lookAt(0, 0, 0);
+      probe.updateMatrixWorld();
+      for (const p of pts) {
+        v.copy(p).project(probe);
+        x = Math.max(x, Math.abs(v.x)); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
       }
-      return { x, y0, y1 };
+      for (const p of ring) { v.copy(p).project(probe); r0 = Math.min(r0, v.y); r1 = Math.max(r1, v.y); }
+      return { x, y0, y1, c: (r0 + r1) / 2 };
     };
-    const fits = (d: number) => { const e = extent(d); return e.x <= 0.92 && (e.y1 - e.y0) / 2 <= 0.9; };
+    // centred on what is seen now, and nothing leaves the frame at any point of a full turn
+    const fits = (d: number) => {
+      const c = view(d, az0).c;
+      for (let k = 0; k < 16; k++) {
+        const e = view(d, az0 + (k / 16) * Math.PI * 2);
+        if (e.x > 0.92 || e.y1 - c > 0.9 || c - e.y0 > 0.9) return false;
+      }
+      return true;
+    };
     let lo = 4, hi = 40;
     for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
     const d = hi;
-    const e = extent(d);
+    const e = view(d, az0);
     fit.current.d = d;
     cam.position.setLength(fit.current.done ? d : d * DOLLY_FROM);
-    cam.setViewOffset(W, H, 0, -((e.y0 + e.y1) / 2) * (H / 2), W, H); // centre the drawing vertically
+    cam.setViewOffset(W, H, 0, -e.c * (H / 2), W, H); // equal room above and below the drawn rings
     cam.updateProjectionMatrix();
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = d + 0.5; scene.fog.far = d + 12.5; }
   }, [camera, scene, size.width, size.height]);
@@ -409,7 +445,7 @@ export default function Universe({ nodes, rings, onPick, active, paused }: Unive
       </Parallax>
       <FitCamera paused={paused} />
       <Rig hover={hover?.id ?? null} paused={paused} />
-      <Declutter ids={nodes.map((n) => n.id)} hover={hover?.id ?? null} />
+      <Declutter nodes={nodes} hover={hover?.id ?? null} />
     </Canvas>
   );
 }
