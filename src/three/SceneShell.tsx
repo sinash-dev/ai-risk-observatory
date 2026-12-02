@@ -35,7 +35,7 @@ function useDeferredReady(el: Element | null, now: boolean) {
     let idle = false, near = false;
     const check = () => { if (idle && near) setReady(true); };
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    const id = w.requestIdleCallback ? w.requestIdleCallback(() => { idle = true; check(); }, { timeout: 3000 }) : window.setTimeout(() => { idle = true; check(); }, 1200);
+    const id = w.requestIdleCallback ? w.requestIdleCallback(() => { idle = true; check(); }, { timeout: 1500 }) : window.setTimeout(() => { idle = true; check(); }, 1200);
     let io: IntersectionObserver | null = null;
     if (typeof IntersectionObserver === 'undefined') near = true;
     else {
