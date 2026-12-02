@@ -150,7 +150,8 @@ describe('Timeline markup', () => {
   const html = renderToStaticMarkup(h(Timeline, { shown: CASES, all: CASES, min: MIN, max: MAX, onOpen: () => undefined }));
   it('has one real button per case, named by title, year and family', () => {
     expect((html.match(/<button[^>]*class="tlx-dot/g) ?? []).length).toBe(CASES.length);
-    expect(html).toContain('aria-label="Moffatt v. Air Canada, 2024, Generative AI"');
+    // the name is real text in the button (read by screen readers, found by find-in-page), not only an attribute
+    expect(html.replace(/<!-- -->/g, '')).toContain('<span class="sr-only">Moffatt v. Air Canada, 2024, Generative AI</span>');
     // only the first dot is a tab stop: the arrow keys move between the rest
     expect((html.match(/tabindex="0"/g) ?? []).length).toBe(1);
   });

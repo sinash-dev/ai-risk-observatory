@@ -124,16 +124,14 @@ export default function Cases() {
       </div>
 
       <h2 className="sr-only">Cases ({shown.length})</h2>
-      {view === 'grid' ? (
-        <>
-          <div className="cs-bar"><OpenAll openLabel="Open all summaries" closeLabel="Close all summaries" className="btn btn-sm" /></div>
-          <EntryList className="cs-list" label="Cases">
-            {shown.map((c) => <CaseRow key={c.title} c={c} />)}
-          </EntryList>
-        </>
-      ) : (
-        <Timeline shown={shown} all={CASES} min={MIN} max={MAX} onOpen={openRow} />
-      )}
+      {view === 'timeline' && <Timeline shown={shown} all={CASES} min={MIN} max={MAX} onOpen={openRow} />}
+      {/* the list stays in the page while the timeline shows: it is the text equivalent, and it is what prints */}
+      <div className={view === 'grid' ? undefined : 'cs-off'}>
+        <div className="cs-bar"><OpenAll openLabel="Open all summaries" closeLabel="Close all summaries" className="btn btn-sm" /></div>
+        <EntryList className="cs-list" label="Cases">
+          {shown.map((c) => <CaseRow key={c.title} c={c} />)}
+        </EntryList>
+      </div>
       {shown.length === 0 && <p className="muted" style={{ marginTop: 20 }}>No cases match these filters. <button className="based-btn" onClick={reset}>Clear filters</button></p>}
 
       <section className="section">

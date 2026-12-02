@@ -25,7 +25,6 @@
   .cs-page .years legend { float: none; line-height: var(--lh-label); }
 }
 
-/* the count, Clear filters and the view switch stay in reach while the bars above are used */
-@media (min-width: 860px) {
-  .cs-page .filters-foot { position: sticky; inset-block-end: 0; z-index: 3; margin-block-start: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid var(--line); background: var(--paper); }
-}
+/* the list stays mounted under the timeline (its text equivalent) and is what prints */
+.cs-off { display: none; }
+@media print { .cs-off { display: block; } }

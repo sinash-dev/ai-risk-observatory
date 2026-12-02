@@ -44,8 +44,8 @@ export function Timeline({ shown, all, min, max, onOpen }: { shown: Case[]; all:
       caption="One dot is one case. Colour shows the AI family. Time runs left to right, earliest first."
     >
       <FamilyKey className="tlx-key" />
-      <div className="tlx-scroll scroll-x" role="region" aria-label="Cases by year, scrolls sideways">
-        <ol className="tlx-plot" style={{ '--rows': rows, '--years': cols.length } as CSSProperties}>
+      <div className="tlx-scroll scroll-x">
+        <ol className="tlx-plot" aria-label="Cases by year" style={{ '--rows': rows, '--years': cols.length } as CSSProperties}>
           {cols.map(({ year, items }) => (
             <li key={year} className={`tlx-year${items.length ? '' : ' is-empty'}`} aria-hidden={items.length ? undefined : true}>
               <span className="tlx-yr">{year}</span>
@@ -60,14 +60,14 @@ export function Timeline({ shown, all, min, max, onOpen }: { shown: Case[]; all:
                         type="button"
                         className={`tlx-dot${shownCard === c ? ' on' : ''}`}
                         tabIndex={tab === c.title ? 0 : -1}
-                        aria-label={`${c.title}, ${c.year}, ${fam.label}`}
-                        onPointerDown={(e) => { how.current = e.pointerType; wasShown.current = shownCard === c; }}
+                                                onPointerDown={(e) => { how.current = e.pointerType; wasShown.current = shownCard === c; }}
                         onPointerEnter={(e) => { if (e.pointerType === 'mouse') setCard(c); }}
                         onFocus={() => { setCard(c); setCur(c.title); }}
                         onKeyDown={(e) => onKey(e, i)}
                         onClick={() => { if (how.current === 'touch' && !wasShown.current) { setCard(c); return; } onOpen(c); }}
                       >
-                        <span className="tlx-pip" style={{ background: fam.color }} />
+                        <span className="sr-only">{c.title}, {c.year}, {fam.label}</span>
+                        <span className="tlx-pip" style={{ background: fam.color }} aria-hidden="true" />
                       </button>
                     </li>
                   );

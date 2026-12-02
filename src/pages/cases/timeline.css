@@ -3,8 +3,12 @@
 .tlx { --pitch: 28px; margin-block-end: var(--space-5); }
 @media (pointer: coarse) { .tlx { --pitch: 44px; } }
 .tlx-key { margin-block-end: var(--space-4); }
-.tlx-scroll { direction: ltr; overflow-x: auto; overscroll-behavior-x: contain; }
-.tlx-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tlx-scroll { direction: ltr; overflow-x: auto; overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--stage-void) 30%, transparent) 0 0 / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--stage-void) 30%, transparent) 100% 0 / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--ink2), transparent) 0 0 / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--ink2), transparent) 100% 0 / 10px 100% no-repeat scroll; }
 .tlx-plot { direction: ltr; list-style: none; margin: 0; padding: 0; display: block; }
 .tlx-year { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; min-block-size: 28px; border-block-end: 1px solid var(--stage-grid); }
 .tlx-year.is-empty { min-block-size: 24px; }
@@ -12,7 +16,7 @@
 .tlx-year.is-empty .tlx-yr { color: var(--muted); }
 .tlx-dots { list-style: none; margin: 0; padding: 0; padding-inline-start: var(--space-2); display: flex; flex-wrap: wrap; }
 .tlx-dots > li { inline-size: 44px; }
-.tlx-dot { display: grid; place-items: center; inline-size: 100%; block-size: 44px; padding: 0; border: 0; background: none; border-radius: var(--radius-control); }
+.tlx-dot { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 44px; padding: 0; border: 0; background: none; border-radius: var(--radius-control); }
 .tlx-pip { display: block; inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: 0 0 0 1px var(--stage-void); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .tlx-dot:hover .tlx-pip, .tlx-dot.on .tlx-pip { box-shadow: 0 0 0 2px var(--stage-void), 0 0 0 4px var(--ink); }
 .tlx-dot:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -38,7 +42,7 @@
 /* from 860 px: the years run across, the dots stack down from the axis */
 @media (min-width: 860px) {
   .tlx-scroll { padding-block-end: var(--space-2); }
-  .tlx-plot { display: grid; grid-template-columns: repeat(var(--years), minmax(40px, 1fr)); }
+  .tlx-plot { display: grid; grid-template-columns: repeat(var(--years), minmax(44px, 1fr)); }
   .tlx-year { display: flex; flex-direction: column; align-items: stretch; border-block-end: 0; border-inline-start: 1px solid var(--stage-grid); }
   .tlx-year:nth-child(5n+1) { border-inline-start-color: var(--line-strong); }
   .tlx-year.is-empty { min-block-size: 0; }
@@ -53,4 +57,4 @@
   .tlx-pip { forced-color-adjust: none; border: 2px solid CanvasText; }
   .tlx-yr { border-color: CanvasText; }
 }
-@media print { .tlx-card { display: none; } }
+@media print { .tlx { display: none; } }
