@@ -99,6 +99,18 @@ describe('Path', () => {
   });
 });
 
+describe('Path sequence', () => {
+  const steps = [{ id: 'a', label: 'Send inputs' }, { id: 'b', label: 'Matching' }, { id: 'c', label: 'Report', who: 'us' as const }];
+  it('numbers the steps and never calls one done, next or to do', () => {
+    const out = html(h(Path, { nodes: steps, label: 'How it works', variant: 'sequence' }));
+    const t2 = text(out);
+    expect(out).toContain('pth--seq');
+    expect(out.match(/class="pth-num">/g)).toHaveLength(3);
+    expect(t2).not.toMatch(/Done|Next step|To do/);
+    expect(t2).toContain('Us');
+  });
+});
+
 describe('ReviewLadder', () => {
   it('lists the three levels in order, each with its words', () => {
     const t = text(html(h(ReviewLadder, {})));

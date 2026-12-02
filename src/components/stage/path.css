@@ -15,6 +15,13 @@
 .pth-li:last-child::before { display: none; }
 .pth-li--done::before { border-inline-start-style: solid; border-inline-start-color: var(--accent); }
 
+/* sequence: numbered markers, plain line, nothing is "done" */
+.pth-num { font-family: var(--mono); font-size: var(--fs-meta); line-height: 1; font-weight: 600; color: var(--ink); }
+.pth--seq .pth-li .pth-mark { border-color: var(--accent); background: var(--paper); color: var(--ink); }
+.pth--seq .pth-li::before { border-inline-start-style: solid; border-inline-start-color: var(--line-strong); }
+.pth--seq .pth-li .pth-label { color: var(--ink); font-weight: 600; }
+@media (min-width: 860px) { .pth--seq.pth--h .pth-li::before { border-block-start-style: solid; border-block-start-color: var(--line-strong); } }
+
 .pth-body { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; padding-block-start: 3px; }
 .pth-label { font-size: var(--fs-copy); line-height: var(--lh-copy); font-weight: 600; color: var(--ink); overflow-wrap: break-word; }
 .pth-li--todo .pth-label { color: var(--ink2); font-weight: 500; }

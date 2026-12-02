@@ -44,6 +44,7 @@ function Demo() {
       </div>
       <section><h2>Path, vertical</h2><Path nodes={NODES} label="Your first steps" /></section>
       <section><h2>Path, horizontal (from 860 px)</h2><Path nodes={NODES} label="Your first steps" orientation="horizontal" /></section>
+      <section><h2>Path, sequence (a process, not progress)</h2><Path variant="sequence" orientation="horizontal" label="How it works" nodes={NODES.map(({ state: _s, ...n }) => n)} /></section>
       <section><h2>Review ladder</h2><ReviewLadder current="human_reviewed" /></section>
       <section><h2>Date rail</h2><DateRail marks={MARKS} today="2026-12-02" label="Dates" caption="Time runs from left to right." /></section>
       <section>
