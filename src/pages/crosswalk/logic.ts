@@ -46,3 +46,42 @@ export function hiddenSummary(cells: Record<string, XCell>, hidden: readonly { i
   if (!hidden.length) return '';
   return `Also, not shown as columns: ${hidden.map((f) => `${f.short}: ${cells[f.id] ? cellText(cells[f.id]) : 'no mapping'}`).join('. ')}.`;
 }
+
+/** The two looks of the crosswalk. The table is the default; the heat view is the same table, coloured by strength. */
+export type XwView = 'table' | 'heat';
+export const XW_VIEWS: readonly { id: XwView; label: string }[] = [{ id: 'table', label: 'Table' }, { id: 'heat', label: 'Heat' }];
+
+/** The word beside each strength mark in the heat view: filled for 3, half for 2, empty ring for 1, a dash for none. */
+export const HEAT_SHAPE = ['dash', 'ring', 'half', 'full'] as const;
+
+/**
+ * Where an arrow key moves between cells of the heat view. `grid[r][c]` is true where the cell holds a button.
+ * Left and right follow the reading direction (`rtl` swaps them), and skip cells without a button. Null when the key
+ * does nothing. Home and End go to the first and last button of the row; with ctrl, of the whole grid.
+ */
+export function stepCell(key: string, grid: readonly (readonly boolean[])[], r: number, c: number, ctrl = false, rtl = false): [number, number] | null {
+  const right = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const left = rtl ? 'ArrowRight' : 'ArrowLeft';
+  const row = grid[r] ?? [];
+  const along = (from: number, d: 1 | -1): number => { for (let i = from + d; i >= 0 && i < row.length; i += d) if (row[i]) return i; return -1; };
+  const across = (d: 1 | -1): [number, number] | null => { for (let i = r + d; i >= 0 && i < grid.length; i += d) if (grid[i]?.[c]) return [i, c]; return null; };
+  switch (key) {
+    case right: { const i = along(c, 1); return i < 0 ? null : [r, i]; }
+    case left: { const i = along(c, -1); return i < 0 ? null : [r, i]; }
+    case 'ArrowDown': return across(1);
+    case 'ArrowUp': return across(-1);
+    case 'Home': case 'End': {
+      const end = key === 'End';
+      if (ctrl) {
+        for (let i = end ? grid.length - 1 : 0; i >= 0 && i < grid.length; i += end ? -1 : 1) {
+          const j = end ? grid[i].lastIndexOf(true) : grid[i].indexOf(true);
+          if (j >= 0) return [i, j];
+        }
+        return null;
+      }
+      const j = end ? row.lastIndexOf(true) : row.indexOf(true);
+      return j < 0 ? null : [r, j];
+    }
+    default: return null;
+  }
+}

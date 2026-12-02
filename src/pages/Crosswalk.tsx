@@ -1,6 +1,6 @@
 import { themed } from '../data/palette';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ReviewBadge } from '../components/ReviewBadge';
 import { SHOW_DRAFT_LABELS } from '../lib/draftLabels';
@@ -10,7 +10,7 @@ import { FW_INSTRUMENTS, controls, graphMeta, instruments, mappingsFor, obligati
 import { SITE_MARK, STRENGTH_LABEL, buildCrosswalk, cellSummary, cellText, crosswalkCsv, filterGroups, refsByInstrument, type XCell, type XRow } from '../lib/crosswalkGraph';
 import { url } from '../lib/util';
 import { exportFile, textBlob } from '../lib/exportFile';
-import { hiddenSummary, initialShown, readShowAll, showAllLabel, writeShowAll } from './crosswalk/logic';
+import { XW_VIEWS, hiddenSummary, initialShown, readShowAll, showAllLabel, stepCell, writeShowAll, type XwView } from './crosswalk/logic';
 import './crosswalk/crosswalk.css';
 
 // strength 1 to 3 as an ordinal Persian blue ramp; the number in each cell carries the meaning too
@@ -34,6 +34,12 @@ export default function Crosswalk() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [pop, setPop] = useState<{ r: XRow; f: FwId } | null>(null);
+  // the look of the table is a choice for this visit only: nothing is stored
+  const [view, setView] = useState<XwView>('table');
+  const heat = view === 'heat';
+  const [hot, setHot] = useState<{ r: XRow; f: FwId } | null>(null);
+  const openCell = useCallback((r: XRow, f: FwId) => setPop({ r, f }), []);
+  const hotCell = useCallback((r: XRow, f: FwId) => setHot({ r, f }), []);
   const groups = filterGroups(model.groups, q, cat);
   const hiddenFws = FRAMEWORKS.filter((f) => !shown.includes(f.id));
   const coreCount = initialShown(allIds, false).length;
@@ -86,18 +92,29 @@ export default function Crosswalk() {
           })}
         </div>
         <button type="button" className="btn btn-sm" aria-pressed={showingAll} onClick={toggleAll}>{showAllLabel(allIds.length, showingAll, coreCount)}</button>
+        <div className="xw-view" role="radiogroup" aria-labelledby="xw-view-l">
+          <span id="xw-view-l" className="xw-view-l">View</span>
+          <span className="xw-segs">
+            {XW_VIEWS.map((v) => (
+              <label key={v.id} className="xw-seg"><input type="radio" name="xw-view" value={v.id} checked={view === v.id} onChange={() => setView(v.id)} /><span>{v.label}</span></label>
+            ))}
+          </span>
+        </div>
         <button className="btn btn-sm" onClick={download}>Download CSV</button>
       </div>
 
       <ul className="xw-legend" aria-label="Strength of mapping">
         {[3, 2, 1, 0].map((n) => (
-          <li key={n}><span className="xw-lvl" style={n ? { borderColor: DOT[n] } : undefined}>{n}</span> {STRENGTH_LABEL[n]}</li>
+          <li key={n}>{heat
+            ? <span className="xw-sw" data-s={n}><span className="xw-hm" data-s={n} aria-hidden="true" />{n}</span>
+            : <span className="xw-lvl" style={n ? { borderColor: DOT[n] } : undefined}>{n}</span>} {STRENGTH_LABEL[n]}</li>
         ))}
         <li><span className="xw-tag">{SITE_MARK}</span> Checked by hand on this site, not from the graph. No strength shown.</li>
       </ul>
 
-      <div className="xw-wrap" tabIndex={0} role="region" aria-label="Crosswalk table, scrolls sideways">
-        <table className="xw" style={{ '--xw-cols': shown.length } as CSSProperties}>
+      {heat && <p className="xw-read" aria-hidden="true">{hot ? <HotReadout row={hot.r} fw={hot.f} /> : 'Select a cell for its clauses and details.'}</p>}
+      <div className="xw-wrap" tabIndex={0} role="region" aria-label={heat ? 'Crosswalk heat view, scrolls sideways' : 'Crosswalk table, scrolls sideways'} data-view={view}>
+        <table className="xw" data-view={view} style={{ '--xw-cols': shown.length } as CSSProperties} onKeyDown={heat ? heatKeys : undefined}>
           <caption className="xw-cap">Governance controls (rows) by framework (columns). Each cell gives clause references and a strength from 0 to 3.</caption>
           <thead>
             <tr><th scope="col" className="xw-corner">Control</th>{FRAMEWORKS.map((f) => <th key={f.id} scope="col" className={shown.includes(f.id) ? undefined : 'xw-off'}><a href={url(`/rules/${f.id}`)}>{f.short}</a></th>)}</tr>
@@ -114,7 +131,7 @@ export default function Crosswalk() {
                     {hiddenFws.length > 0 && <span className="sr-only">{hiddenSummary(r.cells, hiddenFws)}</span>}
                   </th>
                   {FRAMEWORKS.map((f) => (shown.includes(f.id)
-                    ? <Td key={f.id} row={r} fw={f.id} short={f.short} onOpen={() => setPop({ r, f: f.id })} />
+                    ? <Td key={f.id} row={r} fw={f.id} short={f.short} onOpen={openCell} onHot={heat ? hotCell : undefined} />
                     : <td key={f.id} className="xw-off"><span className="xw-ref">{cellText(r.cells[f.id])}</span></td>))}
                 </tr>
               ))}
@@ -162,13 +179,36 @@ export default function Crosswalk() {
   );
 }
 
-function Td({ row, fw, short, onOpen }: { row: XRow; fw: FwId; short: string; onOpen: () => void }) {
+/** Arrow keys move between the cell buttons of the heat view; Tab still visits every cell, as in the table. */
+function heatKeys(e: ReactKeyboardEvent<HTMLTableElement>) {
+  const btn = (e.target as HTMLElement).closest('button.xw-cell');
+  const td = btn?.closest('td');
+  const tr = td?.closest('tr');
+  if (!btn || !td || !tr) return;
+  const trs = [...e.currentTarget.querySelectorAll<HTMLTableRowElement>('tbody tr')].filter((r) => r.querySelector('td'));
+  const grid = trs.map((r) => [...r.cells].map((c) => !!c.querySelector('button.xw-cell')));
+  const to = stepCell(e.key, grid, trs.indexOf(tr as HTMLTableRowElement), (td as HTMLTableCellElement).cellIndex, e.ctrlKey || e.metaKey, getComputedStyle(e.currentTarget).direction === 'rtl');
+  if (!to) return;
+  e.preventDefault();
+  trs[to[0]].cells[to[1]].querySelector<HTMLButtonElement>('button.xw-cell')?.focus();
+}
+
+/** The line above the heat view: which cell the pointer or keyboard is on, in words. */
+function HotReadout({ row, fw }: { row: XRow; fw: FwId }) {
+  const x = row.cells[fw];
+  const word = !x ? 'No mapping' : x.kind === 'graph' ? STRENGTH_LABEL[x.strength] : 'Checked by hand on this site';
+  return <><b>{row.name}</b> under <b>{FW_BY_ID[fw].short}</b>: {word}.{x && <> <span className="xw-read-ref">{cellSummary(x)}</span></>}</>;
+}
+
+const Td = memo(function Td({ row, fw, short, onOpen, onHot }: { row: XRow; fw: FwId; short: string; onOpen: (r: XRow, f: FwId) => void; onHot?: (r: XRow, f: FwId) => void }) {
   const x = row.cells[fw];
   if (!x) return <td><span className="xw-none" role="img" aria-label={`${row.name} under ${short}: no mapping`}>—</span></td>;
   // The accessible name starts with the visible text (WCAG 2.5.3); context goes in sr-only text.
   return (
     <td>
-      <button className="xw-cell" onClick={onOpen}>
+      <button className="xw-cell" data-s={x.kind === 'graph' ? x.strength : undefined} onClick={() => onOpen(row, fw)}
+        onFocus={onHot && (() => onHot(row, fw))} onPointerEnter={onHot && ((e) => { if (e.pointerType === 'mouse') onHot(row, fw); })}>
+        {x.kind === 'graph' && <span className="xw-hm" data-s={x.strength} aria-hidden="true" />}
         {x.kind === 'graph'
           ? <span className="xw-lvl" style={{ borderColor: DOT[x.strength] }} aria-hidden>{x.strength}</span>
           : <span className="xw-tag" aria-hidden>{SITE_MARK}</span>}
@@ -177,4 +217,4 @@ function Td({ row, fw, short, onOpen }: { row: XRow; fw: FwId; short: string; on
       </button>
     </td>
   );
-}
+});
