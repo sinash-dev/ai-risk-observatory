@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Breadcrumbs } from '../components/Nav';
 import { copyText, toast } from '../components/Toast';
-import { QUIZZES, QUIZ_BY_ID } from '../data/quizzes';
-import { TRACKS, TRACK_BY_ID, TRACK_KEY, loadTrackProgress } from '../data/tracks';
+import { QUIZ_BY_ID } from '../data/quizzes';
+import { TRACK_BY_ID, TRACK_KEY, loadTrackProgress } from '../data/tracks';
 import { passed, useQuizResults } from '../lib/quizStore';
 import { EMPTY_PLAN, RECORD_NOTE, buildRecord, decodePlan, encodePlan, loadTeam, mergeRecords, parseRecord, planId, progressOfRecord, saveTeam, teamCsv, teamMarkdown, type LearnerRecord, type TeamPlan } from '../lib/team';
 import { track } from '../lib/track';
@@ -13,9 +13,15 @@ import { PremiumSlot } from '../components/Premium';
 import { Tabs } from '../components/ui/Tabs';
 import '../components/ui/tools.css';
 import { Icon } from '../components/companies/icons';
+import { Path } from '../components/stage';
+import { GhostGrid, HeatGrid } from './team/HeatGrid';
+import { ProgressRings, TeamTrackPath } from './team/LearnerParts';
+import { PlanSummary, QuizTiles, TrackTiles } from './team/PlanPickers';
+import { planMinutes } from './team/teamLogic';
+import './team/team.css';
 
 const stamp = () => new Date().toISOString().slice(0, 10);
-const minutes = (p: TeamPlan) => p.tracks.reduce((a, id) => a + TRACK_BY_ID[id].steps.reduce((b, s) => b + s.min, 0), 0) + p.quizzes.length * 4;
+const minutes = (p: TeamPlan) => planMinutes(p);
 
 /* ---------- manager: build a plan ---------- */
 function PlanBuilder() {
@@ -35,27 +41,14 @@ function PlanBuilder() {
       <fieldset className="team-pick">
         <legend>Learning tracks</legend>
         <p className="small muted">Pick the routes that match people's jobs. Each one is a set of short, hands-on steps that ends with a quiz.</p>
-        <div className="opts team-opts">
-          {TRACKS.map((t) => (
-            <label key={t.id} className={`opt ${p.tracks.includes(t.id) ? 'on' : ''}`}>
-              <input type="checkbox" checked={p.tracks.includes(t.id)} onChange={() => toggle('tracks', t.id)} />
-              <span><b>{t.title}</b><span className="muted small" style={{ display: 'block' }}>{t.who} About {t.steps.reduce((a, s) => a + s.min, 0)} minutes.</span></span>
-            </label>
-          ))}
-        </div>
+        <TrackTiles picked={p.tracks} toggle={(id) => toggle('tracks', id)} />
       </fieldset>
       <fieldset className="team-pick">
         <legend>Quizzes</legend>
         <p className="small muted">Five scenario questions each, with an explanation for every answer. A score of 80% counts as passed.</p>
-        <div className="team-quiz-grid">
-          {QUIZZES.map((q) => (
-            <label key={q.id} className={`check ${p.quizzes.includes(q.id) ? 'on-q' : ''}`}>
-              <input type="checkbox" checked={p.quizzes.includes(q.id)} onChange={() => toggle('quizzes', q.id)} />
-              <span>{q.title}</span>
-            </label>
-          ))}
-        </div>
+        <QuizTiles picked={p.quizzes} toggle={(id) => toggle('quizzes', id)} />
       </fieldset>
+      <PlanSummary tracks={p.tracks} quizzes={p.quizzes} />
       <div className="card card-pad team-share">
         <div className="label">Your team link</div>
         {ready ? (
@@ -103,6 +96,8 @@ function TeamRecord() {
         <button className="btn" disabled={!records.length} onClick={() => { if (confirm('Remove all records from this browser? Export them first if you need them.')) setRecords([]); }}>Clear</button>
         <input ref={fileRef} type="file" accept="application/json,.json" multiple hidden onChange={(e) => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = ''; }} />
       </div>
+      {records.length === 0 && <div className="team-empty"><GhostGrid /><p className="small muted">No records yet.</p></div>}
+      {records.length > 0 && <HeatGrid records={records} />}
       {records.length > 0 && (
         <div className="card reg-list" role="region" aria-label="Team record">
           <table className="ex-table" style={{ minWidth: 640 }}>
@@ -147,7 +142,7 @@ function Learner({ plan }: { plan: TeamPlan }) {
         <div className="label">Your plan{plan.team ? ` · ${plan.team}` : ''}{plan.org ? ` · ${plan.org}` : ''}</div>
         {plan.note && <p className="team-note">{plan.note}</p>}
         <p className="small muted">About {minutes(plan)} minutes{plan.due ? `, to finish by ${plan.due}` : ''}. Your progress is saved in this browser as you go, so you can stop and come back on the same device.</p>
-        <p className="small">{pr.stepsTotal > 0 && <><b>{pr.steps} of {pr.stepsTotal}</b> steps done</>}{pr.stepsTotal > 0 && pr.quizzes > 0 && ' · '}{pr.quizzes > 0 && <><b>{pr.passed} of {pr.quizzes}</b> quizzes passed</>}</p>
+        <ProgressRings steps={pr.steps} stepsTotal={pr.stepsTotal} passed={pr.passed} quizzes={pr.quizzes} />
       </div>
 
       <section className="team-sec" aria-labelledby="how-h">
@@ -165,14 +160,7 @@ function Learner({ plan }: { plan: TeamPlan }) {
         <section key={id} className="team-sec" aria-labelledby={`t-${id}`}>
           <h2 id={`t-${id}`}>{t.title} <span className="tag">{d.length}/{t.steps.length}</span></h2>
           <div className="track-goals"><span className="label">By the end you will be able to</span><ul>{t.goals.map((g) => <li key={g}>{g}</li>)}</ul></div>
-          <ol className="team-steps">
-            {t.steps.map((s, i) => (
-              <li key={i} className={d.includes(i) ? 'on' : ''}>
-                <label className="step-check"><input type="checkbox" checked={d.includes(i)} onChange={() => toggle(id, i)} /><span className="sr-only">Mark step {i + 1} of {t.title} as done</span></label>
-                <div><a href={url(s.to)} target="_blank" rel="noopener"><b>{i + 1}. {s.t}</b></a><span className="muted small"> · {s.min} min · opens in a new tab</span></div>
-              </li>
-            ))}
-          </ol>
+          <TeamTrackPath tr={t} ticked={d} toggle={(i) => toggle(id, i)} />
         </section>
       ); })}
 
@@ -221,6 +209,11 @@ export default function Team({ query }: PageProps) {
         ) : (
           <>
             <p className="lead">Set up AI literacy training for a team in a few minutes. Choose tracks and quizzes, send one link, and collect a record of who completed what.</p>
+            <Path variant="sequence" orientation="horizontal" label="How it works" className="team-intro-path" nodes={[
+              { id: 'choose', label: 'Choose tracks and quizzes' },
+              { id: 'send', label: 'Send one link' },
+              { id: 'collect', label: 'Collect a record of who completed what' },
+            ]} />
             <p className="small muted">Under EU AI Act Art. 4, providers and deployers must take measures to support their staff's AI literacy. The Commission's Q&A says there is no need for a certificate, that the law does not oblige you to measure your staff's knowledge, and that you can keep an internal record of training. Since the 2026 Omnibus, no particular level of literacy is required. <a href="https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers" target="_blank" rel="noopener noreferrer">Read the Q&A<Icon name="external" size={16} className="ico-end" /></a></p>
           </>
         )}
