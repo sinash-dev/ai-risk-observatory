@@ -47,6 +47,7 @@
   .fp-assessment-rows th, .fp-assessment-rows td { border: 0; padding: var(--space-1) 0; }
   .fp-assessment-rows td { display: grid; grid-template-columns: minmax(84px, 30%) minmax(0, 1fr); column-gap: var(--space-3); }
   .fp-assessment-rows td::before { content: attr(data-label); font-size: var(--fs-label); font-weight: 600; color: var(--muted); }
+  .fp-assessment-rows td > * { grid-column: 2; justify-self: start; }
   .fp-assessment-rows .fp-assessment-nowrap { white-space: normal; }
 }
 
