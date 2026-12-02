@@ -4,6 +4,8 @@ import { CASES } from '../data/cases';
 import { LAB_BY_ID } from '../data/labs';
 import { SECTORS, SECTOR_BY_ID, type Sector } from '../data/sectors';
 import { SectorMatrix } from './sectors/Matrix';
+import { SectorMarks } from './sectors/Strip';
+import { Path } from '../components/stage/Path';
 import { TEMPLATE_BY_FILE } from '../data/templates';
 import { BASE, url } from '../lib/util';
 import type { PageProps } from './registry';
@@ -26,6 +28,7 @@ function Index() {
           <motion.a key={s.id} href={url(`/sectors/${s.id}`)} className="card card-pad lift sec-card" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.06 }}>
             <h2 style={{ fontSize: 'var(--fs-h2)' }}>{s.name}</h2>
             <p className="muted small">{s.intro}</p>
+            <SectorMarks sector={s} compact label={`EU AI Act rules for ${s.name} at a glance`} />
             <span className="small accent">Open the guide<Icon name="arrow" size={16} className="ico-end" /></span>
           </motion.a>
         ))}
@@ -43,6 +46,7 @@ function Guide({ s }: { s: Sector }) {
         <h1>{s.name}</h1>
         <p className="lead">{s.intro}</p>
         <p className="small muted">Typical uses: {s.uses.join('; ')}.</p>
+        <div className="sx-page-row"><SectorMarks sector={s} label={`EU AI Act rules for ${s.name} at a glance`} /></div>
       </div>
 
       <section className="section sec-sec" aria-labelledby="sec-eu">
@@ -58,7 +62,7 @@ function Guide({ s }: { s: Sector }) {
 
       <section className="section sec-sec" aria-labelledby="sec-first">
         <h2 id="sec-first">Where to start</h2>
-        <ol className="sec-steps">{s.steps.map((t) => <li key={t}>{t}</li>)}</ol>
+        <Path className="sec-path" variant="sequence" label="Where to start" nodes={s.steps.map((t, i) => ({ id: `step-${i}`, label: t }))} />
         <p className="small">Add your systems to <a href={url('/register')}>My AI register</a> to see which of these rules apply to each one.</p>
       </section>
 
