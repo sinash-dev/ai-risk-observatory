@@ -8,7 +8,7 @@ import { WorldLanes } from './WorldLanes';
 import { byYear, worldEvents, worldLanes } from './worldTimelineModel';
 import './timeline.css';
 
-export function WorldTimeline({ now }: { now?: Date } = {}) {
+export function WorldTimeline({ now }: { now?: Date }) {
   const [filter, setFilter] = useState<FwId | 'all'>('all');
   const clock = useMemo(() => now ?? new Date(), [now]);
   const events = useMemo(() => worldEvents(FRAMEWORKS, filter, clock), [filter, clock]);
