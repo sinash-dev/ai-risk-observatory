@@ -5,6 +5,7 @@ import { STEPS } from '../../data/companies/trustKit';
 import { SHOW_DRAFT_LABELS } from '../../lib/draftLabels';
 import { HOW_ITEMS } from '../../data/companies/hub';
 import { instrumentsLite, liteMeta } from '../../lib/graphLite';
+import { ReviewLadder } from '../stage';
 import { GraphMissingNote, DraftBadge } from './Notes';
 import { OfferSection } from './OfferPage';
 import { RichText } from './RichText';
@@ -48,8 +49,13 @@ export function HowWeKnowEntries({ facts }: { facts?: GraphFacts }) {
     <EntryList label="How we know" className="hwk-list">
       <Entry title="Source"><RichText text={bodyOf('sources')} /></Entry>
       <Entry title="Review" status={SHOW_DRAFT_LABELS ? <DraftBadge /> : undefined}>
-        {MOSTLY_DRAFT && <p className="hwk-draft">{MOSTLY_DRAFT}</p>}
-        <RichText text={bodyOf('review')} />
+        <div className="hwk-review">
+          <div className="hwk-review-text">
+            {MOSTLY_DRAFT && <p className="hwk-draft">{MOSTLY_DRAFT}</p>}
+            <RichText text={bodyOf('review')} />
+          </div>
+          <ReviewLadder className="hwk-ladder" />
+        </div>
       </Entry>
       <Entry title="Version">
         {line == null ? <GraphMissingNote /> : (

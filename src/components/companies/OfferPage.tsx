@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Breadcrumbs, Toc } from '../Nav';
 import './offer.css';
+import './wide.css';
 import { RichText } from './RichText';
 import type { Rich, TocItem } from './types';
 
