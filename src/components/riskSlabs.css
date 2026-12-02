@@ -15,7 +15,7 @@
 
 /* the tilt: from 860 px, on screen, with colours of the page (not in forced colours) */
 @media screen and (min-width: 860px) and (not (forced-colors: active)) {
-  .rs-stage { perspective: 1400px; perspective-origin: 50% 0; padding-block: var(--space-7) var(--space-6); padding-inline: var(--space-6); overflow: clip; }
+  .rs-stage { perspective: 1400px; perspective-origin: 50% 0; padding-block: calc(var(--space-7) + var(--space-5)) var(--space-6); padding-inline: var(--space-6); overflow-x: clip; overflow-y: visible; }
   .rs-stack { transform-style: preserve-3d; transform: rotateX(34deg) rotateZ(-7deg); transform-origin: 50% 0; gap: var(--space-2); max-inline-size: 500px; margin-inline: auto; }
   html[dir='rtl'] .rs-stack { transform: rotateX(34deg) rotateZ(7deg); }
   .rs-li { transform-style: preserve-3d; transform: translateZ(calc((3 - var(--i)) * 22px)); }
