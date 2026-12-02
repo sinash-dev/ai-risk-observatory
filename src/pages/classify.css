@@ -34,9 +34,9 @@
 
 /* ---------- "About this check": a visible box and arrow, so it reads as something to open ---------- */
 .q-about summary { box-sizing: border-box; inline-size: fit-content; max-inline-size: 100%; gap: var(--space-3); padding-inline: var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); }
-.q-about summary::after { content: ''; flex: none; inline-size: 8px; block-size: 8px; margin-block-end: 3px; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(45deg); }
+.q-about summary::after { content: ''; flex: none; inline-size: 12px; block-size: 8px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .q-about[open] > summary { margin-block-end: var(--space-2); }
-.q-about[open] > summary::after { margin-block-end: 0; margin-block-start: 3px; transform: rotate(225deg); }
+.q-about[open] > summary::after { transform: rotate(180deg); }
 .q-about summary:hover { border-color: var(--ink); }
 .q-about summary::-webkit-details-marker { display: none; }
 @media (forced-colors: active) { .q-about summary { border-color: CanvasText; } }
