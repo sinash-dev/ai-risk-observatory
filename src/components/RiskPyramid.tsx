@@ -5,11 +5,10 @@
  * pyramid, the tabs, the bar and the cards it replaces are gone.
  */
 import type { ReactNode } from 'react';
-import { EU_TIERS, TIER_BY_KEY, tierStatus, type EuTier, type TierKey } from '../data/euTiers';
-import { fmtDate } from '../data/site';
+import { EU_TIERS, TIER_BY_KEY, type TierKey } from '../data/euTiers';
 import { Disclosure } from './ui/Disclosure';
 import { LadderGlyph } from './ui/Ladder';
-import { Status } from './ui/Status';
+import { RiskSlabs, TierDates } from './RiskSlabs';
 import { holdsKeyFact } from './ui/logic';
 import { todayUtc } from '../lib/graphCore';
 import { url } from '../lib/util';
@@ -34,17 +33,6 @@ const countWords = (n: number) => `${n} ${n === 1 ? 'example' : 'examples'}`;
 function Examples({ items }: { items: LadderExample[] }) {
   if (items.length === 0) return null;
   return <p className="small rl-ex"><b>Examples here:</b> {items.map((e, k) => <span key={e.id}>{k ? ' · ' : ''}<a href={url(`/model/${e.id}`)}>{e.app}</a></span>)}</p>;
-}
-
-/** The dates of a level, as status words next to its name: always visible, never only in a closed row. */
-function TierDates({ tier, today }: { tier: EuTier; today: string }) {
-  const s = tierStatus(tier, today);
-  return (
-    <>
-      {s.now && <Status tone="now" label="In effect" />}
-      {s.next && <Status tone="next" label={`${s.now ? 'Next: ' : 'Upcoming: '}${fmtDate(s.next)}`} />}
-    </>
-  );
 }
 
 function Row({ id, label, color, rule, count, status, glyph, open, children }: { id: string; label: string; color: string; rule?: string; count: number; status?: ReactNode; glyph?: number; open: boolean; children: ReactNode }) {
@@ -78,6 +66,7 @@ export function RiskLadder({ cats, total, today = todayUtc() }: { cats: LadderCa
   return (
     <div className="rl">
       <p className="muted small rl-hint">Higher up means more restrictions. Choose a level to see what it covers, when it applies and what it requires.</p>
+      <RiskSlabs today={today} />
       <p className="muted small g-intro">How the {total} examples on this site are distributed:</p>
       <ol className="rl-list" aria-label="Risk levels, from most to least restricted">
         {EU_TIERS.map((t, i) => {
