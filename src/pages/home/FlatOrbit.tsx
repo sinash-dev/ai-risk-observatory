@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../../components/companies/icons';
 import { TIERS } from '../../data/risks';
 import { url } from '../../lib/util';
@@ -34,6 +34,9 @@ export function FlatOrbit({ nodes, rings }: { nodes: UniverseNode[]; rings: stri
   const choose = (id: string) => { const n = byId.get(id); if (!n) return; setPick(id); setFam(n.ring); };
   const toggleFam = (r: number) => { setFam((f) => (f === r ? null : r)); setPick(null); };
   const labelW = picked ? picked.short.length * 17 + 24 : 0;
+  // a chosen example's card can sit below the fold of the side panel or the page: bring it into view at once (no smooth scroll)
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (pick) card.current?.scrollIntoView?.({ block: 'nearest' }); }, [pick]);
 
   return (
     <div className="hf" data-fam={fam ?? undefined}>
@@ -94,7 +97,7 @@ export function FlatOrbit({ nodes, rings }: { nodes: UniverseNode[]; rings: stri
         )}
         <div className="hf-card-slot" aria-live="polite">
           {picked && (
-            <div className="hf-card">
+            <div className="hf-card" ref={card}>
               <a className="hf-card-t" href={url(`/model/${picked.id}`)}>{picked.title}<Icon name="arrow" size={18} className="ico-end" /></a>
               <span className="hf-card-app">Example: {picked.app}</span>
               <span className="hf-card-st"><span className="swatch" style={{ background: picked.color }} aria-hidden="true" />{picked.status}</span>

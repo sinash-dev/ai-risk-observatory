@@ -1,3 +1,5 @@
 /* Home map (Universe): the core's word and the hovered card's flipped side. The names and the card itself are styled in 10-pages.css. */
 .u-core { display: block; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 600; color: var(--ink); white-space: nowrap; text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg); user-select: none; }
 .u-tip--flip { transform: translateX(-100%); }
+.u-tip--up { transform: translateY(-100%); }
+.u-tip--flip.u-tip--up { transform: translate(-100%, -100%); }

@@ -80,7 +80,7 @@ const matte = (c: THREE.Color) => c.clone().lerp(new THREE.Color(DARK), 0.45);
  * One example. Its family shows in the material: classical models are matte, deep learning is a bright core in a
  * translucent shell, generative AI glows softly, agents carry a wireframe edge. All colours ease to the lens colour.
  */
-function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseNode; angle: number; glow: THREE.Texture; geo: Geo; hovered: boolean; setHover: (h: { id: string; flip: boolean } | null) => void; onPick: (id: string) => void }) {
+function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseNode; angle: number; glow: THREE.Texture; geo: Geo; hovered: boolean; setHover: (h: { id: string; flip: boolean; low: boolean } | null) => void; onPick: (id: string) => void }) {
   const g = useRef<THREE.Group>(null);
   const target = useMemo(() => new THREE.Color(n.color), [n.color]);
   const mats = useMemo(() => {
@@ -122,7 +122,7 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
       <group
         ref={g}
         name={`node-${n.id}`}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover({ id: n.id, flip: e.pointer.x > 0.2 }); document.body.style.cursor = 'pointer'; }}
+        onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover({ id: n.id, flip: e.pointer.x > 0.2, low: e.pointer.y < 0 }); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { setHover(null); document.body.style.cursor = ''; }}
         onClick={(e) => { e.stopPropagation(); document.body.style.cursor = ''; onPick(n.id); }}
       >
@@ -150,11 +150,11 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
   );
 }
 
-/** The hovered example's card, on the side away from the nearer edge. */
-function Tip({ n, flip }: { n: UniverseNode; flip: boolean }) {
+/** The hovered example's card, on the side away from the nearer edge, and above its name in the lower half (below it in the upper half). */
+function Tip({ n, flip, low }: { n: UniverseNode; flip: boolean; low: boolean }) {
   return (
-    <Html position={[flip ? -0.34 : 0.34, 0.22, 0]} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
-      <div className={`u-tip${flip ? ' u-tip--flip' : ''}`}>
+    <Html position={[flip ? -0.3 : 0.3, low ? 0.3 : -0.8, 0]} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
+      <div className={`u-tip${flip ? ' u-tip--flip' : ''}${low ? ' u-tip--up' : ''}`}>
         <div className="u-tip-h"><span className="u-glyph" style={{ borderColor: n.color, color: n.color }}>{n.glyph}</span><b>{n.title}</b></div>
         <div className="u-tip-app">{n.app}</div>
         <div className="u-tip-chip"><span className="swatch" style={{ background: n.color }} />{n.status}</div>
@@ -164,7 +164,7 @@ function Tip({ n, flip }: { n: UniverseNode; flip: boolean }) {
   );
 }
 
-function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; geo: Geo; hover: { id: string; flip: boolean } | null; setHover: (h: { id: string; flip: boolean } | null) => void; onPick: (id: string) => void; paused?: boolean }) {
+function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; geo: Geo; hover: { id: string; flip: boolean; low: boolean } | null; setHover: (h: { id: string; flip: boolean; low: boolean } | null) => void; onPick: (id: string) => void; paused?: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => { if (ref.current && !hover && !paused) ref.current.rotation.y += SPEED[i] * dt; });
   return (
@@ -176,7 +176,7 @@ function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick
         return (
           <group key={n.id}>
             <Node n={n} angle={angle} glow={glow} geo={geo} hovered={on} setHover={setHover} onPick={onPick} />
-            {on && <group position={[Math.cos(angle) * RADII[i], 0, Math.sin(angle) * RADII[i]]}><Tip n={n} flip={hover!.flip} /></group>}
+            {on && <group position={[Math.cos(angle) * RADII[i], 0, Math.sin(angle) * RADII[i]]}><Tip n={n} flip={hover!.flip} low={hover!.low} /></group>}
           </group>
         );
       })}
@@ -367,7 +367,7 @@ export default function Universe({ nodes, rings, onPick, active, paused }: Unive
     wire: new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(R * 1.45, 0)),
     dot: new THREE.SphereGeometry(0.06, 12, 8),
   }), []);
-  const [hover, setHover] = useState<{ id: string; flip: boolean } | null>(null);
+  const [hover, setHover] = useState<{ id: string; flip: boolean; low: boolean } | null>(null);
   const byRing = useMemo(() => [0, 1, 2, 3].map((i) => nodes.filter((n) => n.ring === i)), [nodes]);
   useEffect(() => () => { glow.dispose(); Object.values(geo).forEach((g) => g.dispose()); document.body.style.cursor = ''; }, [glow, geo]);
   return (
