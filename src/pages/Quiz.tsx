@@ -11,6 +11,9 @@ import { exportFile } from '../lib/exportFile';
 import { useFocusOnMount } from '../components/ui/toolsLogic';
 import '../components/ui/tools.css';
 import { Icon } from '../components/companies/icons';
+import { BadgeWall } from './learn/QuizBadges';
+import { ResultStrip, StepMarkers } from './learn/QuizRun';
+import './learn/quizRun.css';
 
 function Index() {
   const results = useQuizResults();
@@ -27,17 +30,7 @@ function Index() {
       {groups.map(([g, qs]) => (
         <section key={g} className="section" style={{ paddingBottom: 0 }}>
           <h2 style={{ fontSize: 'var(--fs-h2)' }}>{g}</h2>
-          <div className="grid3" style={{ marginTop: 14 }}>
-            {qs.map((q) => {
-              const r = results[q.id];
-              return (
-                <a key={q.id} href={url(`/quiz/${q.id}`)} className="card card-pad lift quiz-card" style={{ color: 'inherit' }}>
-                  <span><b>{q.title}</b><span className="muted small" style={{ display: 'block' }}>{q.questions.length} questions</span></span>
-                  {r ? <span className={`tag ${passed(r) ? 'explored' : ''}`}>{passed(r) ? 'Passed' : 'Best'} {r.score}/{r.total}</span> : <span className="small accent">Start<Icon name="arrow" size={16} className="ico-end" /></span>}
-                </a>
-              );
-            })}
-          </div>
+          <BadgeWall quizzes={qs} results={results} label={g} />
         </section>
       ))}
       <Lms />
@@ -71,6 +64,7 @@ function Run({ quiz }: { quiz: Quiz }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+  const [marks, setMarks] = useState<boolean[]>([]);
   // focus moves to each new question heading and to the result, but not on the first load
   const head = useFocusOnMount<HTMLHeadingElement>();
   const q = quiz.questions[i];
@@ -79,6 +73,7 @@ function Run({ quiz }: { quiz: Quiz }) {
   const choose = (k: number) => {
     if (picked !== null) return;
     setPicked(k);
+    setMarks((m) => [...m, k === q.answer]);
     if (k === q.answer) setScore((s) => s + 1);
   };
   const next = () => {
@@ -87,7 +82,7 @@ function Run({ quiz }: { quiz: Quiz }) {
     track(`quiz-${quiz.id}-done`);
     setDone(true);
   };
-  const retry = () => { setI(0); setPicked(null); setScore(0); setDone(false); };
+  const retry = () => { setI(0); setPicked(null); setScore(0); setMarks([]); setDone(false); };
   const total = quiz.questions.length;
   const ok = score / total >= 0.8;
 
@@ -100,7 +95,7 @@ function Run({ quiz }: { quiz: Quiz }) {
       <div className="quiz narrow">
         {!done ? (
           <>
-            <div className="wiz-progress" aria-hidden><motion.div animate={{ width: `${((i + (picked !== null ? 1 : 0)) / total) * 100}%` }} /></div>
+            <StepMarkers total={total} marks={marks} at={i} />
             <p className="small muted">Question {i + 1} of {total}</p>
             <AnimatePresence mode="wait">
               <motion.fieldset key={i} className="wiz-step" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
@@ -143,6 +138,7 @@ function Run({ quiz }: { quiz: Quiz }) {
                 {ok && <a className="btn btn-primary" href={url('/certificate')}>View certificate</a>}
               </div>
             </div>
+            <ResultStrip quiz={quiz} marks={marks} />
           </motion.div>
         )}
       </div>
