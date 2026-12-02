@@ -10,6 +10,8 @@ import {
   PRICE_TABLE, QUOTE_SECTION, START_SECTION, TOC, TRAIL, priceCards,
 } from '../../data/companies/pricing';
 import { PRICING, fmtEur } from '../../data/site';
+import { OfferTiles } from '../../components/companies/OfferTiles';
+import { offerTiles } from './hub/offerTiles';
 import { AppliesToAll } from './pricing/AppliesToAll';
 import { CommonLine } from './pricing/CommonLine';
 import './pricing.css';
@@ -52,6 +54,7 @@ export default function Pricing() {
   return (
     <HeadedRail header={<OfferHeader trail={TRAIL} hero={HERO} />} toc={TOC} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
       <OfferSection id="offers" title="The three offers" lead="What each one includes, how it is delivered and how to ask about it. Prices are founding prices in euro.">
+        <OfferTiles tiles={offerTiles()} label="Starting prices side by side" />
         <div className="fp-pr-grid">
           <PriceGrid>
             {priceCards().map((c) => <PriceCard key={c.id} card={c} />)}

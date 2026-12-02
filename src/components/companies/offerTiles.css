@@ -1,0 +1,18 @@
+/* The three offers as equal tiles. Tokens only, logical properties. No hover movement. */
+.fc-otiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
+.fc-otile { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; max-inline-size: none; padding: var(--space-3) var(--space-4) var(--space-4); border: 1px solid var(--line-strong); border-block-start: 3px solid var(--ink); border-radius: var(--radius-panel); background: var(--paper); }
+.fc-otile > p { margin: 0; max-inline-size: none; }
+.fc-otile-name { font-family: var(--serif); font-size: var(--fs-h3); line-height: 1.25; font-weight: 600; }
+.fc-otile-name a { color: var(--ink); text-decoration: none; }
+/* the whole tile is the link target */
+.fc-otile-name a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-panel); }
+.fc-otile-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fc-otile-name a:focus-visible { outline: none; }
+.fc-otile-name a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fc-otile-price { margin-block-start: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); }
+.fc-otile-price .co-price { font-size: var(--fs-h3); white-space: normal; }
+.fc-otile-unit { font-size: var(--fs-label); color: var(--muted); }
+.fc-otile-note { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--muted); }
+@media (min-width: 860px) {
+  .fc-otiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+}
