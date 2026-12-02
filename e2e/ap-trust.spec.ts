@@ -28,6 +28,8 @@ for (const path of PAGES) {
       expect(dup).toEqual([]);
       for (const width of [320, 1366]) {
         await page.setViewportSize({ width, height: 900 });
+        // media queries are re-evaluated at the next rendering update, so measure after two frames (a stale "from 1200 px" rule would still apply to the figure break-out)
+        await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
         const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
         expect(sw).toBeLessThanOrEqual(cw);
       }
