@@ -1,6 +1,6 @@
 import { SEV } from '../data/palette';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { LABS } from '../data/labs';
 import { STAGES } from '../data/risks'; // eslint-disable-line
 import type { LabDef, Stage } from '../data/types';
@@ -13,6 +13,7 @@ import { RISKS, TIERS } from '../data/risks';
 import { SHORT_NAME } from '../data/shortNames';
 import './Basics.css';
 import { Icon } from '../components/companies/icons';
+import { FamilyLadder, HarmRing, PipelineDown, StageCards } from './basics/BasicsFigures';
 
 const PIPE = [
   { t: 'Data', d: 'Past examples, e.g. 10 years of loan applications and whether each was repaid' },
@@ -46,6 +47,7 @@ function Pipeline() {
   const path = 'M95,85 L295,85 L495,85 L695,85 L895,85';
   return (
     <div>
+      <div className="bas-pipe-wide">
       <div className="scroll-x bas-mt24" tabIndex={0} role="region" aria-label="Pipeline diagram, scrolls sideways">
         <div className="bas-minw">
           <svg viewBox="0 0 1000 170" className="viz-svg" role="img" aria-label={`Data, training, model, prediction, decision${stage ? `. Risk from the ${row?.s.toLowerCase()} stage enters at ${PIPE[hot].t.toLowerCase()}.` : ''}`}>
@@ -84,6 +86,8 @@ function Pipeline() {
           </svg>
         </div>
       </div>
+      </div>
+      <div className="bas-pipe-down"><PipelineDown pipe={PIPE} hot={hot} /></div>
       <div className="stage-btns" role="group" aria-label="Show where risk enters">
         <span className="small muted">Where does risk enter?</span>
         {STAGES.map((st) => (
@@ -164,7 +168,9 @@ export function Basics() {
           <h2>2. Four families of AI</h2>
           <p>This site groups models into four families. Moving from the first to the last, systems become more capable and more independent. They also fail in more ways, because the risks of the earlier families do not go away: a biased score becomes a biased decision, and then a biased action taken without anyone checking.</p>
         </div>
-        <div className="grid2 bas-mt20">
+        <div className="bas-fam">
+          <FamilyLadder tiers={TIERS} />
+        <div className="grid2">
           {TIERS.map((t) => (
             <div key={t.id} className="card card-pad" style={{ borderInlineStart: `4px solid ${t.color}` }}>
               <h3>{t.label}</h3>
@@ -175,6 +181,7 @@ export function Basics() {
             </div>
           ))}
         </div>
+        </div>
       </section>
 
       <section className="wrap section" id="m3">
@@ -182,7 +189,7 @@ export function Basics() {
           <h2>3. Where things go wrong</h2>
           <p>Risk can enter at every stage of a system’s life. Each safeguard in the simulations is tagged to one of these stages.</p>
         </div>
-        <div className="card bas-card-scroll" tabIndex={0} role="region" aria-label="Risk stages table, scrolls sideways">
+        <div className="card bas-card-scroll bas-hide-sm" tabIndex={0} role="region" aria-label="Risk stages table, scrolls sideways">
           <table className="bas-table">
             <caption className="sr-only">Risk stages: what goes wrong at each stage, an example, and a typical safeguard</caption>
             <thead><tr className="bas-tr-start">{['Stage', 'What goes wrong', 'Example', 'Typical safeguard'].map((h) => <th key={h} scope="col" className="label bas-th">{h}</th>)}</tr></thead>
@@ -198,6 +205,7 @@ export function Basics() {
             </tbody>
           </table>
         </div>
+        <StageCards rows={STAGE_ROWS} />
       </section>
 
       <section className="wrap section" id="m4">
@@ -205,13 +213,16 @@ export function Basics() {
           <h2>4. Eight kinds of harm</h2>
           <p>Different frameworks use different words, but they describe roughly the same harms. This site uses these eight, and each example shows which ones it touches.</p>
         </div>
-        <div className="grid2 bas-mt20">
-          {RISKS.map((r) => (
-            <div key={r.key} className="bas-legend-row">
-              <span className="swatch bas-sw" style={{ background: r.color }} />
-              <div><b>{r.label}</b><p className="muted small">{r.desc}</p></div>
-            </div>
-          ))}
+        <div className="bas-harm">
+          <HarmRing risks={RISKS} />
+          <div className="bas-harm-list">
+            {RISKS.map((r, i) => (
+              <div key={r.key} className="bas-hrow">
+                <span className="bas-hn" style={{ '--c': r.color } as CSSProperties} aria-hidden="true">{i + 1}</span>
+                <div><b>{r.label}</b><p className="muted small">{r.desc}</p></div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
