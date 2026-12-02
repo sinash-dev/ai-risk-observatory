@@ -16,7 +16,9 @@
 .home-stage-view { position: relative; flex: 1 1 auto; min-block-size: 0; }
 .home-stage-view > .universe { block-size: 100%; }
 .home-key { padding: var(--space-2) var(--space-4) 0; border-block-start: 1px solid var(--line); }
-.home-key .stg-key { column-gap: var(--space-4); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.home-key-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink2); }
+.home-key-list li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.home-key-sw { inline-size: 12px; block-size: 12px; border-radius: 50%; flex: none; }
 .home-stage:has(.hf) .home-key { display: none; }
 .home-stage .hero-caption { margin: 0; padding: var(--space-1) var(--space-4) var(--space-3); font-size: var(--fs-copy); line-height: var(--lh-copy); color: var(--muted); }
 .home-stage:has(.hf) .hero-caption { padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
@@ -50,7 +52,13 @@
   .home-next .ldr-what a { font-size: var(--fs-copy); }
 }
 
-/* three steps: one path, down on a phone and across from 860 px, from the same words and links as before */
+/* three steps: one path, down on a phone and across from 860 px, from the same words and links as before.
+   Until the Path loads (after the page is idle) the same steps show as a plain list. */
+.home-how-plain { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-5); }
+.home-how-plain li { display: grid; gap: var(--space-1); }
+.home-how-plain .pth-label { font-family: var(--serif); font-size: var(--fs-h3); font-weight: 600; }
+.home-how-plain .pth-meta { font-size: var(--fs-copy); line-height: var(--lh-copy); color: var(--muted); max-inline-size: 36ch; }
+@media (min-width: 860px) { .home-how-plain { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .home-how { margin-block-start: var(--space-4); }
 .home-how .pth-label { font-family: var(--serif); font-size: var(--fs-h3); }
 .home-how .pth-li { position: relative; }

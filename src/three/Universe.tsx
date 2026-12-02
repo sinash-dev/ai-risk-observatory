@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { placeLabels, type Box, type LabelItem } from '../pages/home/orbitLogic';
+import { placeLabels, type Box, type LabelItem } from './labelLogic';
 import { haltDamping, readPaused } from './motion';
 import type { SceneProps } from './SceneShell';
 import './universe.css';

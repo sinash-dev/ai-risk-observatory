@@ -18,7 +18,7 @@ import { solid } from '../data/palette';
 import type { LabDef } from '../data/types';
 import { useLens } from '../lib/lens';
 import { go, url } from '../lib/util';
-import { FamilyKey, Path } from '../components/stage';
+import { HowSteps } from './home/HowSteps';
 import { FlatOrbit } from './home/FlatOrbit';
 
 export { SHORT_NAME } from '../data/shortNames';
@@ -118,10 +118,15 @@ export function Home() {
             </div>
             <div className="home-key" aria-hidden="true">
               {fw ? (
-                <ul className="stg-key">
-                  {fw.cats.map((c) => { const n = LABS.filter((l) => fwEntry(fw.id, l.id).cat === c.id).length; return n ? <li key={c.id}><span className="stg-sw swatch" style={{ background: c.color }} />{c.label} ({n})</li> : null; })}
+                <ul className="home-key-list">
+                  {fw.cats.map((c) => { const n = LABS.filter((l) => fwEntry(fw.id, l.id).cat === c.id).length; return n ? <li key={c.id}><span className="home-key-sw swatch" style={{ background: c.color }} />{c.label} ({n})</li> : null; })}
                 </ul>
-              ) : <FamilyKey />}
+              ) : (
+                // the four families (same as FamilyKey in components/stage), kept here so the first screen needs no extra chunk
+                <ul className="home-key-list" aria-label="AI families">
+                  {TIERS.map((t) => <li key={t.id}><span className="home-key-sw swatch" style={{ background: t.color }} />{t.label}</li>)}
+                </ul>
+              )}
             </div>
             <figcaption className="hero-caption">Each dot is a working example. Pick one to break it and repair it.</figcaption>
           </figure>
@@ -145,7 +150,7 @@ export function Home() {
       {!fw && (
         <section className="wrap section how" aria-labelledby="how-h">
           <h2 id="how-h">Your first three steps</h2>
-          <Path className="home-how" variant="sequence" orientation="horizontal" label="Your first three steps" nodes={howNodes(HOW)} />
+          <HowSteps nodes={howNodes(HOW)} label="Your first three steps" />
         </section>
       )}
 
