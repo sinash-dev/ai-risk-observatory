@@ -173,28 +173,12 @@
 :root[dir='rtl'] .fcv-j-step:not(:last-child)::before { transform: rotate(-135deg); }
 
 /* data model */
-.fcv-dm-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .fcv-dm-item { position: relative; display: grid; }
 .fcv-dm-card { display: grid; align-content: start; gap: 6px; padding: 14px var(--space-4); border: 1px solid var(--line2); border-radius: var(--radius-panel); background: var(--paper2); min-inline-size: 0; }
 .fcv-dm-head { display: flex; align-items: center; gap: var(--space-2); font-family: var(--serif); font-size: var(--fs-copy); }
 .fcv-dm-plain { font-size: var(--fs-copy); }
 .fcv-dm-fields { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .fcv-dm-fields code { font: 500 12px var(--mono); padding: 1px 6px; border-radius: var(--radius-label); background: var(--wash-2); border: 1px solid var(--line); overflow-wrap: anywhere; }
-.fcv-dm-arrow { display: flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding-inline-start: var(--space-5); position: relative; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
-.fcv-dm-arrow::before { content: ''; position: absolute; inset-inline-start: 28px; inset-block: 4px 12px; inline-size: 2px; background: var(--line4); }
-.fcv-dm-arrow::after { content: ''; position: absolute; inset-inline-start: 24px; inset-block-end: 8px; inline-size: 8px; block-size: 8px; border-block-end: 2px solid var(--line4); border-inline-end: 2px solid var(--line4); transform: rotate(45deg); }
-.fcv-dm-arrow > span { padding-inline-start: 26px; }
-.fcv-dm-over { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0 var(--space-3); font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
-.fcv-dm-over::before, .fcv-dm-over::after { content: ''; flex: 1; border-block-start: 2px dashed var(--line3); }
-.fcv-dm-side { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-@container (min-width: 900px) {
-  .fcv-dm-chain { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 76px; }
-  .fcv-dm-arrow { position: absolute; inset-inline-start: 100%; inset-block-start: 50%; inline-size: 76px; min-block-size: 0; padding: 0; justify-content: center; transform: translateY(-50%); }
-  .fcv-dm-arrow::before { inset: 50% 6px auto 6px; inline-size: auto; block-size: 2px; }
-  .fcv-dm-arrow::after { inset-block: auto; inset-block-start: calc(50% - 4px); inset-inline-start: auto; inset-inline-end: 6px; transform: rotate(-45deg); }
-  .fcv-dm-arrow > span { padding: 0; position: relative; inset-block-start: -16px; background: var(--paper); padding-inline: 2px; }
-  .fcv-dm-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 /* version timeline */
 .fcv-vt-grid { display: grid; gap: var(--space-5); }

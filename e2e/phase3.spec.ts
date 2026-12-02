@@ -75,7 +75,7 @@ test('team training: plan link, learner record, team record', async ({ page }) =
   await page.goto(link);
   await expect(page.getByRole('heading', { name: 'Your training plan' })).toBeVisible();
   await expect(page.locator('.track-goals').first()).toContainText('By the end you will be able to');
-  await page.locator('.team-steps input').first().check();
+  await page.locator('.tk-path input').first().check();
   await expect(page.locator('.team-brief')).toContainText('1 of 5');
   await page.getByLabel('Your name').fill('Ana');
   await page.getByLabel('One thing I will do differently at work').fill('Check our chatbot discloses it is AI');
