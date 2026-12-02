@@ -92,7 +92,7 @@ export function Timeline({ shown, all, min, max, onOpen }: { shown: Case[]; all:
             </p>
             <p className="tlx-card-x">{shownCard.text}</p>
             <div className="tlx-card-a">
-              <button type="button" className="btn btn-sm" onClick={() => onOpen(shownCard)} aria-label={`Show ${shownCard.title} in the list`}>Show in the list</button>
+              <button type="button" className="btn btn-sm" onClick={() => onOpen(shownCard)}>Show in the list<span className="sr-only">: {shownCard.title}</span></button>
               <a href={url(`/model/${shownCard.lab.id}`)}>See it in: {shownCard.lab.app}<Icon name="arrow" size={16} className="ico-end" /></a>
             </div>
           </>
