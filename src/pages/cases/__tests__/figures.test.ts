@@ -5,7 +5,8 @@ import { CASES } from '../../../data/cases';
 import { RISKS } from '../../../data/risks';
 import { FilterFigures } from '../FilterFigures';
 import { Timeline } from '../Timeline';
-import { applyFilters, barSize, bucketCounts, caseAnchor, casesWord, harmCounts, jurCounts, passes, stepIndex, tallestStack, yearBuckets, yearColumns, type CaseFilters, type FilterableCase } from '../logic';
+import { applyFilters, barSize, bucketCounts, caseAnchor, casesWord, harmCounts, jurCounts, passes, yearBuckets, type CaseFilters, type FilterableCase } from '../logic';
+import { stepIndex, tallestStack, yearColumns } from '../timelineLogic';
 
 const MIN = Math.min(...CASES.map((c) => c.y));
 const MAX = Math.max(...CASES.map((c) => c.y));

@@ -4,7 +4,7 @@ import { Icon } from '../../components/companies/icons';
 import { OUTCOME_LABEL, type Case } from '../../data/cases';
 import { TIER_BY_ID } from '../../data/risks';
 import { url } from '../../lib/util';
-import { stepIndex, tallestStack, yearColumns } from './logic';
+import { stepIndex, tallestStack, yearColumns } from './timelineLogic';
 import './timeline.css';
 
 /**
