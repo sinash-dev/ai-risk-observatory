@@ -32,7 +32,11 @@
   --radius-s: var(--radius-control); --radius-m: var(--radius-panel); --radius-l: var(--radius-panel);
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
   --ease-out: cubic-bezier(.22,1,.36,1); --ease-in-out: cubic-bezier(.65,0,.35,1);
-  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms;
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms; --dur-stage: 700ms;
+  /* visual refresh, stage register: depth neutrals and sizes for figures. No new hues: families keep --tier-*, harms keep --c-risk-* */
+  --stage-void: #0b0e12; --stage-grid: rgba(143, 173, 246, 0.1); --stage-glow: #a6bff7;
+  --fs-display: clamp(40px, 5.2vw, 68px); --lh-display: 1.04; --fs-stage-label: 13px;
+  --figure-wide: min(1120px, 100%); --stage-h-hero: clamp(420px, 62vh, 640px); --stage-h-figure: clamp(300px, 40vw, 480px);
   --measure: 58ch; /* about 75 characters a line in Manrope (1ch is wider than the average letter) */
   /* type scale (spec 4.2): sentences are never below --fs-copy; 13 to 14 px is for labels, meta and table heads */
   --fs-meta: 13px; --lh-meta: 1.5; --fs-label: 14px; --lh-label: 1.5; --fs-copy: 16px; --lh-copy: 1.6;
