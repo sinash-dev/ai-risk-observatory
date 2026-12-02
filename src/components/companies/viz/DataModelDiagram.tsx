@@ -1,4 +1,5 @@
 import { Figure } from './shared';
+import './dataModel.css';
 
 export interface DataModelDiagramProps {
   caption?: string;
@@ -29,9 +30,12 @@ export const RELATIONS: readonly { from: string; relation: string; to: string }[
 
 const ARROWS = ['contains', 'met by', 'shown by'];
 
+/** The change event is a layer above Instrument and Obligation (it touches both); every other side record is the base layer. */
+export const isOverlay = (e: Entity) => e.id === 'change';
+
 function Card({ e, num }: { e: Entity; num?: number }) {
   return (
-    <div className="fcv-dm-card">
+    <div className="fcv-dm-card fcv-dmx-card">
       <span className="fcv-dm-head">{num !== undefined && <span className="fcv-j-num" aria-hidden="true">{num}</span>}<b>{e.name}</b></span>
       <span className="fcv-dm-plain">{e.plain}</span>
       <span className="fcv-dm-fields">{e.fields.map((f) => <code key={f}>{f}</code>)}</span>
@@ -39,6 +43,12 @@ function Card({ e, num }: { e: Entity; num?: number }) {
   );
 }
 
+/**
+ * The data model as layers. The four-step chain is the middle layer; the change event is a plate above it (it touches the
+ * instrument and the obligation) and the version is the base plate under all of it. From the container width of 760 px
+ * the slabs carry a little isometric depth (offset edges, skewed plates, no motion); below that it is a plain list. Print
+ * is flat. Every entity, field and relation comes from CHAIN, SIDE and RELATIONS, and the table alternative is unchanged.
+ */
 export function DataModelDiagram({ caption }: DataModelDiagramProps) {
   const text = caption ?? 'How the Obligation Graph connects: an instrument holds obligations, controls meet them, evidence types show the controls work. Change events and versions track how all of it moves over time.';
   return (
@@ -54,18 +64,23 @@ export function DataModelDiagram({ caption }: DataModelDiagramProps) {
       )}
       tableLabel="Data model relations"
     >
-      <ol className="fcv-dm-chain">
-        {CHAIN.map((e, i) => (
-          <li key={e.id} className="fcv-dm-item">
-            <Card e={e} num={i + 1} />
-            {i < CHAIN.length - 1 && <span className="fcv-dm-arrow" aria-hidden="true"><span>{ARROWS[i]}</span></span>}
-          </li>
-        ))}
-      </ol>
-      <p className="fcv-dm-over"><span>over time, across all four</span></p>
-      <ul className="fcv-dm-side">
-        {SIDE.map((e) => <li key={e.id}><Card e={e} /></li>)}
-      </ul>
+      <div className="fcv-dmx">
+        <ol className="fcv-dmx-chain">
+          {CHAIN.map((e, i) => (
+            <li key={e.id} className="fcv-dmx-item">
+              <Card e={e} num={i + 1} />
+              {i < CHAIN.length - 1 && <span className="fcv-dmx-arrow" aria-hidden="true"><span>{ARROWS[i]}</span></span>}
+            </li>
+          ))}
+        </ol>
+        <p className="fcv-dmx-time"><span>over time, across all four</span></p>
+        <ul className="fcv-dmx-plates fcv-dmx-over">
+          {SIDE.filter(isOverlay).map((e) => <li key={e.id} className="fcv-dmx-plate fcv-dmx-plate--change"><Card e={e} /></li>)}
+        </ul>
+        <ul className="fcv-dmx-plates fcv-dmx-base">
+          {SIDE.filter((e) => !isOverlay(e)).map((e) => <li key={e.id} className="fcv-dmx-plate fcv-dmx-plate--base"><Card e={e} /></li>)}
+        </ul>
+      </div>
     </Figure>
   );
 }

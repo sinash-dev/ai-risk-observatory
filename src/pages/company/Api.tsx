@@ -18,6 +18,7 @@ import {
 import { API_DISCLAIMER } from '../../lib/companiesDemo';
 import type { ApiExample, Demo, Json } from '../../lib/companiesDemo';
 import { reviewLabel } from '../../lib/graphCore';
+import { CallStrip, UpdateStages } from './ApiStrips';
 import './api.css';
 
 /* ---------------------------------------------------------------- pure helpers (tested) */
@@ -118,6 +119,7 @@ function CallPanel({ demo, it }: { demo: Demo; it: (typeof CALLS.items)[number] 
           note={<ul className="fp-api-tells">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
         >
           <p className="fp-api-disc" role="note">{demo.apiExamples?.disclaimer ?? API_DISCLAIMER}</p>
+          <CallStrip request={CALLS.requestLabel} response={CALLS.responseLabel} method={ex.method} />
           <p className="fp-api-label">{CALLS.requestLabel}</p>
           <CodeBlock label={`${it.tab}: ${CALLS.requestLabel}`} text={requestText(ex, CALLS.headers, CALLS.bodyHeader)} />
           <p className="fp-api-label">{CALLS.responseLabel}</p>
@@ -175,6 +177,7 @@ export function ApiUpdatesSection({ demo }: { demo: Demo }) {
   return (
     <OfferSection id={UPDATES.id} title={UPDATES.title} lead={UPDATES.lead}>
       <div className="fp-api-stack">
+        <UpdateStages />
         <ol className="fp-api-flow" aria-label={UPDATES.flowLabel}>
           {UPDATES.flow.map((s, n) => (
             <li key={s.id}>
