@@ -74,10 +74,10 @@ test.describe('register: coming up and action pips (V-05)', () => {
     await page.goto(BASE + 'register/');
     const card = page.locator('.reg-dl');
     await expect(card.locator('.cu-today')).toContainText('Today,');
-    const item = card.locator('.cu-item').filter({ hasText: '2 December 2027' });
+    const item = card.locator('.rail-li').filter({ hasText: '2 December 2027' });
     await expect(item).toHaveCount(1);
     await expect(item.locator('.cu-away')).toHaveText(/^in \d+ days$/);
-    await expect(item.locator('.cu-sys li')).toHaveCount(3);
+    await expect(item.locator('.cu-e')).toHaveCount(3);
     // no hover target, no focusable mark: the old chart is gone
     await expect(card.locator('svg')).toHaveCount(0);
     const rows = page.locator('.reg-row');
@@ -94,7 +94,7 @@ test.describe('register: coming up and action pips (V-05)', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await seed(page, ['Fictional CV sorter A', 'Fictional CV sorter B']);
     await page.goto(BASE + 'register/');
-    await expect(page.locator('.reg-dl .cu-date').first()).toBeVisible();
+    await expect(page.locator('.reg-dl .rail-date').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });

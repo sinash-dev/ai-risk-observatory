@@ -33,7 +33,7 @@ test('classifier result shows where the system sits on the ladder', async ({ pag
   await page.getByRole('button', { name: 'See what to do' }).click();
   await expect(page.locator('.reg-editor .pyr-mini')).toHaveAttribute('aria-label', 'EU AI Act risk level: High-risk');
   await expect(page.locator('.cat-bar')).toHaveAttribute('aria-label', 'High-risk: 1');
-  await expect(page.locator('.cu-item')).not.toHaveCount(0);
+  await expect(page.locator('.rail-li')).not.toHaveCount(0);
 });
 
 test('toolkit map opens a template preview', async ({ page }) => {

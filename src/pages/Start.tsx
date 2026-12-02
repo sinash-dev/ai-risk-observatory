@@ -4,7 +4,7 @@ import type { IconName } from '../components/companies/types';
 import { startTour } from '../components/Tour';
 import { PageHeader } from '../components/ui/PageHeader';
 import { MainPath, RolePath, type StartStep } from './start/StartPath';
-import { readStepStates, splitLead, type StepState } from './start/startLogic';
+import { readStepStates, type StepState } from './start/startLogic';
 import './start/start.css';
 
 type Step = StartStep;
@@ -100,15 +100,13 @@ export default function Start() {
       <section className="start-others" aria-labelledby="start-others-h">
         <h2 id="start-others-h" className="start-others-h">Here for something else?</h2>
         {OTHERS.map((a) => {
-          // the head shows who the role is for; the rest of the lead sits inside, above the steps
-          const { who, gets } = splitLead(a.lead);
+          // the whole lead stays in the closed head, as before: nothing becomes visible only after opening
           return (
             <details key={a.id} id={a.id} className="start-other">
               <summary>
                 {a.icon && <span className="start-role-ico" aria-hidden="true"><Icon name={a.icon} size={24} /></span>}
-                <span><b>{a.title}</b><span className="muted start-other-lead">{who}</span></span>
+                <span><b>{a.title}</b><span className="muted start-other-lead">{a.lead}</span></span>
               </summary>
-              {gets && <p className="start-other-gets">{gets}</p>}
               <RolePath steps={a.steps} label={a.title} />
             </details>
           );
