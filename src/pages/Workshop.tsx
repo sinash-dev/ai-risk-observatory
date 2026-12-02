@@ -7,27 +7,23 @@ import { track } from '../lib/track';
 import { BASE, url } from '../lib/util';
 import { PremiumSlot } from '../components/Premium';
 import { Icon } from '../components/companies/icons';
+import { AGENDA } from './learn/learnLogic';
+import { POINTS_IN_SIDE, SlideSide } from './learn/workshopVisuals';
 
-/** the timed activities, to scale, for the agenda bar */
-const AGENDA = [
-  { from: 0, to: 10, label: 'Warm-up', slide: 'warmup' },
-  { from: 10, to: 25, label: 'Break and fix', slide: 'credit' },
-  { from: 25, to: 40, label: 'One framework', slide: 'framework' },
-  { from: 40, to: 50, label: 'Compare', slide: 'compare' },
-  { from: 50, to: 55, label: 'Hard case', slide: 'hard' },
-  { from: 55, to: 60, label: 'Take away', slide: 'takeaway' },
-];
 const fromHash = () => { const n = Number(location.hash.slice(1)); return Number.isInteger(n) && n >= 1 && n <= SLIDES.length ? n - 1 : 0; };
 
 function SlideBody({ s }: { s: Slide }) {
+  const inSide = !!s.visual && POINTS_IN_SIDE.has(s.visual);
   return (
-    <>
-      <div className="ws-kicker">{s.kicker}{s.time && <span className="ws-time">{s.time}</span>}</div>
-      <h2 className="ws-title">{s.title}</h2>
-      {s.points && <ul className="ws-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>}
-      {s.task && <div className="ws-task"><span className="label">Your task</span><p>{s.task}</p></div>}
-      {s.link && <p className="ws-link"><a href={url(s.link.to)} target="_blank" rel="noopener">{s.link.label}<Icon name="external" size={16} className="ico-end" /></a></p>}
-    </>
+    <div className="ws-grid">
+      <div className="ws-main">
+        <div className="ws-kicker">{s.kicker}{s.time && <span className="ws-time">{s.time}</span>}</div>
+        <h2 className="ws-title">{s.title}</h2>
+        {s.points && !inSide && <ul className="ws-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>}
+        {s.task && <div className="ws-task"><span className="label">Your task</span><p>{s.task}</p></div>}
+      </div>
+      <div className="ws-side"><SlideSide s={s} /></div>
+    </div>
   );
 }
 

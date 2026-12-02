@@ -2,6 +2,12 @@
  * The 60-minute workshop as presenter slides.
  * Legal dates follow the consolidated EU AI Act of 27 July 2026 (Art. 113 and Art. 5).
  */
+import type { IconName } from '../components/companies/types';
+import type { TierKey } from './euTiers';
+
+/** The picture beside a slide: a layout for its own text or a decorative figure. Read by pages/learn/workshopVisuals. */
+export type SlideVisual = 'hour' | 'cards' | 'families' | 'answers' | 'frameworks' | 'bias' | 'tiers' | 'phrases' | 'link';
+
 export interface Slide {
   id: string;
   /** time slot, e.g. "10–25 min" */
@@ -13,6 +19,14 @@ export interface Slide {
   /** what participants do */
   task?: string;
   link?: { to: string; label: string };
+  /** which picture sits beside the text (optional; it adds no text of its own) */
+  visual?: SlideVisual;
+  /** one icon for the picture or the link card */
+  icon?: IconName;
+  /** one icon per point, in the order of the points */
+  icons?: IconName[];
+  /** the EU level of each point, in the order of the points (for visual 'tiers') */
+  tiers?: TierKey[];
   /** facilitator notes, shown in presenter view and in the handout */
   notes: string[];
 }
@@ -22,7 +36,7 @@ export const WORKSHOP_SUB = 'A hands-on hour on AI risk and the rules that deal 
 
 export const SLIDES: Slide[] = [
   {
-    id: 'title', kicker: 'Workshop · 60 minutes', title: WORKSHOP_TITLE,
+    id: 'title', visual: 'hour', kicker: 'Workshop · 60 minutes', title: WORKSHOP_TITLE,
     points: [WORKSHOP_SUB, 'Bring a laptop or share one in groups of three or four.'],
     notes: [
       'Who it is for: mixed groups of managers, lawyers, engineers and anyone who buys or uses AI at work. No technical background needed.',
@@ -31,7 +45,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'goals', kicker: 'The plan', title: 'By the end of the hour you will be able to',
+    id: 'goals', visual: 'cards', icons: ['person', 'search', 'layers', 'shield'], kicker: 'The plan', title: 'By the end of the hour you will be able to',
     points: [
       'Explain how an AI system can treat people unfairly even when nobody meant it to.',
       'Spot a proxy: a harmless-looking input that stands in for something you are not allowed to use.',
@@ -44,7 +58,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'how', kicker: 'How this works', title: 'Break it, watch, fix it',
+    id: 'how', visual: 'cards', icons: ['window', 'alert', 'shield', 'question'], kicker: 'How this works', title: 'Break it, watch, fix it',
     points: [
       'Each example is a small working simulation of a real kind of AI system.',
       'You switch on a problem and watch what changes for the people affected.',
@@ -57,7 +71,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'warmup', time: '0–10 min', kicker: 'Warm-up', title: 'Where is AI in your work already?',
+    id: 'warmup', visual: 'families', icon: 'globe', time: '0–10 min', kicker: 'Warm-up', title: 'Where is AI in your work already?',
     task: 'In your group, name three AI systems you use or are affected by at work. Then find where they sit on the map: classical machine learning, deep learning, generative AI or AI agents.',
     link: { to: '/', label: 'Open the map of examples' },
     notes: [
@@ -68,7 +82,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'predict', time: '10 min', kicker: 'Before you click', title: 'A bank removes ethnicity from its credit model. Is it fair now?',
+    id: 'predict', visual: 'answers', time: '10 min', kicker: 'Before you click', title: 'A bank removes ethnicity from its credit model. Is it fair now?',
     points: ['Take ten seconds and decide: yes, no, or it depends.', 'Keep your answer in mind. You will check it in a moment.'],
     notes: [
       'Ask for a show of hands for each answer. Do not comment yet.',
@@ -76,7 +90,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'credit', time: '10–25 min', kicker: 'Break and fix', title: 'Credit scoring with postcodes',
+    id: 'credit', visual: 'link', icon: 'table', time: '10–25 min', kicker: 'Break and fix', title: 'Credit scoring with postcodes',
     task: 'Open the credit example. The postcode problem is already on. Look at who gets approved in each group before and after. Then find the safeguard that fixes it. Note one thing that surprised you.',
     link: { to: '/model/credit?p=zip', label: 'Open credit scoring with the postcode problem on' },
     notes: [
@@ -87,7 +101,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'credit-debrief', time: '20–25 min', kicker: 'What we saw', title: 'Bias gets in three ways',
+    id: 'credit-debrief', visual: 'bias', icons: ['link', 'flag', 'chart'], time: '20–25 min', kicker: 'What we saw', title: 'Bias gets in three ways',
     points: [
       'Proxies: inputs such as postcode that stand in for protected characteristics.',
       'Labels: the model learns from past human decisions, including their mistakes.',
@@ -101,7 +115,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'framework', time: '25–40 min', kicker: 'One framework', title: 'Look at it through the rules that apply to you',
+    id: 'framework', visual: 'frameworks', icon: 'book', time: '25–40 min', kicker: 'One framework', title: 'Look at it through the rules that apply to you',
     task: 'Use “View through” to pick the framework that matters most to your organisation. Open its guide and follow the first four steps of its learning path.',
     link: { to: '/rules', label: 'Choose a framework' },
     notes: [
@@ -111,7 +125,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'eu-tiers', time: '35–40 min', kicker: 'The EU AI Act in one slide', title: 'Four levels of risk, four sets of dates',
+    id: 'eu-tiers', visual: 'tiers', tiers: ['prohibited', 'limited', 'high', 'minimal'], time: '35–40 min', kicker: 'The EU AI Act in one slide', title: 'Four levels of risk, four sets of dates',
     points: [
       'Banned: for example social scoring, and emotion recognition at work or in schools. Since 2 February 2025.',
       'Transparency duties: tell people they are talking to an AI, and label deepfakes. Since 2 August 2026.',
@@ -125,7 +139,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'compare', time: '40–50 min', kicker: 'Compare', title: 'Same system, different countries',
+    id: 'compare', visual: 'link', icon: 'swap', time: '40–50 min', kicker: 'Compare', title: 'Same system, different countries',
     task: 'Open Compare and choose Transparency. Where would your organisation comply in one country and not in another? Try the gap finder with two frameworks your organisation deals with.',
     link: { to: '/compare?topic=transparency', label: 'Open Compare on transparency' },
     notes: [
@@ -135,7 +149,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'hard', time: '50–55 min', kicker: 'The hard case', title: 'When no safeguard works',
+    id: 'hard', visual: 'link', icon: 'alert', time: '50–55 min', kicker: 'The hard case', title: 'When no safeguard works',
     task: 'Open the call-centre example with emotion scores used in performance reviews. Try the safeguards. What is left?',
     link: { to: '/model/emotion?p=rank', label: 'Open the call-centre example' },
     notes: [
@@ -146,7 +160,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'takeaway', time: '55–60 min', kicker: 'Take away', title: 'One system, one category, one check',
+    id: 'takeaway', visual: 'phrases', icons: ['box', 'layers', 'check'], time: '55–60 min', kicker: 'Take away', title: 'One system, one category, one check',
     task: 'Write down, on your own: one AI system at your work, the category you think it falls into, and one safeguard you will check next week.',
     notes: [
       'Give people two quiet minutes to write. Push for something specific (“next week I will ask our HR vendor for approval rates by group”) rather than “be more careful with AI”. Research on implementation intentions (Gollwitzer and Sheeran, 2006) found that specific plans are carried out more often than general good intentions.',
@@ -155,7 +169,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    id: 'after', kicker: 'After today', title: 'Make it stick',
+    id: 'after', visual: 'cards', icons: ['calendar', 'clipboard', 'together'], icon: 'together', kicker: 'After today', title: 'Make it stick',
     points: [
       'In a week: take the quiz for the framework you looked at. Coming back after a gap is the best way to remember.',
       'For your own systems: run them through the classification wizard or add them to My AI register.',
