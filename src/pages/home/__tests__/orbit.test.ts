@@ -7,7 +7,8 @@ import { SHORT_NAME } from '../../../data/shortNames';
 import type { UniverseNode } from '../../../three/Universe';
 import { CORE_WORD, FlatOrbit, RING_WORD } from '../FlatOrbit';
 import { howNodes } from '../homeLogic';
-import { FLAT, apart, clampLabelX, flatLayout, labelBox, placeLabels, type LabelItem } from '../orbitLogic';
+import { apart, labelBox, placeLabels, type LabelItem } from '../../../three/labelLogic';
+import { FLAT, clampLabelX, flatLayout } from '../orbitLogic';
 
 const item = (id: string, x: number, y: number, d: number, w = 80, h = 16): LabelItem => ({ id, x, y, w, h, d });
 
