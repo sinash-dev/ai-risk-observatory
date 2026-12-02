@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Disclosure, DISCLOSURE_GROUP, OpenAll } from '../components/ui/Disclosure';
 import { Entry, EntryList } from '../components/ui/Entry';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -8,7 +7,9 @@ import { CASES, OUTCOME_LABEL, type Case, type OutcomeType } from '../data/cases
 import { RISK_BY_KEY, TIERS, TIER_BY_ID } from '../data/risks';
 import type { RiskKey, TierId } from '../data/types';
 import { url } from '../lib/util';
-import { caseAnchor } from './cases/logic';
+import { FilterFigures } from './cases/FilterFigures';
+import { Timeline } from './cases/Timeline';
+import { applyFilters, caseAnchor } from './cases/logic';
 import './cases/cases.css';
 import { Icon } from '../components/companies/icons';
 
@@ -63,16 +64,23 @@ export default function Cases() {
   const [from, setFrom] = useState(MIN);
   const [to, setTo] = useState(MAX);
   const [view, setView] = useState<'grid' | 'timeline'>('grid');
+  const [jump, setJump] = useState<string | null>(null);
 
-  const shown = useMemo(() => CASES.filter((c) =>
-    (harm === 'all' || c.harms.includes(harm)) && (family === 'all' || c.family === family) && (sector === 'all' || c.sector === sector)
-    && (jur === 'all' || c.jur === jur) && (type === 'all' || c.type === type) && c.y >= from && c.y <= to), [harm, family, sector, jur, type, from, to]);
+  const shown = useMemo(() => applyFilters(CASES, { harm, family, sector, jur, type, from, to }), [harm, family, sector, jur, type, from, to]);
 
   const harms = uniq(CASES.flatMap((c) => c.harms));
   const sectors = uniq(CASES.map((c) => c.sector)).sort();
   const jurs = uniq(CASES.map((c) => c.jur)).sort();
   const types = uniq(CASES.map((c) => c.type));
   const reset = () => { setHarm('all'); setFamily('all'); setSector('all'); setJur('all'); setType('all'); setFrom(MIN); setTo(MAX); };
+  /** From the timeline: show the list and bring that case's row into view (the row opens itself on its fragment). */
+  const openRow = (c: Case) => { setView('grid'); setJump(caseAnchor(c.title)); };
+  useEffect(() => {
+    if (view !== 'grid' || !jump) return;
+    setJump(null);
+    if (location.hash === `#${jump}`) window.dispatchEvent(new Event('hashchange'));
+    else location.hash = jump;
+  }, [view, jump]);
   const pct = (y: number) => ((y - MIN) / Math.max(1, MAX - MIN)) * 100;
 
   return (
@@ -91,6 +99,7 @@ export default function Cases() {
       />
 
       <div className="card card-pad filters">
+        <FilterFigures filters={{ harm, family, sector, jur, type, from, to }} harms={harms} jurs={jurs} min={MIN} max={MAX} setHarm={setHarm} setJur={setJur} setRange={(a, b) => { setFrom(a); setTo(b); }} />
         <Chips label="Harm" all={harms} value={harm} set={setHarm} name={(k) => RISK_BY_KEY[k].short} />
         <Chips label="Model family" all={TIERS.map((t) => t.id)} value={family} set={setFamily} name={(k) => TIER_BY_ID[k].label} />
         <Chips label="Sector" all={sectors} value={sector} set={setSector} name={(s) => s} />
@@ -123,23 +132,7 @@ export default function Cases() {
           </EntryList>
         </>
       ) : (
-        <div className="case-tl scroll-x" tabIndex={0} role="region" aria-label="Cases by year, scrolls sideways">
-          <div className="case-tl-in">
-            <div className="case-axis" />
-            {uniq(shown.map((c) => c.y)).sort().map((y) => (
-              <div key={y} className="case-year">
-                <span className="mono small">{y}</span>
-                <ul>
-                  {shown.filter((c) => c.y === y).map((c, i) => (
-                    <motion.li key={c.title} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                      <a href={url(`/model/${c.lab.id}`)} title={c.text}><span className="dot" style={{ background: TIER_BY_ID[c.family].color }} />{c.title}</a>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Timeline shown={shown} all={CASES} min={MIN} max={MAX} onOpen={openRow} />
       )}
       {shown.length === 0 && <p className="muted" style={{ marginTop: 20 }}>No cases match these filters. <button className="based-btn" onClick={reset}>Clear filters</button></p>}
 
