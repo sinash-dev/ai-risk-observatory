@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import type { Lens } from '../../data/frameworks';
 import { fwColor } from '../../data/fwKind';
 import { FW_BY_ID } from '../../data/frameworks';
+import { LazyFigure } from './LazyFigure';
 import { REQ_WORD, frameworkOrder, type ReqState } from './modelLogic';
 import { coverageColumns } from './modelPics';
 import './modelPics.css';
@@ -24,7 +25,9 @@ function Mark({ state }: { state: ReqState }) {
  */
 function Matrix({ labId, m, lens }: { labId: string; m: Set<string>; lens: Lens }) {
   const cols = useMemo(() => coverageColumns(frameworkOrder(lens), labId, m), [labId, m, lens]);
+  const rows = Math.max(...cols.map((c) => c.cells.length));
   return (
+    <LazyFigure minBlock={rows * 54 + 90}>
     <figure className="cm">
       <div className="cm-scroll" role="region" aria-label="Requirements by framework" tabIndex={0}>
         <ol className="cm-cols">
@@ -46,6 +49,7 @@ function Matrix({ labId, m, lens }: { labId: string; m: Set<string>; lens: Lens 
       </div>
       <figcaption className="cm-cap">In the simulation. Indicative, for teaching.</figcaption>
     </figure>
+    </LazyFigure>
   );
 }
 

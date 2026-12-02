@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import type { LabDef } from '../../data/types';
+import { LazyFigure } from './LazyFigure';
 import { stackLayers } from './modelPics';
 import './modelPics.css';
 
@@ -10,6 +11,7 @@ import './modelPics.css';
 function Stack({ lab, s, m }: { lab: LabDef; s: Set<string>; m: Set<string> }) {
   const layers = useMemo(() => stackLayers(lab, s, m), [lab, s, m]);
   return (
+    <LazyFigure minBlock={420}>
     <figure className="sk" aria-label="Safeguards by stage">
       <p className="sk-title">Safeguards by stage</p>
       <ol className="sk-layers">
@@ -44,6 +46,7 @@ function Stack({ lab, s, m }: { lab: LabDef; s: Set<string>; m: Set<string> }) {
         ))}
       </ol>
     </figure>
+    </LazyFigure>
   );
 }
 

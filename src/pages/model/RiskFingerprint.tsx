@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { RISKS, computeScores } from '../../data/risks';
 import type { LabDef, RiskKey } from '../../data/types';
+import { LazyFigure } from './LazyFigure';
 import { FP_BADGE_AT, FP_CENTRE, FP_SIZE, polygonPoints, ringPoints, spokePoint } from './modelPics';
 import './modelPics.css';
 
@@ -19,6 +20,7 @@ function Fingerprint({ lab, s, m }: { lab: LabDef; s: Set<string>; m: Set<string
     relevant: new Set<RiskKey>([...(Object.keys(lab.baseRisk) as RiskKey[]), ...lab.stressors.flatMap((x) => Object.keys(x.risk) as RiskKey[])]),
   }), [lab, s, m]);
   return (
+    <LazyFigure minBlock={560}>
     <figure className="fp" aria-label="Shape of the eight harms">
       <svg className="fp-svg" viewBox={`0 0 ${FP_SIZE} ${FP_SIZE}`} aria-hidden="true" focusable="false">
         {RINGS.map((r) => <polygon key={r} className={`fp-ring${r === 100 ? ' fp-ring-end' : ''}`} points={ringPoints(r)} />)}
@@ -54,6 +56,7 @@ function Fingerprint({ lab, s, m }: { lab: LabDef; s: Set<string>; m: Set<string
         <span className="fp-note">Indicative, for teaching.</span>
       </figcaption>
     </figure>
+    </LazyFigure>
   );
 }
 
