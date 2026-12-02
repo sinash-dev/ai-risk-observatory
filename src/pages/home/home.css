@@ -53,6 +53,9 @@
 /* three steps: one path, down on a phone and across from 860 px, from the same words and links as before */
 .home-how { margin-block-start: var(--space-4); }
 .home-how .pth-label { font-family: var(--serif); font-size: var(--fs-h3); }
+.home-how .pth-li { position: relative; }
+/* the whole step is the link's target, as the card was (at least 44 px tall) */
+.home-how .pth-label a::after { content: ''; position: absolute; inset: 0; }
 .home-how .pth-meta { font-size: var(--fs-copy); line-height: var(--lh-copy); color: var(--muted); max-inline-size: 36ch; }
 
 /* four doors: one column, two by two from 860 px; each with a large icon */

@@ -73,6 +73,9 @@ function Ring({ r, color }: { r: number; color: string }) {
 /** Geometry shared by every node. */
 interface Geo { sphere: THREE.SphereGeometry; wire: THREE.EdgesGeometry; dot: THREE.SphereGeometry }
 
+/** halo strength at rest: explored examples glow, generative AI glows softly (set from the start, so nothing fades in) */
+const restGlow = (n: Pick<UniverseNode, 'explored' | 'ring'>) => (n.explored ? 0.6 : n.ring === 2 ? 0.45 : 0.22);
+
 /** the matte body of a classical model: its colour, darkened */
 const matte = (c: THREE.Color) => c.clone().lerp(new THREE.Color(DARK), 0.45);
 
@@ -80,14 +83,14 @@ const matte = (c: THREE.Color) => c.clone().lerp(new THREE.Color(DARK), 0.45);
  * One example. Its family shows in the material: classical models are matte, deep learning is a bright core in a
  * translucent shell, generative AI glows softly, agents carry a wireframe edge. All colours ease to the lens colour.
  */
-function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseNode; angle: number; glow: THREE.Texture; geo: Geo; hovered: boolean; setHover: (h: { id: string; flip: boolean; low: boolean } | null) => void; onPick: (id: string) => void }) {
+function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseNode; angle: number; glow: THREE.Texture; geo: Geo; hovered: boolean; setHover: (h: { id: string; side: TipSide; low: boolean } | null) => void; onPick: (id: string) => void }) {
   const g = useRef<THREE.Group>(null);
   const target = useMemo(() => new THREE.Color(n.color), [n.color]);
   const mats = useMemo(() => {
     const c = new THREE.Color(n.color);
     return {
       rim: new THREE.MeshBasicMaterial({ color: c.clone(), side: THREE.BackSide }),
-      halo: new THREE.SpriteMaterial({ map: glow, color: c.clone(), transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }),
+      halo: new THREE.SpriteMaterial({ map: glow, color: c.clone(), transparent: true, opacity: restGlow(n), depthWrite: false, blending: THREE.AdditiveBlending }),
       body: n.ring === 0
         ? new THREE.MeshStandardMaterial({ color: matte(c), roughness: 1, metalness: 0 })
         : n.ring === 2
@@ -100,7 +103,7 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
   }, [glow, n.ring]); // created once per node; colours then ease to the lens colour in useFrame
   useEffect(() => () => { Object.values(mats).forEach((m) => m.dispose()); }, [mats]);
   const tint = useMemo(() => matte(target), [target]);
-  const glowTo = hovered ? 0.7 : n.explored ? 0.6 : n.ring === 2 ? 0.45 : 0.22;
+  const glowTo = hovered ? 0.7 : restGlow(n);
   useFrame((_, dt) => {
     const k = 1 - Math.exp(-dt * 7.5); // ~400 ms to settle
     mats.rim.color.lerp(target, k);
@@ -122,7 +125,7 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
       <group
         ref={g}
         name={`node-${n.id}`}
-        onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover({ id: n.id, flip: e.pointer.x > 0.2, low: e.pointer.y < 0 }); document.body.style.cursor = 'pointer'; }}
+        onPointerOver={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover({ id: n.id, side: e.pointer.x < -0.25 ? 'end' : e.pointer.x > 0.25 ? 'start' : 'mid', low: e.pointer.y < 0 }); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { setHover(null); document.body.style.cursor = ''; }}
         onClick={(e) => { e.stopPropagation(); document.body.style.cursor = ''; onPick(n.id); }}
       >
@@ -150,11 +153,14 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
   );
 }
 
-/** The hovered example's card, on the side away from the nearer edge, and above its name in the lower half (below it in the upper half). */
-function Tip({ n, flip, low }: { n: UniverseNode; flip: boolean; low: boolean }) {
+/** Where the hovered card goes: beside the node towards the middle of the frame, or above or below it near the middle. */
+type TipSide = 'start' | 'end' | 'mid';
+
+/** The hovered example's card. It never covers the node's own name and stays inside the frame. */
+function Tip({ n, side, low }: { n: UniverseNode; side: TipSide; low: boolean }) {
   return (
-    <Html position={[flip ? -0.3 : 0.3, low ? 0.3 : -0.8, 0]} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
-      <div className={`u-tip${flip ? ' u-tip--flip' : ''}${low ? ' u-tip--up' : ''}`}>
+    <Html position={[0, 0, 0]} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>
+      <div className={`u-tip u-tip--${side}${low ? ' u-tip--up' : ''}`}>
         <div className="u-tip-h"><span className="u-glyph" style={{ borderColor: n.color, color: n.color }}>{n.glyph}</span><b>{n.title}</b></div>
         <div className="u-tip-app">{n.app}</div>
         <div className="u-tip-chip"><span className="swatch" style={{ background: n.color }} />{n.status}</div>
@@ -164,7 +170,7 @@ function Tip({ n, flip, low }: { n: UniverseNode; flip: boolean; low: boolean })
   );
 }
 
-function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; geo: Geo; hover: { id: string; flip: boolean; low: boolean } | null; setHover: (h: { id: string; flip: boolean; low: boolean } | null) => void; onPick: (id: string) => void; paused?: boolean }) {
+function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; geo: Geo; hover: { id: string; side: TipSide; low: boolean } | null; setHover: (h: { id: string; side: TipSide; low: boolean } | null) => void; onPick: (id: string) => void; paused?: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => { if (ref.current && !hover && !paused) ref.current.rotation.y += SPEED[i] * dt; });
   return (
@@ -176,7 +182,7 @@ function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick
         return (
           <group key={n.id}>
             <Node n={n} angle={angle} glow={glow} geo={geo} hovered={on} setHover={setHover} onPick={onPick} />
-            {on && <group position={[Math.cos(angle) * RADII[i], 0, Math.sin(angle) * RADII[i]]}><Tip n={n} flip={hover!.flip} low={hover!.low} /></group>}
+            {on && <group position={[Math.cos(angle) * RADII[i], 0, Math.sin(angle) * RADII[i]]}><Tip n={n} side={hover!.side} low={hover!.low} /></group>}
           </group>
         );
       })}
@@ -238,12 +244,12 @@ function Rig({ hover, paused }: { hover: string | null; paused?: boolean }) {
   );
 }
 
-/** The rectangles labels must keep clear of, in canvas pixels: the core's word, the key, the Pause button. */
-function obstacles(canvas: HTMLCanvasElement, core = true): Box[] {
+/** The rectangles labels must keep clear of, in canvas pixels: the core's word and the Pause button. */
+function obstacles(canvas: HTMLCanvasElement): Box[] {
   const frame = canvas.closest('[data-stage-frame]') ?? canvas.parentElement;
   if (!frame) return [];
   const c = canvas.getBoundingClientRect();
-  return [...frame.querySelectorAll<HTMLElement>(core ? '.u-core, [data-obstacle], .scene-pause' : '[data-obstacle]')]
+  return [...frame.querySelectorAll<HTMLElement>('.u-core, .scene-pause')]
     .map((el) => el.getBoundingClientRect())
     .filter((b) => b.width > 0 && b.height > 0)
     .map((b) => ({ x0: b.left - c.left - 4, x1: b.right - c.left + 4, y0: b.top - c.top - 4, y1: b.bottom - c.top + 4 }));
@@ -251,7 +257,7 @@ function obstacles(canvas: HTMLCanvasElement, core = true): Box[] {
 
 /**
  * Keeps labels readable: about eight times a second, measure every name where it is drawn, walk them nearest first,
- * and show at most a few whose box clears the names already shown, the core's word, the key and the Pause button, and
+ * and show at most a few whose box clears the names already shown, the core's word and the Pause button, and
  * stays inside the frame. The hovered name always shows. Only label opacity changes, directly on the DOM, so React does not re-render.
  */
 function Declutter({ ids, hover }: { ids: string[]; hover: string | null }) {
@@ -285,25 +291,23 @@ const MAX_POLAR = THREE.MathUtils.degToRad(80);
 
 /**
  * Sets the camera distance from the frame's shape, so the whole outer ring, its dots and the labels under them fit
- * at every turn of the auto-rotation below the key and the Pause button, then centres the drawing in the space left
- * (a projection offset, so nothing in the scene moves). Runs when the frame is resized. The fog moves with the camera.
+ * at every turn of the auto-rotation, then centres the drawing vertically (a projection offset, so nothing in the scene
+ * moves). Runs when the frame is resized. The fog moves with the camera.
  * On first load (not when motion is paused) the camera eases in once from a little farther out.
  */
 function FitCamera({ paused }: { paused?: boolean }) {
-  const { camera, size, scene, gl } = useThree();
-  const fit = useRef({ d: 0, t0: -1, done: readPaused() });
+  const { camera, size, scene } = useThree();
+  const fit = useRef({ d: 0, t0: -1, n: 0, done: readPaused() });
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     const W = size.width, H = size.height;
     if (!W || !H) return;
-    // reserve the band any key laid over the top of the scene takes (the Pause button sits in a corner and is left out)
-    const top = Math.min(H * 0.3, Math.max(0, ...obstacles(gl.domElement, false).filter((b) => b.y0 < H / 2).map((b) => b.y1)));
     const tilt = new THREE.Matrix4().makeRotationX(TILT);
     const RR = RADII[3] + R * 1.5; // outer ring plus a dot and its wire edge
     const pts: THREE.Vector3[] = [];
     for (let i = 0; i < 48; i++) {
       const a = (i / 48) * Math.PI * 2;
-      for (const y of [-0.9, R * 1.5]) pts.push(new THREE.Vector3(Math.cos(a) * RR, y, Math.sin(a) * RR).applyMatrix4(tilt)); // -0.9 leaves room for a label
+      for (const y of [-0.75, R * 1.5]) pts.push(new THREE.Vector3(Math.cos(a) * RR, y, Math.sin(a) * RR).applyMatrix4(tilt)); // -0.75 leaves room for a label
     }
     const polar = cam.position.angleTo(new THREE.Vector3(0, 1, 0));
     const probe = new THREE.PerspectiveCamera(cam.fov, W / H, cam.near, cam.far);
@@ -323,24 +327,23 @@ function FitCamera({ paused }: { paused?: boolean }) {
       }
       return { x, y0, y1 };
     };
-    const span = 1.8 - (2 * top) / H; // screen units left for the drawing
-    const fits = (d: number) => { const e = extent(d); return e.x <= 0.92 && e.y1 - e.y0 <= span; };
+    const fits = (d: number) => { const e = extent(d); return e.x <= 0.92 && (e.y1 - e.y0) / 2 <= 0.9; };
     let lo = 4, hi = 40;
     for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
     const d = hi;
     const e = extent(d);
-    const yc = -top / H; // the centre of the space below the reserved band
     fit.current.d = d;
     cam.position.setLength(fit.current.done ? d : d * DOLLY_FROM);
-    cam.setViewOffset(W, H, 0, -((e.y0 + e.y1) / 2 - yc) * (H / 2), W, H);
+    cam.setViewOffset(W, H, 0, -((e.y0 + e.y1) / 2) * (H / 2), W, H); // centre the drawing vertically
     cam.updateProjectionMatrix();
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = d + 0.5; scene.fog.far = d + 12.5; }
-  }, [camera, scene, gl, size.width, size.height]);
+  }, [camera, scene, size.width, size.height]);
   useFrame(({ clock }) => {
     const f = fit.current;
     if (f.done || !f.d) return;
     if (paused) { f.done = true; camera.position.setLength(f.d); return; }
-    if (f.t0 < 0) f.t0 = clock.elapsedTime;
+    // the first frames compile shaders; start the clock after them so the ease is seen whole
+    if (f.t0 < 0) { if (++f.n < 3) return; f.t0 = clock.elapsedTime; }
     const p = Math.min(1, (clock.elapsedTime - f.t0) / DOLLY_S);
     const ease = 1 - Math.pow(1 - p, 3);
     camera.position.setLength(f.d * (DOLLY_FROM - (DOLLY_FROM - 1) * ease));
@@ -367,7 +370,7 @@ export default function Universe({ nodes, rings, onPick, active, paused }: Unive
     wire: new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(R * 1.45, 0)),
     dot: new THREE.SphereGeometry(0.06, 12, 8),
   }), []);
-  const [hover, setHover] = useState<{ id: string; flip: boolean; low: boolean } | null>(null);
+  const [hover, setHover] = useState<{ id: string; side: TipSide; low: boolean } | null>(null);
   const byRing = useMemo(() => [0, 1, 2, 3].map((i) => nodes.filter((n) => n.ring === i)), [nodes]);
   useEffect(() => () => { glow.dispose(); Object.values(geo).forEach((g) => g.dispose()); document.body.style.cursor = ''; }, [glow, geo]);
   return (
