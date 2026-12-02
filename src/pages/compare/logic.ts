@@ -57,3 +57,13 @@ export function gapText(have: FwId, extra: FwId): string {
     ? list.map((g) => `${g.label}: under ${FW_BY_ID[extra].short}, ${lowerFirst(g.b[1])} Under ${FW_BY_ID[have].short} this is ${lowerFirst(LEVEL[g.a[0]])}${g.a[0] ? `: ${lowerFirst(g.a[1])}` : '.'}`).join('\n\n')
     : `No topic where ${FW_BY_ID[extra].short} is two or more levels firmer than ${FW_BY_ID[have].short}.`;
 }
+
+export interface ProfileCell { id: string; label: string; level: number; word: string }
+
+/** The firmness profile of one framework: one cell per topic, in topic order, from the same table as the strength grid. Never sorted, never added up. */
+export function firmnessProfile(fw: FwId): ProfileCell[] {
+  return TOPICS.map((t) => {
+    const level = COMPARE[t.id][fw][0];
+    return { id: t.id, label: t.label, level, word: LEVEL[level] };
+  });
+}

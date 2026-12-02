@@ -13,6 +13,7 @@ import { url } from '../lib/util';
 import { exportFile, textBlob } from '../lib/exportFile';
 import { Bars } from './compare/Bars';
 import { Grid } from './compare/StrengthGrid';
+import { FirmnessProfile } from './compare/FirmnessProfile';
 import { PairedRows } from './compare/PairedRows';
 import { LEVEL } from './compare/logic';
 import { gridPng } from './compare/png';
@@ -71,6 +72,8 @@ export function Compare({ fw, query }: { fw?: string; query?: URLSearchParams })
           </div>
           <div className="cmp-mt14"><Grid topic={topic} setTopic={pick} fwHi={fwHi} /></div>
         </div>
+        <h3 className="cmp-prof-h">Firmness profile</h3>
+        <div className="card cmp-card"><FirmnessProfile initial={fwHi ?? 'eu'} /></div>
       </section>
 
       <section className="section" id="topic">
