@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react';
+import { memo, useMemo, type CSSProperties } from 'react';
 import { CASES } from '../../data/cases';
 import { RISK_BY_KEY } from '../../data/risks';
 import type { RiskKey } from '../../data/types';
@@ -38,7 +38,7 @@ function Figure({ title, hint, bars, top, kind }: { title: string; hint: string;
  * filter except its own row's, so a bar shows what picking it would leave. A harm count and a place count can be larger
  * than the result count because a case can name two or three harms.
  */
-export function FilterFigures({ filters, harms, jurs, min, max, setHarm, setJur, setRange }: {
+export const FilterFigures = memo(function FilterFigures({ filters, harms, jurs, min, max, setHarm, setJur, setRange }: {
   filters: CaseFilters;
   harms: RiskKey[];
   jurs: string[];
@@ -50,24 +50,27 @@ export function FilterFigures({ filters, harms, jurs, min, max, setHarm, setJur,
 }) {
   const buckets = useMemo(() => yearBuckets(min, max), [min, max]);
   // Fixed tops: the biggest count each row can have with no filter, so a bar shrinks as filters narrow the set.
-  const open: CaseFilters = { harm: 'all', family: 'all', sector: 'all', jur: 'all', type: 'all', from: min, to: max };
-  const tops = useMemo(() => ({
-    years: Math.max(0, ...bucketCounts(CASES, open, buckets)),
-    harm: Math.max(0, ...harmCounts(CASES, open, harms)),
-    jur: Math.max(0, ...jurCounts(CASES, open, jurs)),
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [buckets, harms, jurs, min, max]);
+  const tops = useMemo(() => {
+    const open: CaseFilters = { harm: 'all', family: 'all', sector: 'all', jur: 'all', type: 'all', from: min, to: max };
+    return {
+      years: Math.max(0, ...bucketCounts(CASES, open, buckets)),
+      harm: Math.max(0, ...harmCounts(CASES, open, harms)),
+      jur: Math.max(0, ...jurCounts(CASES, open, jurs)),
+    };
+  }, [buckets, harms, jurs, min, max]);
 
-  const yc = bucketCounts(CASES, filters, buckets);
-  const hc = harmCounts(CASES, filters, harms);
-  const jc = jurCounts(CASES, filters, jurs);
+  // Each row's counts depend on every filter but its own, so a change to one filter leaves the other two rows' counts as they were.
+  const { harm, family, sector, jur, type, from, to } = filters;
+  const yc = useMemo(() => bucketCounts(CASES, { harm, family, sector, jur, type, from, to }, buckets), [harm, family, sector, jur, type, buckets]);
+  const hc = useMemo(() => harmCounts(CASES, { harm, family, sector, jur, type, from, to }, harms), [family, sector, jur, type, from, to, harms]);
+  const jc = useMemo(() => jurCounts(CASES, { harm, family, sector, jur, type, from, to }, jurs), [harm, family, sector, type, from, to, jurs]);
 
   const yearBars: Bar[] = buckets.map((b, i) => {
-    const on = filters.from === b.from && filters.to === b.to;
+    const on = from === b.from && to === b.to;
     return { key: b.label, label: b.label, count: yc[i], on, onClick: () => (on ? setRange(min, max) : setRange(b.from, b.to)) };
   });
-  const harmBars: Bar[] = harms.map((k, i) => ({ key: k, label: RISK_BY_KEY[k].short, count: hc[i], color: RISK_BY_KEY[k].color, on: filters.harm === k, onClick: () => setHarm(filters.harm === k ? 'all' : k) }));
-  const jurBars: Bar[] = jurs.map((j, i) => ({ key: j, label: j, count: jc[i], on: filters.jur === j, onClick: () => setJur(filters.jur === j ? 'all' : j) }));
+  const harmBars: Bar[] = harms.map((k, i) => ({ key: k, label: RISK_BY_KEY[k].short, count: hc[i], color: RISK_BY_KEY[k].color, on: harm === k, onClick: () => setHarm(harm === k ? 'all' : k) }));
+  const jurBars: Bar[] = jurs.map((j, i) => ({ key: j, label: j, count: jc[i], on: jur === j, onClick: () => setJur(jur === j ? 'all' : j) }));
 
   return (
     <div className="csf-figs" role="group" aria-label="Case counts. Pick a bar to filter.">
@@ -76,4 +79,4 @@ export function FilterFigures({ filters, harms, jurs, min, max, setHarm, setJur,
       <Figure title="Cases by place" hint="scrolls sideways" bars={jurBars} top={tops.jur} kind="jur" />
     </div>
   );
-}
+});
