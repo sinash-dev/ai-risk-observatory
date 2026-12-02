@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { nextDeadlinesLite } from '../../../lib/graphLite';
 import { DateLadder, LadderGlyph, marksFromGraph } from '../Ladder';
-import { bracketOf, daysBetween, ladderAway, ladderPositions, pickMarks } from '../ladderLogic';
+import { bracketOf, daysBetween, ladderAway, ladderPositions, pickMarks, ladderNudges } from '../ladderLogic';
 
 const TODAY = '2026-12-01'; // the fixed clock of every date test
 
@@ -57,7 +57,7 @@ describe('DateLadder markup', () => {
   });
   it('draws the line as decoration only (the list carries every value) and puts the marks in proportion', () => {
     expect(html).toContain('class="ldr-axis" aria-hidden="true"');
-    const at = [...html.matchAll(/class="ldr-mk[^"]*" style="inset-inline-start:([\d.]+)%"/g)].map((m) => +m[1]);
+    const at = [...html.matchAll(/class="ldr-mk[^"]*" style="inset-inline-start:([\d.]+)%[^"]*"/g)].map((m) => +m[1]);
     expect(at).toHaveLength(4);
     expect(at[3]).toBe(100);
     expect(at[2]).toBeCloseTo((366 / 610) * 100, 1);
@@ -79,5 +79,13 @@ describe('LadderGlyph', () => {
     expect(new Set(widths).size).toBe(1);
     expect(html.match(/ldr-rung--on/g)).toHaveLength(1);
     expect(html).toContain('aria-hidden="true"');
+  });
+});
+
+describe('ladderNudges', () => {
+  it('pushes marks that sit on the same day apart and leaves the rest alone', () => {
+    expect(ladderNudges([0, 0, 0, 40, 41, 90])).toEqual([0, 1, 2, 0, 1, 0]);
+    expect(ladderNudges([10, 50, 90])).toEqual([0, 0, 0]);
+    expect(ladderNudges([])).toEqual([]);
   });
 });

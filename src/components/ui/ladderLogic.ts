@@ -63,3 +63,14 @@ export function pickMarks<T extends LadderDate>(marks: T[], max = LADDER_MAX): {
   const shown = sorted.slice(0, Math.min(max, LADDER_MAX));
   return { shown, more: sorted.length - shown.length };
 }
+
+/**
+ * How far to push each mark sideways so marks that fall on (nearly) the same day do not sit on top of each other:
+ * 0 for the first of a cluster, 1 for the next, and so on. `at` is the axis position in percent, in date order.
+ * The mark keeps its own number, so it still matches its row in the list.
+ */
+export function ladderNudges(at: readonly number[], gap = 4): number[] {
+  const out: number[] = [];
+  at.forEach((a, i) => { out.push(i > 0 && a - at[i - 1] < gap ? out[i - 1] + 1 : 0); });
+  return out;
+}

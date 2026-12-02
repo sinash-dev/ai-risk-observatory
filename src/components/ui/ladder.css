@@ -8,7 +8,7 @@
 .ldr-track::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 15px; block-size: 2px; background: var(--line-strong); }
 .ldr-now { position: absolute; inset-inline-start: 0; inset-block: 0; inline-size: 3px; background: var(--rubric); }
 .ldr-bracket { position: absolute; inset-block-start: 10px; block-size: 12px; border: 2px solid var(--ink); border-block-width: 2px; border-radius: var(--radius-label); background: repeating-linear-gradient(135deg, transparent 0 3px, var(--line-strong) 3px 4px); min-inline-size: 6px; }
-.ldr-mk { position: absolute; inset-block-start: 4px; inline-size: 24px; block-size: 24px; margin-inline-start: -12px; display: grid; place-items: center; border-radius: 50%; background: var(--paper2); border: 2px solid var(--ink); color: var(--ink); font: 700 var(--fs-meta) var(--mono); line-height: 1; }
+.ldr-mk { position: absolute; inset-block-start: 4px; inline-size: 24px; block-size: 24px; margin-inline-start: -12px; display: grid; place-items: center; border-radius: 50%; background: var(--paper2); border: 2px solid var(--ink); color: var(--ink); font: 700 var(--fs-meta) var(--mono); line-height: 1; transform: translateX(calc(var(--n, 0) * 26px)); }
 .ldr-mk--end { border-radius: var(--radius-label); background: var(--paper); }
 @container (min-width: 480px) { .ldr-axis { display: block; } }
 
