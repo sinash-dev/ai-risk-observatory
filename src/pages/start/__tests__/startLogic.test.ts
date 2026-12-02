@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { doneSteps, readStepStates, stepStates } from '../startLogic';
+import { OTHERS } from '../../Start';
+import { doneSteps, pathStateOf, readStepStates, splitLead, stepStates } from '../startLogic';
 
 describe('start steps from the register', () => {
   it('marks nothing done for an empty register, step 1 is next', () => {
@@ -22,5 +23,22 @@ describe('storage blocked', () => {
   it('does not throw when localStorage is missing', () => {
     vi.stubGlobal('localStorage', undefined);
     expect(readStepStates()).toEqual(['next', 'open', 'open', 'open', 'open']);
+  });
+});
+
+describe('path states and role leads', () => {
+  it('maps open to to-do and keeps done and next', () => {
+    expect(['done', 'next', 'open'].map((s) => pathStateOf(s as 'done' | 'next' | 'open'))).toEqual(['done', 'next', 'todo']);
+  });
+  it('splits a lead at its first sentence and loses nothing', () => {
+    for (const a of OTHERS) {
+      const { who, gets } = splitLead(a.lead);
+      expect(who.startsWith('For ')).toBe(true);
+      expect(gets.startsWith('You get')).toBe(true);
+      expect(`${who} ${gets}`).toBe(a.lead);
+    }
+  });
+  it('a one-sentence lead has nothing after it', () => {
+    expect(splitLead('Only this.')).toEqual({ who: 'Only this.', gets: '' });
   });
 });
