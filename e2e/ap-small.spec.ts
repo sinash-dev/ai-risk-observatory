@@ -72,6 +72,8 @@ test('E-03: eight rows with bar and tick, no gauges, one text line for value and
   await expect(line).toContainText('Business value');
   await expect(line).toContainText('Trust');
   // the trade-off line, the risk fingerprint and the coverage matrix each carry the caveat; the fingerprint (approved in Phase 3) never shows an area, total or grade
+  // the figures mount when they come near the viewport (LazyFigure): bring the risk rows into view first
+  await page.locator('.rr-row').first().scrollIntoViewIfNeeded();
   expect(await page.getByText('Indicative, for teaching.').count()).toBeGreaterThanOrEqual(1);
   await expect(page.locator('.fp-note').first()).toHaveText('Indicative, for teaching.');
   await expect(page.getByText('An indicative score for teaching, not a formal assessment.')).toHaveCount(1);
