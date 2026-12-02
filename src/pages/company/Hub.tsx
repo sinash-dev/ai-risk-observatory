@@ -4,13 +4,11 @@ import {
   AvailabilityBadge, CtaBand, DeliverablesList, FaqAccordion, NotLegalAdvice, OfferHeader, HeadedRail, OfferSection, RichText, SoundsLikeYou,
 } from '../../components/companies';
 import { JourneyDiagram } from '../../components/companies/viz';
-import { OfferTiles } from '../../components/companies/OfferTiles';
 import { Link } from '../../components/Link';
 import { track } from '../../lib/track';
 import { url } from '../../lib/util';
 import { CommonToAll } from './hub/CommonToAll';
 import { OfferColumns } from './hub/OfferColumns';
-import { offerTiles } from './hub/offerTiles';
 import { CompareOffers } from './hub/CompareOffers';
 import { SUGGESTED_LABEL, suggestedStage } from './hub/suggest';
 import {
@@ -98,7 +96,6 @@ export default function Hub() {
   return (
     <HeadedRail header={<OfferHeader trail={PAGE_TRAIL} hero={HERO} />} toc={TOC} className="fc-offer fc-page" bodyClassName="fc-wrap fc-offer-body">
       <OfferSection id="offers" title={OFFERS_HEADING}>
-        <OfferTiles tiles={offerTiles({ note: false })} label="The three offers at a glance" onNavigate={(id) => track(`cta-hub-tiles-${id}`)} />
         <OfferColumns />
       </OfferSection>
 

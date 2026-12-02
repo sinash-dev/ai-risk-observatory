@@ -3,9 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { STEPS } from '../../../data/companies/assessment';
 import { OFFERS, OFFER_COLUMNS } from '../../../data/companies/hub';
-import { offerTiles } from '../../../pages/company/hub/offerTiles';
 import { HowWeKnowEntries } from '../HowWeKnow';
-import { OfferTiles } from '../OfferTiles';
 import { ProcessStrip, stripNodes } from '../ProcessStrip';
 import { ProcessTimeline } from '../ProcessTimeline';
 import { stepAnchor } from '../logic';
@@ -45,30 +43,6 @@ describe('ProcessStrip', () => {
   it('is left out when overview is off (a short group)', () => {
     const html = r(h(ProcessTimeline, { steps: STEPS, overview: false }));
     expect(html).not.toContain('pth--seq');
-  });
-});
-
-describe('OfferTiles', () => {
-  it('shows name, status and price line from the hub data, one link per offer', () => {
-    const tiles = offerTiles();
-    expect(tiles.map((t) => t.id)).toEqual(OFFER_COLUMNS.map((c) => c.id));
-    const html = r(h(OfferTiles, { tiles, label: 'x' }));
-    for (const c of OFFER_COLUMNS) {
-      const o = OFFERS[c.id];
-      expect(html).toContain(o.name);
-      expect(html).toContain(c.price.value);
-      if (c.price.unit) expect(html).toContain(c.price.unit);
-      expect(html).toContain(o.to.replace(/^\//, ''));
-    }
-    expect(html.match(/<li /g)).toHaveLength(3);
-    expect(html).toContain('Available now');
-    expect(html).toContain('Early access');
-  });
-  it('can leave out the note, and never computes or scales anything', () => {
-    const tiles = offerTiles({ note: false });
-    expect(tiles.every((t) => t.note === undefined)).toBe(true);
-    const html = r(h(OfferTiles, { tiles, label: 'x' }));
-    expect(html).not.toMatch(/style=/);
   });
 });
 
