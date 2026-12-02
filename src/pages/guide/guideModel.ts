@@ -124,3 +124,58 @@ export function phaseSteps(groups: readonly { date: string; count: number; revie
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .map((g) => ({ date: g.date, added: g.count, total: (total += g.count), reviewStatus: g.reviewStatus, inEffect: g.date <= today }));
 }
+
+export interface PenaltyStep {
+  /** the whole sentence of the data, verbatim */
+  text: string;
+  /** the part up to " for ": the cap as the data words it */
+  cap: string;
+  /** the rest of the sentence, from " for " on (empty when the sentence has no " for ") */
+  rest: string;
+}
+
+/**
+ * The leading sentences of a penalties text that begin "Up to": each is one step. The sentences are the data's own;
+ * nothing is added, summed or scaled. Fewer than two such sentences is not a ladder (returns []).
+ */
+export function penaltySteps(penalties: string): PenaltyStep[] {
+  const sentences = penalties.split(/(?<=[.!?])\s+(?=[A-Z“"(])/);
+  const steps: PenaltyStep[] = [];
+  for (const s of sentences) {
+    if (!s.startsWith('Up to ')) break;
+    const at = s.indexOf(' for ');
+    steps.push({ text: s, cap: at > 0 ? s.slice(0, at) : s, rest: at > 0 ? s.slice(at) : '' });
+  }
+  return steps.length >= 2 ? steps : [];
+}
+
+export interface FunctionsCycle {
+  govern: { t: string; d: string };
+  cycle: { t: string; d: string }[];
+}
+
+/** The four functions of NIST AI RMF found by their titles among a guide's key requirements; null when any is missing. */
+export function functionsCycle(items: readonly { t: string; d: string }[]): FunctionsCycle | null {
+  const by = (t: string) => items.find((i) => i.t === t);
+  const govern = by('Govern');
+  const cycle = ['Map', 'Measure', 'Manage'].map(by);
+  if (!govern || cycle.some((c) => !c)) return null;
+  return { govern, cycle: cycle as { t: string; d: string }[] };
+}
+
+export const ROLES_TITLE = 'Who does what: roles';
+
+export interface RolesFlow {
+  provider: string;
+  importer: string;
+  deployer: string;
+  accident: string;
+}
+
+/** The roles of the EU guide, named exactly as its list names them; null when the list is not that one. */
+export function rolesFlow(items: readonly { t: string }[]): RolesFlow | null {
+  const has = (t: string) => items.some((i) => i.t === t);
+  return has('Provider') && has('Deployer') && has('Importer and distributor') && has('Becoming a provider by accident')
+    ? { provider: 'Provider', importer: 'Importer and distributor', deployer: 'Deployer', accident: 'Becoming a provider by accident' }
+    : null;
+}
