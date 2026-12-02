@@ -90,3 +90,38 @@
 .cmp-inherit { color: inherit; }
 .cmp-bars-row { display: flex; gap: 10px; align-items: center; }
 .cmp-rel { position: relative; }
+
+/* strength grid: no word is broken (column heads and topic names), and a table too wide for its box scrolls with an edge shade.
+   The base rules are in components/ui/tools.css; the longer selector here wins over them. */
+.cmp-layout .cmp-table { min-inline-size: 832px; }
+.cmp-layout .cmp-table thead th:first-child, .cmp-layout .cmp-table th[scope='row'] { width: 128px; }
+.cmp-layout .cmp-table .grid-head { padding-inline: 0; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.cmp-layout .cmp-table .row-label { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.cmp-layout > .scroll-x { overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--paper) 30%, transparent) 0 0 / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, transparent) 100% 0 / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--line-strong), transparent) 0 0 / 12px 100% no-repeat scroll,
+    linear-gradient(to left, var(--line-strong), transparent) 100% 0 / 12px 100% no-repeat scroll; }
+@media (max-width: 719px) {
+  .cmp-layout .cmp-table { min-inline-size: 582px; }
+  .cmp-layout .cmp-table thead th:first-child, .cmp-layout .cmp-table th[scope='row'] { width: 120px; }
+  .cmp-layout .cmp-table .cell { min-width: 44px; }
+  .cmp-layout .cmp-table .row-label { overflow-wrap: normal; }
+}
+
+/* firmness profile: one framework across the topics, equal cells in topic order (nothing is ranked or added up) */
+.cmp-prof { display: grid; gap: var(--space-3); }
+.cmp-prof .gap-pick .btn, .cmp-prof .gap-pick select { min-block-size: 44px; }
+.cmp-prof-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.cmp-prof-cell { display: grid; grid-template-rows: auto auto auto; align-content: start; justify-items: start; gap: var(--space-2); min-inline-size: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: color-mix(in srgb, var(--accent-tint) 3%, transparent); }
+.cmp-prof-cell[data-level='1'] { background: color-mix(in srgb, var(--accent-tint) 10%, transparent); }
+.cmp-prof-cell[data-level='2'] { background: color-mix(in srgb, var(--accent-tint) 17%, transparent); }
+.cmp-prof-cell[data-level='3'] { background: color-mix(in srgb, var(--accent-tint) 24%, transparent); }
+.cmp-prof-topic { font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; color: var(--ink); overflow-wrap: break-word; hyphens: auto; }
+.cmp-prof-word { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink2); overflow-wrap: break-word; }
+@media (min-width: 480px) { .cmp-prof-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 860px) { .cmp-prof-list { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (forced-colors: active) { .cmp-prof-cell { border-color: CanvasText; } }
+@media print { .cmp-prof-cell { break-inside: avoid; } }
+.cmp-prof-h { margin-block: var(--space-5) 0; font-size: var(--fs-h3); }

@@ -1,10 +1,33 @@
+import { DateRail, type RailMark } from '../../components/stage';
 import { longDate, type Deadline } from '../../lib/register';
-import { groupDeadlines } from './dateGroups';
+import { groupDeadlines, type DateGroup } from './dateGroups';
 import './comingUp.css';
 
 /**
- * The dates still ahead, as a list (V-05): date, days away, then each system with its sentence. Replaces the dot chart,
- * whose "Today" and year labels overlapped and whose dates showed on hover only. Everything is text.
+ * One mark per date (not per system), so systems that share a date stand together. The words are the old list's words:
+ * the date as written, the days away, then each system with its sentence. `kind` stays `event`: the sentence already
+ * says "from", and no "Starts:" word is added.
+ */
+export function deadlineMarks(groups: DateGroup[]): RailMark[] {
+  return groups.map((g) => ({
+    key: g.iso,
+    from: g.iso,
+    dateText: g.long,
+    title: (
+      <span className="cu-what">
+        <span className="cu-away">{g.away}</span>
+        <span className="cu-sys">
+          {g.entries.map((e, i) => <span key={i} className="cu-e"><b>{e.system}</b><span className="small muted cu-label">{e.label}</span></span>)}
+        </span>
+      </span>
+    ),
+  }));
+}
+
+/**
+ * The dates still ahead (V-05), as dated marks on an axis with a Today rule. The same dates are written out below the axis
+ * in date order (`DateRail` always does that): date, days away, then each system with its sentence. On narrow screens
+ * the axis is left out and the list stays.
  */
 export function ComingUp({ items, today = new Date() }: { items: Deadline[]; today?: Date }) {
   const iso = today.toISOString().slice(0, 10);
@@ -13,19 +36,7 @@ export function ComingUp({ items, today = new Date() }: { items: Deadline[]; tod
   return (
     <div className="cu">
       <p className="cu-today mono">Today, {longDate(iso)}</p>
-      <ol className="cu-list" aria-label="Upcoming dates">
-        {groups.map((g) => (
-          <li key={g.iso} className="cu-item">
-            <span className="cu-head">
-              <time className="cu-date mono" dateTime={g.iso}>{g.long}</time>
-              <span className="cu-away">{g.away}</span>
-            </span>
-            <ul className="cu-sys">
-              {g.entries.map((e, i) => <li key={i}><b>{e.system}</b><span className="small muted cu-label">{e.label}</span></li>)}
-            </ul>
-          </li>
-        ))}
-      </ol>
+      <DateRail className="cu-rail" marks={deadlineMarks(groups)} today={iso} label="Upcoming dates" />
     </div>
   );
 }

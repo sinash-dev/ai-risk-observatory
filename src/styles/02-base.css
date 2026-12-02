@@ -40,7 +40,7 @@ main :is(.sec-cases li, .sec-cases .small, .fcv-j-layer-text, .fp-assessment-sub
 /* a note that is a box keeps the full box and takes the line length as padding instead */
 main p.fc-nla, main p.fp-api-disc { max-width: none; padding-inline-end: max(14px, calc(100% - var(--measure) - 14px)); } /* boxed notes keep their box */
 main p.classify-note { max-width: none; padding-inline-end: max(var(--card-pad), calc(100% - var(--measure) - var(--card-pad))); }
-main :is(p, dd, figcaption, .lead, .small, li:not(:where(nav, .crumbs, .toc) li)) a:not(.btn, .lift, .row-link, :has(> .pill, > .ticker-d), .link-btn, .sec-card, .start-step, .how-step, .card, .term-btn, .az a),
+main :is(p, dd, figcaption, .lead, .small, li:not(:where(nav, .crumbs, .toc) li)) a:not(.btn, .lift, .row-link, :has(> .pill, > .ticker-d), .link-btn, .sec-card, .start-step, .card, .term-btn, .az a),
 .footer :is(p, span) a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 ::selection { background: color-mix(in srgb, var(--accent-tint) 30%, transparent); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

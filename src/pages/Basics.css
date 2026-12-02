@@ -5,7 +5,7 @@
 .bas-serif { font-family: var(--serif); }
 .bas-pdesc { font-size: var(--fs-meta); color: var(--muted); line-height: 1.4; font-family: Manrope Variable, Manrope, sans-serif; }
 .bas-gap20 { gap: 20px; }
-.bas-sev { color: #e0716b; }
+.bas-sev { color: var(--bad); }
 .bas-sec-pad { padding: 30px 0 10px; }
 .bas-mt20 { margin-top: 20px; }
 .bas-mt18 { margin-top: 18px; }

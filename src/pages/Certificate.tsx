@@ -5,6 +5,7 @@ import { QUIZZES } from '../data/quizzes';
 import { SITE } from '../data/site';
 import { passed, useQuizResults } from '../lib/quizStore';
 import { url } from '../lib/util';
+import { CertGhost } from './learn/CertGhost';
 
 const NAME_KEY = 'are-quiz-name';
 
@@ -32,6 +33,8 @@ export default function Certificate() {
         </div>
         {!done.length && <p className="muted">No modules passed yet. <a href={url('/quiz')}>Start with a quiz</a>.</p>}
       </div>
+
+      {done.length === 0 && <CertGhost />}
 
       {done.length > 0 && (
         <section className="cert" aria-label="Certificate preview">

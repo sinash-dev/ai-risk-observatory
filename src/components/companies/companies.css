@@ -74,17 +74,6 @@
 
 /* ---------- process timeline ---------- */
 .fc-timeline { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
-.fc-overview { display: none; min-width: 0; max-width: 100%; }
-.fc-overview ol { list-style: none; margin: 0; padding: var(--space-1) 0 var(--space-2); display: flex; overflow-x: auto; }
-.fc-overview li { flex: 1 0 112px; position: relative; min-width: 0; }
-.fc-overview li:not(:first-child)::before { content: ''; position: absolute; top: 26px; inset-inline-start: -50%; width: 100%; height: 2px; background: var(--line2); }
-.fc-overview a { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 44px; padding: 6px var(--space-2); color: var(--ink); text-align: center; border-radius: var(--radius-control); }
-.fc-overview a:hover { text-decoration: none; background: var(--wash-1); }
-.fc-overview a:hover .fc-ov-t { color: var(--accent); }
-.fc-ov-n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper2); border: 1px solid var(--line3); font: 600 15px var(--serif); position: relative; z-index: 1; }
-.fc-ov-t { font-size: var(--fs-meta); font-weight: 600; line-height: 1.3; text-wrap: balance; }
-.fc-ov-w { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-meta); color: var(--muted); }
-@container (min-width: 760px) { .fc-overview { display: block; } }
 .fc-tl-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px var(--space-4); }
 .fc-tl-tools p { margin: 0; }
 .fc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
@@ -222,7 +211,6 @@
 /* ---------- print ---------- */
 @media print {
   .fc-fstrip-note p { color: #333; }
-  .fc-overview { display: none !important; }
   .fc-frame, .fc-step, .fc-faq-item, .fc-price, .fc-story, .fc-band { break-inside: avoid; }
   .fc-frame, .fc-price, .fc-band { box-shadow: none; }
   .fc-faq-item > .fc-faq-d { padding-inline: 0; }

@@ -4,7 +4,9 @@ import { ActionMenu } from '../components/ActionMenu';
 import { copyText, toast } from '../components/Toast';
 import { LAB_BY_ID, fwEntry } from '../data/labs';
 import { EMPTY, classify, type Answers } from '../lib/classify';
-import { PyramidMini } from '../components/RiskPyramid';
+import { VerdictLadder } from './classify/VerdictLadder';
+import { LawMap } from './classify/LawMap';
+import { BAND_ID, lawAnchor } from './classify/lawMapModel';
 import { tierOfCategory } from '../data/euTiers';
 import { track } from '../lib/track';
 import { CtaCard } from '../components/Cta';
@@ -92,9 +94,9 @@ export default function Classify({ query }: PageProps) {
   const resultView = result && eu && (
     <motion.div key="result" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="result q-result">
       <h2 ref={head} tabIndex={-1} className="q-result-h">Your result</h2>
-      <section className={`q-band res res-${eu.tone}`} aria-label="Verdict">
+      <section id={BAND_ID} className={`q-band res res-${eu.tone}`} aria-label="Verdict">
         <p className="label q-band-law">{eu.title}</p>
-        <p className="q-verdict">{eu.id === 'eu' && <PyramidMini tier={tierOfCategory(result.eu)} />}<span>{eu.verdict}</span></p>
+        <div className="q-verdict">{eu.id === 'eu' && <VerdictLadder tier={tierOfCategory(result.eu)} />}<span>{eu.verdict}</span></div>
         <LazyBoundary>
           <Suspense fallback={<div className="vs-hold" aria-hidden="true" />}>
             <VerdictStrip answers={a} verdict={eu.verdict} euFrom={eu.id === 'eu' ? result.euFrom : undefined} />
@@ -120,9 +122,10 @@ export default function Classify({ query }: PageProps) {
       {result.notes.length > 0 && <div className="card card-pad"><div className="label">Notes</div><ul>{result.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>}
       {others.length > 0 && (
         <section className="q-others">
+          <LawMap cards={result.cards} />
           <EntryList label="Other laws and frameworks">
             {others.map((c) => (
-              <Entry key={c.id} reference={c.title} title={c.verdict} as="h4">
+              <Entry key={c.id} id={lawAnchor(c.id)} reference={c.title} title={c.verdict} as="h4">
                 <div className="q-why-next">
                   <div><div className="label">Why</div><ul>{c.why.map((w) => <li key={w}>{w}</li>)}</ul></div>
                   <div><div className="label">What to do next</div><ul>{c.next.map((n) => <li key={n}>{n}</li>)}</ul></div>

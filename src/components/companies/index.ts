@@ -12,6 +12,7 @@ export { AppliesToEveryPrice, FrameBody, FrameLabels, InstrumentTable, ItemEntri
 export { FactStrip } from './FactStrip';
 export { SoundsLikeYou, StoryCard, DeliverablesList, PriceCard, PriceGrid } from './Cards';
 export { ProcessTimeline, WhoTag } from './ProcessTimeline';
+export { ProcessStrip, stripNodes } from './ProcessStrip';
 export { SampleOutputFrame } from './SampleOutputFrame';
 export { ComparisonTable } from './ComparisonTable';
 export { FaqAccordion } from './FaqAccordion';

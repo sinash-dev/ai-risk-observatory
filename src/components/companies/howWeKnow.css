@@ -4,3 +4,10 @@
 .hwk-count { color: var(--ink2); }
 .hwk-list .ui-entry { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .hwk-draft { margin: 0 0 var(--space-3); max-inline-size: var(--measure); }
+
+/* The Review entry: the words, then the three levels as a ladder under them */
+.hwk-review { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.hwk-review-text { min-inline-size: 0; }
+.hwk-review-text > :last-child { margin-block-end: 0; }
+.hwk-ladder { max-inline-size: 60rem; }
+.hwk-ladder .rvl-li { align-content: start; }

@@ -1,13 +1,38 @@
-import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { Icon } from '../components/companies/icons';
 import { Breadcrumbs } from '../components/Nav';
-import { TRACKS, TRACK_KEY, loadTrackProgress as load } from '../data/tracks';
+import { Path, pathStates, type PathNode } from '../components/stage';
+import { TRACKS, TRACK_KEY, loadTrackProgress as load, type Track } from '../data/tracks';
 import { setLens } from '../lib/lens';
 import { url } from '../lib/util';
 import { Tabs } from '../components/ui/Tabs';
 import '../components/ui/tools.css';
+import { ProgressRing } from './learn/ProgressRing';
+import { stepsDone, trackMinutes } from './learn/learnLogic';
+import './learn/tracks.css';
 
 export { TRACKS } from '../data/tracks';
+
+/** The steps of one track as a path: each keeps its checkbox, its link and its text; the path adds done, next and to do. */
+function TrackPath({ tr, ticked, toggle }: { tr: Track; ticked: number[]; toggle: (i: number) => void }) {
+  const ids = tr.steps.map((_, i) => String(i));
+  const states = pathStates(ids, ticked.filter((i) => i >= 0 && i < tr.steps.length).map(String));
+  const nodes: PathNode[] = tr.steps.map((s, i) => ({
+    id: ids[i],
+    state: states[i],
+    meta: <>{s.min} min{s.lens ? ' · view set to this framework' : ''}</>,
+    label: (
+      <span className="tk-step">
+        <label className="step-check tk-check">
+          <input type="checkbox" checked={ticked.includes(i)} onChange={() => toggle(i)} />
+          <span className="sr-only">Mark step {i + 1} as done</span>
+        </label>
+        <a href={url(s.to)} onClick={() => { if (s.lens) setLens(s.lens); }}><b>{i + 1}. {s.t}</b></a>
+      </span>
+    ),
+  }));
+  return <Path nodes={nodes} label={`Steps: ${tr.title}`} className="tk-path" />;
+}
 
 export default function Tracks() {
   const [done, setDone] = useState<Record<string, number[]>>(load);
@@ -25,49 +50,39 @@ export default function Tracks() {
       <div className="tracks">
         <Tabs
           label="Tracks"
-          className="track-tabs"
-          panelClassName="card card-pad"
+          className="track-tabs track-picker"
+          panelClassName="card card-pad track-panel"
           active={open}
           onChange={setOpen}
           tabs={TRACKS.map((tr) => {
-            const k = (done[tr.id] ?? []).length;
-            const n = k;
+            const k = stepsDone(tr, done[tr.id]);
+            const total = tr.steps.length;
             return {
               id: tr.id,
-              label: `${tr.title}${k ? ` · ${k}/${tr.steps.length}` : ''}`,
-              panel: (
+              label: (
                 <>
-                  <div className="track-head">
-                    <div>
-                      <h2 style={{ fontSize: 'var(--fs-h2)' }}>{tr.title}</h2>
-                      <p className="muted">{tr.who}</p>
-                      <div className="track-goals">
-                        <span className="label">By the end you will be able to</span>
-                        <ul>{tr.goals.map((g) => <li key={g}>{g}</li>)}</ul>
-                      </div>
-                    </div>
-                    <span className="tag">About {tr.steps.reduce((a, s) => a + s.min, 0)} minutes</span>
-                  </div>
-                  <ol className="stepper">
-                    <motion.span className="stepper-fill" aria-hidden animate={{ height: `${(n / tr.steps.length) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
-                    {tr.steps.map((s, i) => {
-                      const on = (done[tr.id] ?? []).includes(i);
-                      return (
-                        <li key={i} className={on ? 'on' : ''}>
-                          <label className="step-check">
-                            <input type="checkbox" checked={on} onChange={() => toggle(tr.id, i)} />
-                            <span className="sr-only">Mark step {i + 1} as done</span>
-                          </label>
-                          <div>
-                            <a href={url(s.to)} onClick={() => { if (s.lens) setLens(s.lens); }}><b>{i + 1}. {s.t}</b></a>
-                            <span className="muted small"> · {s.min} min{s.lens ? ' · view set to this framework' : ''}</span>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  <p className="dim small">Progress is saved in this browser only.</p>
+                  <span className="tp-ico"><Icon name={tr.icon ?? 'route'} size={22} /></span>
+                  <ProgressRing fill={k / total} size={44}><span className="tp-count">{k}/{total}</span></ProgressRing>
+                  <span className="tp-title">{`${tr.title}${k ? ` · ${k}/${total}` : ''}`}</span>
+                  <span className="tp-meta">{trackMinutes(tr)} min</span>
                 </>
+              ),
+              panel: (
+                <div className="track-grid">
+                  <div className="track-head">
+                    <h2 style={{ fontSize: 'var(--fs-h2)' }}>{tr.title}</h2>
+                    <p className="muted">{tr.who}</p>
+                    <span className="tag">About {trackMinutes(tr)} minutes</span>
+                    <div className="track-goals">
+                      <span className="label">By the end you will be able to</span>
+                      <ul>{tr.goals.map((g) => <li key={g}>{g}</li>)}</ul>
+                    </div>
+                  </div>
+                  <div className="track-steps">
+                    <TrackPath tr={tr} ticked={done[tr.id] ?? []} toggle={(i) => toggle(tr.id, i)} />
+                    <p className="dim small">Progress is saved in this browser only.</p>
+                  </div>
+                </div>
               ),
             };
           })}

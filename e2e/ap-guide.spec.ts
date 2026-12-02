@@ -42,6 +42,8 @@ test('G-01: the other guides use the same slots and drop an empty one', async ({
 });
 
 test('G-02: the next three dates are readable at 360 px with no sideways scroller', async ({ page }) => {
+  // the date ladder counts from "today": pin it, so the number of upcoming EU dates does not change every time a deadline passes
+  await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'));
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(BASE + 'rules/eu/');
   await expect(page.locator('#timeline .g-dates li')).toHaveCount(3);

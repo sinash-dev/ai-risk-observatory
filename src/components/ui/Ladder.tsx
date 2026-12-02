@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ReviewBadge } from '../ReviewBadge';
 import { fmtDate } from '../../data/site';
 import { dutiesText } from '../../lib/graphText';
-import { LADDER_MAX, ladderAway, ladderPositions, pickMarks, type LadderDate } from './ladderLogic';
+import { LADDER_MAX, ladderAway, ladderNudges, ladderPositions, pickMarks, type LadderDate } from './ladderLogic';
 import './ladder.css';
 
 /* ------------------------------------------------------------------ the glyph */
@@ -81,6 +81,7 @@ export function DateLadder({ marks, today, max = LADDER_MAX, label = 'The next d
   const { shown, more } = pickMarks(marks, max);
   if (shown.length === 0) return null;
   const pos = ladderPositions(shown, today);
+  const nudge = ladderNudges(pos.map((p) => p.at));
   const hasEnd = shown.some((m) => m.kind === 'ends');
   return (
     <div className="ldr">
@@ -93,7 +94,7 @@ export function DateLadder({ marks, today, max = LADDER_MAX, label = 'The next d
               {pos[i].until !== undefined && pos[i].until! > pos[i].at && (
                 <span className="ldr-bracket" style={{ insetInlineStart: `${pos[i].at}%`, inlineSize: `${pos[i].until! - pos[i].at}%` }} />
               )}
-              <span className={`ldr-mk${m.kind === 'ends' ? ' ldr-mk--end' : ''}`} style={{ insetInlineStart: `${pos[i].at}%` }}><span>{i + 1}</span></span>
+              <span className={`ldr-mk${m.kind === 'ends' ? ' ldr-mk--end' : ''}`} style={{ insetInlineStart: `${pos[i].at}%`, '--n': nudge[i] } as React.CSSProperties}><span>{i + 1}</span></span>
             </span>
           ))}
         </div>

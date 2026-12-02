@@ -83,7 +83,7 @@ test('cases: filters narrow the list', async ({ page }) => {
   await page.locator('.chips', { hasText: 'Outcome' }).getByRole('button', { name: 'Fine or settlement' }).click();
   await expect(async () => expect(await page.locator('.case-lib').count()).toBeLessThan(all)).toPass();
   await page.getByRole('button', { name: 'Timeline' }).click();
-  await expect(page.locator('.case-year').first()).toBeVisible();
+  await expect(page.locator('.tlx-year').first()).toBeVisible();
 });
 
 test('RSS feed and sitemap include the new pages', async ({ request }) => {

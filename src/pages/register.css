@@ -44,6 +44,14 @@
 .reg-empty .reg-org { justify-self: stretch; }
 
 .reg-summary { margin-block-start: var(--space-5); }
+/* the summary: the category bar and the progress ring side by side, "Coming up" across the full row below them
+   (the global rule made four narrow columns and left the right half of the second row empty) */
+.reg-page .reg-summary { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-block-end: var(--space-4); }
+.reg-page .reg-summary .reg-dl { grid-column: 1 / -1; }
+.reg-page .reg-prog { align-items: center; }
+@media (min-width: 860px) {
+  .reg-page .reg-summary { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
 .reg-editor { padding: var(--space-5); }
 
 @media (max-width: 859px) {
@@ -66,3 +74,19 @@
   /* the page's own padding is an inline style; on paper the sheet must start at the top */
   .reg-page { padding-block: 0 !important; }
 }
+
+/* ---------- empty state: the three steps beside the form, only where there is room ---------- */
+.reg-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.reg-steps { display: none; }
+@media (min-width: 1200px) {
+  .reg-start { grid-template-columns: minmax(0, 640px) minmax(0, 20rem); }
+  .reg-steps { display: block; padding: var(--space-4) var(--space-5); border-inline-start: 3px solid var(--line-strong); }
+}
+
+/* ---------- systems table: the level mark beside the tag ---------- */
+.reg-tierrow { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.reg-table .pyr-mini { inline-size: 26px; flex: none; }
+
+/* ---------- Actions tab: a colour rule at the start of each law card and its done count ---------- */
+.reg-actions .reg-card--law { border-inline-start: 5px solid var(--rc, var(--line-strong)); }
+.reg-card-pips { margin: 0; }

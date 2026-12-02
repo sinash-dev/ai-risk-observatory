@@ -1,5 +1,5 @@
 /** Pure helpers for the example page (`/model/<id>/`): the result line, the fact strip and the contents list. */
-import { FW_BY_ID, type FwId } from '../../data/frameworks';
+import { FRAMEWORKS, FW_BY_ID, type FwId } from '../../data/frameworks';
 import { fwEntry } from '../../data/labs';
 
 export interface Fig { label: string; before: number; after: number }
@@ -60,3 +60,26 @@ export const MODEL_TOC = [
   { id: 'checklist', label: 'Checklist' },
   { id: 'cases', label: 'Cases' },
 ];
+
+/** The state of one requirement in the simulation: every safeguard it names is on, some are, or none is. `null` when it names none. */
+export type ReqState = 'met' | 'partly' | 'not';
+export function reqStatus(sgs: string[] | undefined, on: Set<string>): ReqState | null {
+  if (!sgs?.length) return null;
+  const n = sgs.filter((id) => on.has(id)).length;
+  return n === sgs.length ? 'met' : n ? 'partly' : 'not';
+}
+/** The words of the three states, as they are written beside each duty in the text list. */
+export const REQ_WORD: Record<ReqState, string> = { met: 'Met', partly: 'Partly met', not: 'Not met' };
+
+/** Does this stakeholder look like an organisation (rather than a group of people)? A reading aid for the list, not a fact. */
+export const looksLikeOrg = (s: string) => /authorit|team|department|regulator|office|council|compan|provider|board|bank|store|developer|holders|staff representatives|works council|publishers/i.test(s);
+
+/** The stakeholders in their own order, split into people and organisations. */
+export function splitActors(stakeholders: string[]): { people: string[]; orgs: string[] } {
+  return { people: stakeholders.filter((x) => !looksLikeOrg(x)), orgs: stakeholders.filter(looksLikeOrg) };
+}
+
+/** The frameworks in the page's order: the lens first (if any), then the EU AI Act, then the rest in the site's usual order. */
+export function frameworkOrder(lens: 'all' | FwId): FwId[] {
+  return [...new Set<FwId>([...(lens === 'all' ? [] : [lens]), 'eu', ...FRAMEWORKS.map((f) => f.id)])];
+}

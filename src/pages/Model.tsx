@@ -19,7 +19,12 @@ import { recordLab, url, useProgress } from '../lib/util';
 import { Tabs } from '../components/ui/Tabs';
 import { Entry, EntryList } from '../components/ui/Entry';
 import { PageHeader } from '../components/ui/PageHeader';
-import { MODEL_TOC, classificationFacts, resultLine, type Fig } from './model/modelLogic';
+import { MODEL_TOC, classificationFacts, reqStatus, resultLine, type Fig } from './model/modelLogic';
+import { ActorsDiagram, PersonIcon, looksLikeOrg } from './model/ActorsDiagram';
+import { ClassificationStrip } from './model/ClassificationStrip';
+import { CoverageMatrix } from './model/CoverageMatrix';
+import { RiskFingerprint } from './model/RiskFingerprint';
+import { SafeguardStack } from './model/SafeguardStack';
 import { RiskRows } from './model/RiskRows';
 import './model/model.css';
 import '../components/ui/tools.css';
@@ -43,13 +48,6 @@ function KindIcon({ kind }: { kind: Stressor['kind'] }) {
   const d = { shortcut: 'M4 12h10M10 6l6 6-6 6', event: 'M12 3v10M12 17v.5M4 20h16L12 3z', attack: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' }[kind];
   return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 }
-function PersonIcon({ org }: { org: boolean }) {
-  return org
-    ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 9h.01M12 9h.01M16 9h.01M8 13h.01M16 13h.01" /></svg>
-    : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>;
-}
-const looksLikeOrg = (s: string) => /authorit|team|department|regulator|office|council|compan|provider|board|bank|store|developer|holders|staff representatives|works council|publishers/i.test(s);
-
 function Cost({ n }: { n: number }) {
   return <span className="cost" aria-label={`Effort ${n} of 5`} title={`Effort ${n} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>;
 }
@@ -105,8 +103,7 @@ function FrameworkBlock({ lab, fw, m }: { lab: LabDef; fw: FwId; m: Set<string> 
       <h3 className="m-asks">What it asks of you</h3>
       <EntryList className="m-duties" label={`What ${f.short} asks of you`}>
         {e.reqs.map(([text, ref, sgs], i) => {
-          const on = (sgs ?? []).filter((id) => m.has(id)).length;
-          const status = !sgs?.length ? null : on === sgs.length ? 'met' : on ? 'partly' : 'not';
+          const status = reqStatus(sgs, m);
           return (
             <Entry key={i} reference={ref || undefined} title={text} as="h4">
               {sgs && sgs.length > 0 && (
@@ -272,6 +269,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
             <div>
               <div className="label">Who is affected</div>
               <div className="people">{lab.stakeholders.map((p) => <span key={p} className="person"><PersonIcon org={looksLikeOrg(p)} />{p}</span>)}</div>
+              <ActorsDiagram lab={lab} />
             </div>
           </div>
           <div className="stack">
@@ -304,6 +302,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
             </div>
           </div>
         </div>
+        <ClassificationStrip labId={lab.id} lens={lens} />
       </section>
 
       <section className="wrap m-wrap section m-sec" id="simulation">
@@ -356,6 +355,8 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           </div>
         </div>
 
+        <SafeguardStack lab={lab} s={s} m={m} />
+
         <AnimatePresence>
           {allHandled && (
             <motion.a href="#residual" className="complete-chip" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -387,6 +388,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
           <div className="results-side">
           <div className="card card-pad">
             <h3>Risk level</h3>
+            <RiskFingerprint lab={lab} s={s} m={m} />
             <RiskRows scores={scores} base={base} relevant={relevant} />
             <p className="dim small mod-mt10">Tick: the system as designed. Faded rows: harms this example does not mainly involve. An indicative score for teaching, not a formal assessment.</p>
           </div>
@@ -403,6 +405,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         {lens === 'all' ? (
           <>
             <p className="muted mod-measure">Each framework looks at this system differently. Pick one to see how it classifies the use, what it requires, and whether the safeguards you switched on meet it.</p>
+            <CoverageMatrix labId={lab.id} m={m} lens={lens} />
             <Tabs
               label="Frameworks"
               className="m-tabs"
@@ -415,6 +418,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
         ) : (
           <>
             <p className="muted mod-mt8">Showing {fwName(lens)} only. <a href="#" onClick={(ev) => { ev.preventDefault(); setLens('all'); }}>Show all frameworks</a></p>
+            <CoverageMatrix labId={lab.id} m={m} lens={lens} />
             <div className="m-panel mod-mt18">
               <FrameworkBlock key={curTab} lab={lab} fw={curTab} m={m} />
             </div>

@@ -28,7 +28,8 @@ test.describe('home (H-01)', () => {
     const doors = await y('.home-doors');
     const map = await y('[data-tour="orbit"]');
     expect(steps).toBeLessThan(doors);
-    expect(doors).toBeLessThan(map);
+    // the map is now the co-hero beside the promise, above the steps and the doors
+    expect(map).toBeLessThan(steps);
     await expect(page.locator('.home-doors > a')).toHaveCount(4);
     await expect(page.locator('details.ui-disc').first()).toHaveAttribute('open', '');
     const opacity = await page.locator('.home-hero-text, .hero-text').first().evaluate((el) => getComputedStyle(el).opacity);

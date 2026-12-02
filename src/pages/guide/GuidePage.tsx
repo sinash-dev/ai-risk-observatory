@@ -27,7 +27,8 @@ import { go, splitOpening, url } from '../../lib/util';
 import { DateLadder, marksFromGraph, type LadderMark } from '../../components/ui/Ladder';
 import { bracketOf } from '../../components/ui/ladderLogic';
 import { PhaseSteps } from './PhaseSteps';
-import { extraSlot, guideSlots, guideToc, nextDates, splitRef, type DateRow, type SlotId } from './guideModel';
+import { BarKey, FunctionsRing, PenaltyLadder, RoadmapPath, RolesChain } from './GuideFigures';
+import { ROLES_TITLE, extraSlot, guideSlots, guideToc, nextDates, splitRef, type DateRow, type SlotId } from './guideModel';
 import './guide.css';
 import { Icon } from '../../components/companies/icons';
 
@@ -68,6 +69,7 @@ function ExtraBlock({ x, id, panel }: { x: Extra; id: string; panel: boolean }) 
     <div className="g-block" id={id}>
       <h3>{x.title}</h3>
       {x.intro && <p className="g-intro">{x.intro}</p>}
+      {x.title === ROLES_TITLE && <RolesChain items={x.items} />}
       <RefList items={x.items} label={x.title} className="g-plain" />
     </div>
   );
@@ -197,6 +199,7 @@ export function FrameworkPage({ id }: { id: string }) {
                       <div className="g-bar" aria-hidden>
                         {f.cats.map((c, i) => counts[i] ? <span key={c.id} title={`${c.label}: ${counts[i]}`} style={{ width: `${(counts[i] / total) * 100}%`, background: c.color }} /> : null)}
                       </div>
+                      <BarKey items={f.cats.flatMap((c, i) => counts[i] ? [{ id: c.id, label: c.label, color: c.color, count: countOf(counts[i], 'example', 'examples') }] : [])} />
                       <EntryList label={f.catsTitle}>
                         {f.cats.map((c) => {
                           const labs = LABS.filter((l) => fwEntry(f.id, l.id).cat === c.id);
@@ -218,6 +221,7 @@ export function FrameworkPage({ id }: { id: string }) {
                   {f.keyReqs.length > 0 && (
                     <>
                       <h3>{f.keyTitle}</h3>
+                      <FunctionsRing items={f.keyReqs} />
                       <RefList items={f.keyReqs} label={f.keyTitle} />
                     </>
                   )}
@@ -225,6 +229,7 @@ export function FrameworkPage({ id }: { id: string }) {
                     <div className="g-block" id="roadmap">
                       <h3>Roadmap to compliance</h3>
                       <p className="muted small g-intro">The order most organisations work through.</p>
+                      <RoadmapPath steps={f.roadmap} />
                       <Roadmap steps={f.roadmap} />
                     </div>
                   )}
@@ -247,7 +252,7 @@ export function FrameworkPage({ id }: { id: string }) {
 
               {n('enforcement') > 0 && (
                 <Slot id="enforcement" n={n('enforcement')} title={title('enforcement')}>
-                  <div className="g-block"><h3>Penalties</h3><p>{f.penalties}</p></div>
+                  <div className="g-block"><h3>Penalties</h3><PenaltyLadder penalties={f.penalties} /><p>{f.penalties}</p></div>
                   {g.enforcement.length > 0 && (
                     <Disclosure summary="Who enforces it" count={countOf(g.enforcement.length, 'item', 'items')} open={holdsKeyFact(...g.enforcement.flatMap((x) => [x.t, x.d]))}>
                       <RefList items={g.enforcement} className="g-plain" />

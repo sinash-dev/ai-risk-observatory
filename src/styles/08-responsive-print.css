@@ -25,6 +25,15 @@
   details::details-content { content-visibility: visible; display: block; }
 }
 
+/* wide tables fit the page on paper: their minimum widths belong to the sideways-scroll regions on screen */
+@media print {
+  main .g-glance, main .xw-wrap { overflow: visible; }
+  main .g-glance table { min-inline-size: 0; }
+  main .xw-wrap .xw { --xw-first: 17%; min-inline-size: 0; font-size: 7.5pt; }
+  main .xw-wrap .xw :is(th, td) { padding-inline: var(--space-1); overflow-wrap: anywhere; }
+  main .xw-wrap .xw thead th { font-size: 6.5pt; line-height: 1.25; }
+}
+
 /* nothing moves under reduced motion (the global rule in the header partial shortens durations; these are the loops) */
 @media (prefers-reduced-motion: reduce) {
   .skel, .viz-skeleton, .scene-loading, .flash { animation: none; }
