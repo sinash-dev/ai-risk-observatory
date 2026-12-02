@@ -1,15 +1,19 @@
-/** Worldwide timeline of AI rules: a vertical list by year, with links to each year. Nothing pins the scroll and nothing is clamped. */
+/** Worldwide timeline of AI rules: a lane figure (one lane per framework), then a vertical list by year, with links to each year. Nothing pins the scroll and nothing is clamped. */
 import { Fragment, useMemo, useState } from 'react';
 import { FRAMEWORKS, type FwId } from '../data/frameworks';
 import { url } from '../lib/util';
 import { Entry, EntryList } from './ui/Entry';
 import { EventMark, TODAY_LABEL } from './Timeline';
-import { byYear, worldEvents } from './worldTimelineModel';
+import { WorldLanes } from './WorldLanes';
+import { byYear, worldEvents, worldLanes } from './worldTimelineModel';
 import './timeline.css';
 
-export function WorldTimeline() {
+export function WorldTimeline({ now }: { now?: Date } = {}) {
   const [filter, setFilter] = useState<FwId | 'all'>('all');
-  const years = useMemo(() => byYear(worldEvents(FRAMEWORKS, filter, new Date())), [filter]);
+  const clock = useMemo(() => now ?? new Date(), [now]);
+  const events = useMemo(() => worldEvents(FRAMEWORKS, filter, clock), [filter, clock]);
+  const years = useMemo(() => byYear(events), [events]);
+  const lanes = useMemo(() => worldLanes(events, worldEvents(FRAMEWORKS, 'all', clock), FRAMEWORKS, clock.toISOString().slice(0, 10)), [events, clock]);
   let todayShown = false;
   return (
     <div className="wt2">
@@ -19,6 +23,7 @@ export function WorldTimeline() {
           <button key={f.id} className={`chip-btn ${filter === f.id ? 'on' : ''}`} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.short}</button>
         ))}
       </div>
+      <WorldLanes model={lanes} />
       <nav className="wt2-years" aria-label="Jump to a year">
         {years.map((y) => <a key={y.year} href={`#wt-${y.year}`} className="mono">{y.year}</a>)}
       </nav>
