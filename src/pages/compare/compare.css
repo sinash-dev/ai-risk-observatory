@@ -90,3 +90,22 @@
 .cmp-inherit { color: inherit; }
 .cmp-bars-row { display: flex; gap: 10px; align-items: center; }
 .cmp-rel { position: relative; }
+
+/* strength grid: no word is broken (column heads and topic names), and a table too wide for its box scrolls with an edge shade.
+   The base rules are in components/ui/tools.css; the longer selector here wins over them. */
+.cmp-layout .cmp-table { min-inline-size: 832px; }
+.cmp-layout .cmp-table thead th:first-child, .cmp-layout .cmp-table th[scope='row'] { width: 128px; }
+.cmp-layout .cmp-table .grid-head { padding-inline: 0; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.cmp-layout .cmp-table .row-label { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.cmp-layout > .scroll-x { overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--paper) 30%, transparent) 0 0 / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, transparent) 100% 0 / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--line-strong), transparent) 0 0 / 12px 100% no-repeat scroll,
+    linear-gradient(to left, var(--line-strong), transparent) 100% 0 / 12px 100% no-repeat scroll; }
+@media (max-width: 719px) {
+  .cmp-layout .cmp-table { min-inline-size: 582px; }
+  .cmp-layout .cmp-table thead th:first-child, .cmp-layout .cmp-table th[scope='row'] { width: 120px; }
+  .cmp-layout .cmp-table .cell { min-width: 44px; }
+  .cmp-layout .cmp-table .row-label { overflow-wrap: normal; }
+}
