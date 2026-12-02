@@ -1,10 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Breadcrumbs } from '../components/Nav';
 import { csvToHtml, markdownToHtml } from '../lib/markdown';
 import { track } from '../lib/track';
 import { BASE, url } from '../lib/util';
-import { STAGES, TEMPLATES } from '../data/templates';
+import { TEMPLATES } from '../data/templates';
+import { DocThumb } from './toolkit/DocThumb';
+import { StageMap } from './toolkit/StageMap';
+import { packTone, thumbKind } from './toolkit/thumbKind';
+import './toolkit/toolkit.css';
 import { PremiumSlot } from '../components/Premium';
 import type { IconName } from '../components/companies/types';
 import { Icon } from '../components/companies/icons';
@@ -85,19 +89,7 @@ export default function Toolkit() {
           <h2 id="tk-map-h">Which template, at which stage</h2>
           <p className="muted">Most templates belong to one moment in a system's life. Find where you are, then open the template to preview it. Training your people runs alongside every stage.</p>
         </div>
-        <ol className="tk-map">
-          {STAGES.map((st, i) => (
-            <motion.li key={st.id} className="tk-stage" initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
-              <div className="tk-stage-h"><span className="tk-stage-n">{i + 1}</span><b>{st.title}</b></div>
-              <p className="small muted">{st.q}</p>
-              <ul>
-                {TEMPLATES.filter((t) => t.stage === st.id).map((t) => (
-                  <li key={t.file}><button className={`tk-chip ${t.pack ? 'pack' : ''}`} onClick={() => setOpen(t)}>{t.title}{t.pack && <span className="tk-chip-p">{t.pack}</span>}</button></li>
-                ))}
-              </ul>
-            </motion.li>
-          ))}
-        </ol>
+        <StageMap onOpen={setOpen} />
         <p className="small muted tk-people">Alongside every stage: {TEMPLATES.filter((t) => t.stage === 'people').map((t, k) => <span key={t.file}>{k ? ', ' : ''}<button className="link-btn" onClick={() => setOpen(t)}>{t.title.toLowerCase()}</button></span>)}, <a href={url('/team')}>team training</a> and the <a href={url('/workshop')}>workshop slides</a>.</p>
       </section>
       {GROUPS.map((g) => (
@@ -107,17 +99,22 @@ export default function Toolkit() {
             <p className="muted">{g.intro}</p>
           </div>
           <div className="grid3 tk-grid">
-            {g.items.map((t, i) => (
-              <motion.div key={t.file} className="card card-pad tk" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.06 }}>
-                <Icon name={TEMPLATE_ICON[t.file] ?? 'file'} size={24} className="tk-ic" />
-                {t.pack && <span className="label">{t.pack}</span>}
-                <h3 className="tk-t">{t.title}</h3>
+            {g.items.map((t) => (
+              <div key={t.file} className={`card card-pad tk${t.pack ? ' tk--pack' : ''}`} style={t.pack ? ({ '--tk-c': packTone(t.pack) } as CSSProperties) : undefined}>
+                <div className="tk-top">
+                  <DocThumb kind={thumbKind(t)} />
+                  <div className="tk-id">
+                    <Icon name={TEMPLATE_ICON[t.file] ?? 'file'} size={24} className="tk-ic" />
+                    {t.pack && <span className="label">{t.pack}</span>}
+                    <h3 className="tk-t">{t.title}</h3>
+                  </div>
+                </div>
                 <p className="muted small">{t.desc}</p>
                 <div className="tk-actions">
                   <button className="btn btn-sm" onClick={() => setOpen(t)}>Preview</button>
                   <PremiumSlot feature="toolkit.prefilled"><a className="btn btn-sm" href={href(t.file)} download onClick={() => track(`template-${t.file.replace(/\.[a-z]+$/, '')}`)}>Download {t.file.endsWith('.csv') ? 'CSV' : 'Markdown'}</a></PremiumSlot>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>
