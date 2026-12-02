@@ -62,7 +62,7 @@ test('V-10: sector table has a caption, marks and words; rows become blocks at 3
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('E-03: eight rows with bar and tick, no radar or gauges, one text line for value and trust', async ({ page }) => {
+test('E-03: eight rows with bar and tick, no gauges, one text line for value and trust; the risk fingerprint always carries the "indicative" caveat', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(BASE + 'model/cv/');
   await expect(page.locator('.rr-row')).toHaveCount(8);
@@ -71,7 +71,9 @@ test('E-03: eight rows with bar and tick, no radar or gauges, one text line for 
   const line = page.locator('.tradeoff-line');
   await expect(line).toContainText('Business value');
   await expect(line).toContainText('Trust');
-  await expect(page.getByText('Indicative, for teaching.')).toHaveCount(1);
+  // the trade-off line, the risk fingerprint and the coverage matrix each carry the caveat; the fingerprint (approved in Phase 3) never shows an area, total or grade
+  expect(await page.getByText('Indicative, for teaching.').count()).toBeGreaterThanOrEqual(1);
+  await expect(page.locator('.fp-note').first()).toHaveText('Indicative, for teaching.');
   await expect(page.getByText('An indicative score for teaching, not a formal assessment.')).toHaveCount(1);
   const before = await page.locator('.rr-row').first().innerText();
   await page.locator('.toggle.problem').first().click();
