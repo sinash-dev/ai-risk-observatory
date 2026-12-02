@@ -1,5 +1,6 @@
 import { Icon, WHO_ICON, WHO_LABEL } from './icons';
 import { stepAnchor } from './logic';
+import { ProcessStrip } from './ProcessStrip';
 import { RichText } from './RichText';
 import { Disclosure, DISCLOSURE_GROUP, OpenAll } from '../ui/Disclosure';
 import { holdsKeyFact } from '../ui/logic';
@@ -18,8 +19,8 @@ export function WhoTag({ who }: { who: Who }) {
 }
 
 /**
- * The process, step by step. Vertical list on every width; on wide containers an overview strip of
- * links sits above it. Each step always shows its title, who, duration and output. The rest (what happens, what
+ * The process, step by step. Vertical list on every width; a strip of links (`ProcessStrip`, the process at a glance) sits above it.
+ * Each step always shows its title, who, duration and output. The rest (what happens, what
  * to prepare, details) is a native `Disclosure`: all of it is in the DOM, it opens on the step's anchor (`#<idPrefix>-<id>`),
  * on find-in-page, before printing and with "Open all steps". A step whose text holds a price, date, fine or caveat
  * starts open, so none sits only inside a closed panel.
@@ -33,27 +34,9 @@ export function ProcessTimeline({ steps, idPrefix = 'step', defaultExpanded = fa
   /** Heading level of each step title: `h4` when the steps sit under a group heading that is itself an `h3`. */
   stepHeading?: 'h3' | 'h4';
 }) {
-  const goTo = (e: { preventDefault(): void }, anchor: string) => {
-    e.preventDefault();
-    history.replaceState(history.state, '', `#${anchor}`);
-    window.dispatchEvent(new Event('routechange')); // each step's Disclosure listens, opens and scrolls
-  };
-
   return (
     <div className="fc-timeline" {...GROUP}>
-      {overview && <nav className="fc-overview" aria-label={`${label}, overview`}>
-        <ol>
-          {steps.map((s, n) => (
-            <li key={s.id}>
-              <a href={`#${stepAnchor(idPrefix, s.id)}`} onClick={(e) => goTo(e, stepAnchor(idPrefix, s.id))}>
-                <span className="fc-ov-n">{start + n + 1}</span>
-                <span className="fc-ov-t">{s.title}</span>
-                <span className="fc-ov-w"><Icon name={WHO_ICON[s.who]} size={14} />{WHO_LABEL[s.who]}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>}
+      {overview && <ProcessStrip steps={steps} idPrefix={idPrefix} label={`${label}, overview`} />}
       <div className="fc-tl-tools no-print">
         <p className="small muted">{steps.length} {steps.length === 1 ? 'step' : 'steps'}. Title, who, duration and output are always shown.</p>
         <OpenAll openLabel="Open all steps" closeLabel="Close all steps" className="btn fc-expand" />

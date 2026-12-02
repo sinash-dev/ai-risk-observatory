@@ -8,7 +8,7 @@ import { HowWeKnow } from '../../components/companies/HowWeKnow';
 import '../../components/companies/companies.css';
 import {
   AppliesToEveryPrice, CtaBand, DeliverablesList, FaqAccordion, FrameBody, FrameLabels, GraphMissingNote, Icon, ItemEntries, LayeredStory,
-  NotLegalAdvice, OfferHeader, OfferLayout, OfferSection, PriceCard, PriceGrid, ProcessTimeline, RichText,
+  NotLegalAdvice, OfferHeader, OfferLayout, OfferSection, PriceCard, PriceGrid, ProcessStrip, ProcessTimeline, RichText,
 } from '../../components/companies';
 import { BeforeAfterBars, ReadinessGauge } from '../../components/companies/viz';
 import { kindLabel } from '../../components/companies/viz/labels';
@@ -194,6 +194,12 @@ const STEP_GROUPS = [
 function Steps() {
   return (
     <div role="group" aria-label="Nine steps of the AI Trust Kit">
+      <ProcessStrip
+        steps={STEPS}
+        idPrefix="step"
+        label="The nine steps of the AI Trust Kit, overview"
+        meta={(n) => STEP_GROUPS.find((g) => n >= g.from && n < g.to)?.title}
+      />
       {STEP_GROUPS.map((g) => (
         <div className="fc-stepgroup" key={g.title}>
           <h3 className="fc-block-h">{g.title}</h3>

@@ -54,12 +54,12 @@ function DutyRows({ rows, withRole }: { rows: DemoObligation[]; withRole: boolea
         return (
           <tr key={`${o.id}-${o.market}`}>
             <th scope="row">{o.instrumentShortName}<span className="fp-assessment-sub">{marketLabel(o.market)}</span></th>
-            <td>{o.title}</td>
-            {withRole && <td className="fp-assessment-nowrap">{o.roles.map(cap).join(', ')}</td>}
-            <td className="fp-assessment-nowrap">{o.status === 'in_effect' ? 'In effect' : 'Upcoming'}</td>
-            <td className="fp-assessment-nowrap">{d.main}{d.until && <span className="fp-assessment-until">{d.until}</span>}</td>
-            <td><SourceLink o={o} /></td>
-            {SHOW_DRAFT_LABELS && <td><ReviewBadge status={o.reviewStatus} /></td>}
+            <td data-label="Duty in plain words">{o.title}</td>
+            {withRole && <td data-label="Role" className="fp-assessment-nowrap">{o.roles.map(cap).join(', ')}</td>}
+            <td data-label="Status" className="fp-assessment-nowrap">{o.status === 'in_effect' ? 'In effect' : 'Upcoming'}</td>
+            <td data-label="Date" className="fp-assessment-nowrap">{d.main}{d.until && <span className="fp-assessment-until">{d.until}</span>}</td>
+            <td data-label="Source"><SourceLink o={o} /></td>
+            {SHOW_DRAFT_LABELS && <td data-label="Review"><ReviewBadge status={o.reviewStatus} /></td>}
           </tr>
         );
       })}
@@ -106,7 +106,7 @@ export function gridFrame(demo: Demo): ViewerFrame {
 
 export function obligationsFrame(demo: Demo): ViewerFrame {
   return frame(FRAME_IDS.obligations, 'Obligations with dates', !demo.isPlaceholder, demo.isPlaceholder || demo.tableRows.length === 0 ? <GraphMissingNote /> : (
-    <table className="fp-assessment-table">
+    <table className="fp-assessment-table fp-assessment-rows">
       <caption>A selection of the provider's duties for the fictional screening product, from the graph</caption>
       <thead>
         <tr><th scope="col">Law</th><th scope="col">Duty in plain words</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Source</th>{SHOW_DRAFT_LABELS && <th scope="col">Review</th>}</tr>
@@ -128,7 +128,7 @@ export function customerFrame(demo: Demo): ViewerFrame {
   const rows = (picked.length > 0 ? picked : demo.customerObligations).slice(0, 8);
   const nyc = checks.includes('US-NYC');
   return frame(FRAME_IDS.customer, 'Duties that fall on the customer', !demo.isPlaceholder, demo.isPlaceholder || rows.length === 0 ? <GraphMissingNote /> : (
-    <table className="fp-assessment-table fp-assessment-small">
+    <table className="fp-assessment-table fp-assessment-small fp-assessment-rows">
       <caption>Duties of the employer that uses the fictional product, shown apart from the provider's duties</caption>
       <thead>
         <tr><th scope="col">Law</th><th scope="col">Duty in plain words</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Source</th>{SHOW_DRAFT_LABELS && <th scope="col">Review</th>}</tr>
@@ -152,7 +152,7 @@ export function flowFrame(demo: Demo): ViewerFrame {
 
 export function gapsFrame(demo: Demo): ViewerFrame {
   return frame(FRAME_IDS.gaps, 'Gaps to close', !demo.isPlaceholder, demo.isPlaceholder || demo.gaps.length === 0 ? <GraphMissingNote /> : (
-    <table className="fp-assessment-table">
+    <table className="fp-assessment-table fp-assessment-rows">
       <caption>Five sample gaps to close, each with the evidence that would satisfy it</caption>
       <thead>
         <tr><th scope="col">Control</th><th scope="col">Why it matters</th><th scope="col">Evidence that would satisfy it</th><th scope="col">Priority</th></tr>
@@ -161,9 +161,9 @@ export function gapsFrame(demo: Demo): ViewerFrame {
         {demo.gaps.map((g) => (
           <tr key={g.controlId}>
             <th scope="row">{g.name}</th>
-            <td>{g.why}</td>
-            <td>{g.evidence.map((e) => e.name).join(', ')}</td>
-            <td><span className={`fp-assessment-prio ${g.priority}`}>{cap(g.priority)}</span><span className="fp-assessment-sub">{g.priorityReason}</span></td>
+            <td data-label="Why it matters">{g.why}</td>
+            <td data-label="Evidence that would satisfy it">{g.evidence.map((e) => e.name).join(', ')}</td>
+            <td data-label="Priority" className="fp-assessment-prio-cell"><span className={`fp-assessment-prio ${g.priority}`}>{cap(g.priority)}</span><span className="fp-assessment-sub">{g.priorityReason}</span></td>
           </tr>
         ))}
       </tbody>
