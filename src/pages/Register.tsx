@@ -6,7 +6,9 @@ import { Ring } from '../components/model/Panels';
 import { ActionMenu } from '../components/ActionMenu';
 import { copyText, toast } from '../components/Toast';
 import { LAB_BY_ID } from '../data/labs';
-import type { Answers } from '../lib/classify';
+import type { CSSProperties } from 'react';
+import { Path } from '../components/stage';
+import type { Answers, Card } from '../lib/classify';
 import { AREAS, BANNED, INTERACT, ROLE, SERVICES, WHERE } from '../lib/classifyOptions';
 import { REG_LABEL, STATUS_LABEL, actionsOf, categoryFact, categoryOf, confirmPreselected, deadlines, euCell, loadRegister, longDate, missingKeys, MAX_NAMES, newSystem, parseImport, parseNames, preselectedKeys, progressOf, registerCsv, registerJson, registerMarkdown, resultOf, saveRegister, sortForReport, systemMarkdown, withAnswers, type QKey, type RegCat, type RegSystem, type RegisterData, type Status } from '../lib/register';
 import { CategoryBar } from '../components/RegisterCharts';
@@ -32,6 +34,10 @@ import './register.css';
 import { Icon } from '../components/companies/icons';
 
 const TONE: Record<RegCat, string> = { unassessed: SEV.soft, banned: SEV.severe, high: SEV.high, 'gpai-systemic': SEV.info, gpai: SEV.info, limited: SEV.mid, minimal: SEV.low, outside: SEV.neutral };
+/** the colour rule at the start of an action card, by the tone the classifier already gives each law */
+const CARD_TONE: Record<Card['tone'], string> = { bad: SEV.severe, warn: SEV.high, ok: SEV.low, info: SEV.info };
+/** the three steps of the register, in the words of its own buttons ("Add a system", "Answer the questions", "See what to do") */
+const START_STEPS = [{ id: 'add', label: 'Add a system' }, { id: 'answer', label: 'Answer the questions' }, { id: 'see', label: 'See what to do' }];
 type TabId = 'details' | 'questions' | 'actions';
 const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -186,9 +192,13 @@ function Editor({ s, onChange, onDelete, onBack, startTab, headRef }: { s: RegSy
           { id: 'actions', label: `3. Actions (${p.done}/${p.total})`, panel: s.assessed ? (
           <div className="reg-actions">
 {panelHead('actions', 'Actions')}
-            {r.cards.map((c) => (
-              <div key={c.id} className="reg-card">
+            {r.cards.map((c) => {
+              const mine = acts.filter((a) => a.source === c.title);
+              const mineDone = mine.filter((a) => s.done[a.id]).length;
+              return (
+              <div key={c.id} className="reg-card reg-card--law" style={{ '--rc': CARD_TONE[c.tone] } as CSSProperties}>
                 <div className="res-h"><h3>{c.title}</h3><span className="res-v" style={{ fontSize: 'var(--fs-copy)' }}>{c.verdict}</span></div>
+                {mine.length > 0 && <p className="reg-card-pips"><ActionPips done={mineDone} total={mine.length} /></p>}
                 <ul className="reg-why">{c.why.map((w) => <li key={w}>{w}</li>)}</ul>
                 <fieldset>
                   <legend className="sr-only">Actions for {c.title}</legend>
@@ -201,7 +211,8 @@ function Editor({ s, onChange, onDelete, onBack, startTab, headRef }: { s: RegSy
                 </fieldset>
                 <p className="small"><a href={url(c.link)}>Read the guide<Icon name="arrow" size={16} className="ico-end" /></a></p>
               </div>
-            ))}
+              );
+            })}
             {r.notes.length > 0 && <div className="reg-card"><h3>Notes</h3><ul className="reg-why">{r.notes.map((x) => <li key={x}>{x}</li>)}</ul></div>}
             <div className="reg-card">
               <h3>Closest examples on this site</h3>
@@ -364,12 +375,17 @@ export default function Register() {
       </div>
 
       {systems.length === 0 ? (
-        <div className="card card-pad raised reg-empty no-print">
+        <div className="reg-start no-print">
+        <div className="card card-pad raised reg-empty">
           <h2 style={{ fontSize: 'var(--fs-h2)' }}>No systems yet</h2>
           <p className="muted">Begin with what people already use: a chatbot, a CV screener, a sales forecast. Ask around. There are usually more than you think.</p>
           {addBox}
           <label className="reg-org">Organisation<input value={data.org} onChange={(e) => setData((d) => ({ ...d, org: e.target.value }))} placeholder="Optional, appears on exports" maxLength={120} /></label>
           <p className="small muted" style={{ marginTop: 12 }}>Moving from another computer? <button className="link-btn" onClick={() => fileRef.current?.click()}>Restore a backup (JSON)</button></p>
+        </div>
+        <div className="reg-steps">
+          <Path variant="sequence" label="Steps" nodes={START_STEPS} />
+        </div>
         </div>
       ) : (
         <>
@@ -387,7 +403,7 @@ export default function Register() {
                       return (
                         <tr key={s.id} className={open === s.id ? 'reg-row on' : 'reg-row'}>
                           <td data-label="System"><button className="reg-open" data-sys={s.id} onClick={() => (open === s.id ? closeSystem() : openSystem(s.id))} aria-expanded={open === s.id}>{s.name || 'Unnamed system'}</button><div className="muted small">{s.purpose.slice(0, 80)}</div><div className="muted small reg-meta"><span>Owner: {s.owner || '-'}</span> <span>Status: {STATUS_LABEL[s.status]}</span></div></td>
-                          <td data-label="EU AI Act"><span className="tag"><span className="swatch" style={{ background: TONE[c] }} />{REG_LABEL[c]}</span>{from && <span className="muted small reg-from">from {from}</span>}</td>
+                          <td data-label="EU AI Act"><span className="reg-tierrow">{s.assessed && <PyramidMini tier={tierOfCategory(c)} />}<span className="tag"><span className="swatch" style={{ background: TONE[c] }} />{REG_LABEL[c]}</span></span>{from && <span className="muted small reg-from">from {from}</span>}</td>
                           <td data-label="Actions">{s.assessed ? <ActionPips done={p.done} total={p.total} /> : <button type="button" className="link-btn reg-answer" onClick={() => openSystem(s.id, 'questions')}>Answer the questions</button>}</td>
                         </tr>
                       );
