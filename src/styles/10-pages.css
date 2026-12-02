@@ -248,7 +248,6 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
 .case-lib .case-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
 .case-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .case-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.case-axis { position: absolute; left: 0; right: 0; top: 18px; height: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent-tint) 20%, transparent), color-mix(in srgb, var(--accent-tint) 80%, transparent)); }
 
 /* ---------- classify ---------- */
 .banner { margin: 18px 0 0; padding: 10px 14px; border-radius: var(--radius-control); border: 1px solid rgba(214,192,106,.45); background: rgba(214,192,106,.08); font-size: var(--fs-copy); color: var(--ink2); }
@@ -608,12 +607,6 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
 .hero-start { font-weight: 600; }
 .hero-start a { display: inline-flex; align-items: center; min-height: 32px; }
 .hero-caption { margin: 0; }
-.all-ex > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.all-ex > summary::-webkit-details-marker { display: none; }
-.all-ex > summary::before { content: ''; display: inline-block; flex: none; width: 28px; height: 28px; flex: none; border-radius: var(--radius-control); color: var(--ink); background: currentColor; -webkit-mask: var(--ico-plus) center / 18px no-repeat; mask: var(--ico-plus) center / 18px no-repeat; }
-.all-ex[open] > summary::before { -webkit-mask-image: var(--ico-minus); mask-image: var(--ico-minus); }
-.all-ex > summary h2 { font-size: var(--fs-h2); }
-.all-ex > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius-control); }
 .search-btn kbd { white-space: nowrap; }
 
 /* ---------- Start here (E1) ---------- */

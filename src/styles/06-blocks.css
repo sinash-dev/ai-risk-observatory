@@ -83,7 +83,6 @@ input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; h
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); cursor: pointer; }
 input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: none; cursor: pointer; }
 
-.map-wrap { position: relative; }
 .tooltip { position: absolute; pointer-events: none; z-index: 20; background: var(--pop); border: 1px solid var(--line-strong); border-radius: var(--radius-panel); padding: var(--space-3) 14px; box-shadow: var(--elev-menu); width: 270px; font-size: var(--fs-label); }
 
 table { color: var(--ink2); }
