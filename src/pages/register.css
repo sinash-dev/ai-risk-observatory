@@ -44,6 +44,14 @@
 .reg-empty .reg-org { justify-self: stretch; }
 
 .reg-summary { margin-block-start: var(--space-5); }
+/* the summary: the category bar and the progress ring side by side, "Coming up" across the full row below them
+   (the global rule made four narrow columns and left the right half of the second row empty) */
+.reg-page .reg-summary { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-block-end: var(--space-4); }
+.reg-page .reg-summary .reg-dl { grid-column: 1 / -1; }
+.reg-page .reg-prog { align-items: center; }
+@media (min-width: 860px) {
+  .reg-page .reg-summary { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
 .reg-editor { padding: var(--space-5); }
 
 @media (max-width: 859px) {
