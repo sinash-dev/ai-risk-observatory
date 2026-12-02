@@ -3,7 +3,7 @@
 
 /* ---- 1. the fingerprint ---- */
 .fp { margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); justify-items: center; }
-.fp-svg { inline-size: min(100%, 320px); min-inline-size: 280px; block-size: auto; aspect-ratio: 1; overflow: visible; }
+.fp-svg { inline-size: min(100%, 320px); min-inline-size: 0; block-size: auto; aspect-ratio: 1; overflow: visible; }
 .fp-ring { fill: none; stroke: var(--line2); stroke-width: 1; }
 .fp-ring-end { stroke: var(--line-strong); }
 .fp-spoke { stroke-width: 2; stroke-linecap: round; opacity: .85; }
@@ -128,3 +128,7 @@
   .cm, .sk, .ac, .fp, .cs-pill { break-inside: avoid; }
   .fp-now, .fp-designed, .cm-cell, .sk-item { print-color-adjust: exact; }
 }
+
+/* grid and flex items of the figures can shrink below their content (no sideways scroll at 320 px) */
+.fp, .cm, .sk, .ac, .cs, .fp-key li, .sk-layer, .sk-items > li, .ac-grid > * { min-inline-size: 0; }
+.fp, .cm, .sk, .ac { max-inline-size: 100%; }
