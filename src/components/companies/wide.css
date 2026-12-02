@@ -8,7 +8,7 @@
    short, so a figure that starts below them may use the width of that column as well: it grows to the full width of the
    page body (about 1000 px) and the words stay in the narrow column. Below 1200 px nothing changes. */
 @media screen and (min-width: 1200px) {
-  .fc-offer .ui-margin-main :is(.fc-wide, .ui-fv, .fc-sample, .fp-api-tabs, .fc-price-grid, .fp-api-stack > .fcv):not(:where(.fp-api-tabs, .ui-fv) *) {
+  .fc-offer .ui-margin-main :is(.fc-wide, .ui-fv, .fc-sample, .fp-api-tabs, .fp-api-stack > .fcv):not(:where(.fp-api-tabs, .ui-fv) *) {
     margin-inline-end: calc(-1 * (264px + var(--space-6)));
   }
 }
@@ -30,6 +30,7 @@
   background-attachment: local, local, scroll, scroll;
 }
 .fp-api-code, .fp-trustkit-code { --sc-bg: var(--paper2); }
+.fcv-scroll { --sc-bg: var(--paper); }
 
 /* ---------- FAQ: dividers run the full width, the plus sign stays beside the question ---------- */
 .fc-faq-item { max-inline-size: none; }
