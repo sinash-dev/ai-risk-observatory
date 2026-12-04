@@ -28,7 +28,7 @@
 .q .wiz-hint { margin-block-start: var(--space-2); }
 
 /* Back and Next stay on screen: the bar sticks to the bottom edge while the question is taller than the window */
-.q .q-nav { position: sticky; inset-block-end: 0; z-index: 1; margin-block-start: var(--space-3); padding-block: var(--space-3); background: var(--q-bg); border-block-start: 1px solid var(--line); gap: var(--space-3); }
+.q .q-nav { position: sticky; inset-block-end: 0; z-index: 1; margin-block-start: var(--space-3); padding-block: var(--space-3); background: var(--q-bg); border-block-start: 1px solid var(--line2); box-shadow: 0 -10px 14px -12px color-mix(in srgb, var(--ink-head) 30%, transparent); gap: var(--space-3); }
 .q .q-nav .btn { min-block-size: 44px; }
 
 /* the answer summary */

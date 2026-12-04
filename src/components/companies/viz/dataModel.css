@@ -5,8 +5,8 @@
  */
 .fcv-dmx {
   --dm-dx: 1;
-  --dm-edge: color-mix(in srgb, var(--ink) 30%, var(--paper));
-  --dm-edge2: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --dm-edge: color-mix(in srgb, var(--accent) 30%, var(--paper2));
+  --dm-edge2: color-mix(in srgb, var(--accent) 13%, var(--paper));
   --dm-d: 3px;
   --dm-up: 40px;
   --dm-down: 64px;
