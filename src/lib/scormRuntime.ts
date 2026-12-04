@@ -143,7 +143,7 @@ button.primary:hover{background:#1e3a8a}button.primary[disabled]{background:#f1f
 .opt{text-align:left;background:#ffffff;border:1px solid #6f7b91;padding:12px 14px;color:#0b1220;box-shadow:0 1px 2px rgba(15,23,42,.05)}.opt:hover{border-color:#1d4ed8;background:#f5f7fb}
 .opt.right,.opt.right:hover{border:2px solid #047857;background:#e4f6ee}.opt.wrong,.opt.wrong:hover{border:2px solid #b91c1c;background:#fdecec}
 .opt.right::after{content:" ✓";font-weight:700;color:#046c4e}.opt.wrong::after{content:" ✗";font-weight:700;color:#b91c1c}
-.feedback p{margin:.5em 0}.ok{color:#046c4e;font-weight:600}.no{color:#b91c1c;font-weight:600}.note{background:#fdf3d3;color:#6f4700;padding:10px 12px;border-radius:8px}
+.feedback p{margin:.5em 0}.ok{color:#046c4e;font-weight:600}.no{color:#b91c1c;font-weight:600}.note{background:#eef0ff;color:#3730a3;padding:10px 12px;border-radius:8px}
 a{color:#1d4ed8}.review{padding-left:20px}.review li{margin-bottom:14px}footer{max-width:760px;margin:0 auto;padding:12px 20px 28px;font-size:13px;color:#55627a;border-top:1px solid #dbe0ea}
 button:focus-visible,a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 `;

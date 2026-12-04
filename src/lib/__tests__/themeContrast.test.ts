@@ -68,7 +68,7 @@ describe('colour tokens of the light theme (spec 4.1)', () => {
     expect(ratio(t.accent, t.bg)).toBeCloseTo(6.7, 1);
     expect(ratio(t.rubric, t.bg)).toBeCloseTo(5.85, 1);
     expect(ratio(t['line-strong'], t.paper2)).toBeCloseTo(3.98, 1);
-    expect(ratio(t['status-next-ink'], t['status-next-bg'])).toBeCloseTo(7.23, 1);
+    expect(ratio(t['status-next-ink'], t['status-next-bg'])).toBeCloseTo(6.68, 1);
   });
 });
 

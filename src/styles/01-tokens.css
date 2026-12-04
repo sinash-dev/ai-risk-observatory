@@ -63,10 +63,10 @@
   /* four AI families */
   --tier-classical: #047857; --tier-deep: #6d28d9; --tier-genai: #9a5b00; --tier-agentic: #be123c;
   --status-now-ink: #046c4e; --status-now-bg: #e4f6ee;
-  --status-next-ink: #85380a; --status-next-bg: #fdefdc;
+  --status-next-ink: #075985; --status-next-bg: #e4f3fd;
   --status-check-ink: #5b21b6; --status-check-bg: #f1ebff;
   --status-none-ink: #3f4b5f; --status-none-bg: #f1f4f9;
-  --draft-ink: #6f4700; --draft-bg: #fdf3d3;
+  --draft-ink: #3730a3; --draft-bg: #eef0ff;
   /* data colours (src/data/palette.ts and risks.ts carry the same hex values as fallbacks, for canvas and WebGL) */
   --c-severe: #b91c1c; --c-high: #c2410c; --c-mid: #8a5d00; --c-low: #047857; --c-info: #1d4ed8; --c-neutral: #475569; --c-soft: #5b6678;
   --c-tier-classical: #047857; --c-tier-deep: #6d28d9; --c-tier-genai: #9a5b00; --c-tier-agentic: #be123c;
