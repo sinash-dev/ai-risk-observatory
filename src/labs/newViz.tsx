@@ -46,7 +46,7 @@ export function InsuranceViz({ s, m, live }: VizProps) {
         <AxisY x={46} y={y} ticks={[400, 800, 1200, 1600]} w={W - 60} fmt={(v) => `€${v}`} />
         <AxisX x={x} y={H - 30} ticks={[0.2, 0.4, 0.6, 0.8]} label="risk score" />
         <line x1={x(0.1)} y1={y(390)} x2={x(0.9)} y2={y(1110)} stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="4 4" />
-        <text x={x(0.9)} y={y(1110) - 6} fontSize="10" fill="var(--muted)" textAnchor="end" fontFamily="IBM Plex Mono" {...HALO}>risk-based price</text>
+        <text x={x(0.9)} y={y(1110) + 24} fontSize="10" fill="var(--muted)" textAnchor="end" fontFamily="IBM Plex Mono" {...HALO}>risk-based price</text>
         {people.map((p, i) => (
           <motion.circle key={i} cx={x(p.risk)} initial={false} animate={{ cy: y(premium(p)) }} transition={{ duration: 0.6 }} r={p.years >= 8 && loyal ? 4.6 : 3.6}
             fill={p.years >= 8 && loyal ? C.warn : p.female ? C.B : C.A} opacity={0.85} stroke={(drift && p.cond) || (gene && p.gene) ? 'var(--ink)' : 'none'} strokeWidth={1.6} />

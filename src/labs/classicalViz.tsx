@@ -124,7 +124,8 @@ const CR = (() => {
   });
 })();
 
-const tintOf = (c: string) => alpha(c, 0.4);
+/** an opaque pale fill (a see-through one turns grey over the green side of the plot) */
+const tintOf = (c: string) => `color-mix(in srgb, ${c} 40%, var(--paper))`;
 
 export function CreditViz({ s, m }: VizProps) {
   const [thr, setThr] = useState(0.5);
