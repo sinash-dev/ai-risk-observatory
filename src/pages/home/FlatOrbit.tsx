@@ -43,15 +43,16 @@ export function FlatOrbit({ nodes, rings }: { nodes: UniverseNode[]; rings: stri
       <div className="hf-view">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="All models orbiting from classical machine learning in the centre to AI agents at the edge">
           <defs>
-            <radialGradient id="hf-core"><stop offset="0" stopColor="#ffffff" stopOpacity=".5" /><stop offset=".35" stopColor="var(--accent)" stopOpacity=".2" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient>
-            <radialGradient id="hf-glow"><stop offset="0" stopColor="#ffffff" stopOpacity=".9" /><stop offset=".4" stopColor="#ffffff" stopOpacity=".25" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
+            <radialGradient id="hf-core"><stop offset="0" stopColor="var(--accent-tint)" stopOpacity=".22" /><stop offset=".45" stopColor="var(--accent-tint)" stopOpacity=".08" /><stop offset="1" stopColor="var(--accent-tint)" stopOpacity="0" /></radialGradient>
+            <radialGradient id="hf-glow"><stop offset=".45" stopColor="var(--accent-tint)" stopOpacity=".5" /><stop offset="1" stopColor="var(--accent-tint)" stopOpacity="0" /></radialGradient>
+            <radialGradient id="hf-shadow"><stop offset="0" stopColor="var(--ink-head)" stopOpacity=".2" /><stop offset="1" stopColor="var(--ink-head)" stopOpacity="0" /></radialGradient>
           </defs>
           <ellipse cx={CX} cy={CY} rx={150} ry={150 * TILT} fill="url(#hf-core)" />
           {RX.map((rx, i) => (
             <ellipse key={rx} className={`hf-ring-line${fam === i ? ' on' : ''}`} cx={CX} cy={CY} rx={rx} ry={rx * TILT} fill="none" stroke={rings[i]} strokeDasharray="4 8" />
           ))}
-          <circle cx={CX} cy={CY} r="16" fill="var(--accent)" />
-          <circle cx={CX} cy={CY} r="28" fill="none" stroke="var(--accent)" strokeOpacity=".5" />
+          <circle cx={CX} cy={CY} r="17" fill="var(--accent)" stroke="var(--accent-hover)" strokeWidth="2" />
+          <circle cx={CX} cy={CY} r="28" fill="none" stroke="var(--accent)" strokeOpacity=".55" strokeWidth="2" />
           <text x={CX} y={CY + 54} textAnchor="middle" className="hf-core-t" fontSize={24} strokeWidth={8}>{CORE_WORD}</text>
           {order.map((p) => {
             const n = byId.get(p.id)!;
@@ -60,15 +61,18 @@ export function FlatOrbit({ nodes, rings }: { nodes: UniverseNode[]; rings: stri
             const r = on ? DOT * 1.25 : DOT;
             return (
               <g key={n.id} className={`hf-node hf-r${n.ring}${on ? ' on' : ''}${dim ? ' dim' : ''}`} onClick={() => choose(n.id)}>
-                {n.ring === 2 && <circle cx={p.x} cy={p.y} r={r * 2.3} fill="url(#hf-glow)" opacity=".35" />}
-                {n.ring === 2 && <circle cx={p.x} cy={p.y} r={r * 1.6} fill={n.color} opacity=".22" />}
-                {n.ring === 1 && <circle cx={p.x} cy={p.y} r={r * 1.32} fill={n.color} opacity=".16" stroke={n.color} strokeOpacity=".45" />}
-                {n.ring === 3 && <polygon points={hexagon(p.x, p.y, r * 1.38)} fill="none" stroke={n.color} strokeWidth="2" strokeOpacity=".85" />}
-                {n.explored && <circle cx={p.x} cy={p.y} r={r * 1.9} fill="url(#hf-glow)" opacity=".45" />}
-                <circle cx={p.x} cy={p.y} r={r} className="hf-body" fill={n.ring === 0 ? n.color : 'var(--paper)'} fillOpacity={n.ring === 0 ? 0.3 : 1} stroke={n.color} strokeWidth={on ? 5 : 3} />
-                {n.ring === 1 && <circle cx={p.x} cy={p.y} r={r * 0.5} fill={n.color} opacity=".55" />}
-                <text x={p.x} y={p.y + 8} textAnchor="middle" className="hf-glyph" fontSize={27} fill={n.ring === 1 ? 'var(--ink)' : n.color}>{n.glyph}</text>
-                {n.explored && <circle cx={p.x + r * 0.78} cy={p.y - r * 0.78} r="8" fill="var(--accent)" />}
+                {/* a soft cool shadow under each dot: depth on the light panel */}
+                <ellipse cx={p.x} cy={p.y + r * 1.05} rx={r * 1.1} ry={r * 0.32} fill="url(#hf-shadow)" />
+                {n.explored && <circle cx={p.x} cy={p.y} r={r * 1.9} fill="url(#hf-glow)" opacity=".5" />}
+                {n.ring === 2 && <circle cx={p.x} cy={p.y} r={r * 1.75} fill={n.color} opacity=".1" />}
+                {n.ring === 2 && <circle cx={p.x} cy={p.y} r={r * 1.4} fill={n.color} opacity=".16" />}
+                {n.ring === 1 && <circle cx={p.x} cy={p.y} r={r * 1.32} fill={n.color} fillOpacity=".12" stroke={n.color} strokeOpacity=".6" strokeWidth="1.5" />}
+                {n.ring === 3 && <polygon points={hexagon(p.x, p.y, r * 1.38)} fill={n.color} fillOpacity=".06" stroke={n.color} strokeWidth="2.5" />}
+                {/* classical models are solid (matte, as in 3D) with a white letter; the others keep a white face and a letter in ink or their colour */}
+                <circle cx={p.x} cy={p.y} r={r} className="hf-body" fill={n.ring === 0 ? n.color : 'var(--paper)'} stroke={n.color} strokeWidth={on ? 5 : 3} />
+                {n.ring === 1 && <circle cx={p.x} cy={p.y} r={r * 0.5} fill={n.color} opacity=".45" />}
+                <text x={p.x} y={p.y + 8} textAnchor="middle" className="hf-glyph" fontSize={27} fill={n.ring === 0 ? 'var(--paper)' : n.ring === 1 ? 'var(--ink)' : n.color}>{n.glyph}</text>
+                {n.explored && <circle cx={p.x + r * 0.78} cy={p.y - r * 0.78} r="8" fill="var(--accent)" stroke="var(--paper)" strokeWidth="2" />}
               </g>
             );
           })}
