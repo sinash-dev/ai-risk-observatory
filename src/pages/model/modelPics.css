@@ -4,7 +4,7 @@
 /* ---- 1. the fingerprint ---- */
 .fp { margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); justify-items: center; }
 .fp-svg { inline-size: min(100%, 320px); min-inline-size: 0; block-size: auto; aspect-ratio: 1; overflow: visible; }
-.fp-ring { fill: none; stroke: var(--line2); stroke-width: 1; }
+.fp-ring { fill: none; stroke: var(--line3); stroke-width: 1; }
 .fp-ring-end { stroke: var(--line-strong); }
 .fp-spoke { stroke-width: 2; stroke-linecap: round; opacity: .85; }
 /* a flat fill, one colour: it does not grow with the level and says nothing about area */
@@ -97,6 +97,7 @@
 .ac-side { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ac-pill { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 32px; padding: var(--space-1) var(--space-3); border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink2); }
 .ac-orgs .ac-pill { border-radius: var(--radius-label); }
+.ac-pill svg { flex: none; }
 @media (min-width: 640px) {
   .ac-core { order: 0; }
   .ac-grid { grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) minmax(0, 1fr); gap: 0; }

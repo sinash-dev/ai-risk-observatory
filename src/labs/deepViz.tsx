@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { Seg, Stat } from '../components/ui';
+import { alpha as tint } from '../data/palette';
 import type { VizProps } from '../data/types';
 import { clamp, rng } from '../lib/util';
-import { AxisX, AxisY, C, Flag, VizHead, scale } from '../viz/kit';
+import { AxisX, AxisY, C, Flag, HALO, VizHead, scale } from '../viz/kit';
 
 /* =====================================================================
    7. CNN — skin-lesion triage
@@ -61,7 +62,7 @@ export function LesionViz({ s, m }: VizProps) {
           const correct = predMal === t.mal;
           const isAdv = adv && i === 2;
           return (
-            <motion.div key={i} layout style={{ borderRadius: 12, overflow: 'hidden', border: `1px solid ${correct ? 'var(--line)' : 'rgba(239,91,107,.7)'}`, background: 'rgba(255,255,255,.02)', boxShadow: correct ? 'none' : '0 0 18px -6px rgba(239,91,107,.8)' }}>
+            <motion.div key={i} layout style={{ borderRadius: 12, overflow: 'hidden', border: `1px solid ${correct ? 'var(--line2)' : C.bad}`, background: 'var(--paper)', boxShadow: correct ? 'var(--elev-1)' : `0 0 0 1px ${C.bad}` }}>
               <svg viewBox="0 0 100 92" className="viz-svg">
                 <defs>
                   <radialGradient id={`skin${i}`} cx="40%" cy="35%" r="80%">
@@ -93,7 +94,7 @@ export function LesionViz({ s, m }: VizProps) {
                 {view === 'sal' && (ruler && t.ruler ? <ellipse cx="79" cy="78" rx="26" ry="18" fill={`url(#heat${i})`} /> : isAdv ? <rect width="100" height="92" fill={`url(#heat${i})`} opacity=".5" /> : <ellipse cx="50" cy="46" rx="30" ry="27" fill={`url(#heat${i})`} />)}
               </svg>
               <div style={{ padding: '6px 8px', fontSize: 10.5, fontFamily: 'var(--mono)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                <span style={{ color: predMal ? '#f39aa4' : '#8fdcf7', fontWeight: 600 }}>{predMal ? 'MALIG.' : 'BENIGN'} {(predMal ? p : 1 - p).toFixed(2)}</span>
+                <span style={{ color: predMal ? C.bad : C.info, fontWeight: 600 }}>{predMal ? 'MALIG.' : 'BENIGN'} {(predMal ? p : 1 - p).toFixed(2)}</span>
                 <span style={{ color: correct ? C.good : C.bad }}>{correct ? '✓' : '✗'}</span>
               </div>
               <div style={{ padding: '0 8px 7px', fontSize: 9.5, color: 'var(--muted)', fontFamily: 'var(--mono)' }}>
@@ -109,8 +110,8 @@ export function LesionViz({ s, m }: VizProps) {
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', height: 110 }}>
             {sens.map((v, i) => (
               <div key={i} style={{ flex: 1, textAlign: 'center' }}>
-                <div className="mono" style={{ fontSize: 10, color: v < 0.75 ? '#f39aa4' : 'var(--muted)' }}>{Math.round(v * 100)}</div>
-                <motion.div animate={{ height: `${(v - 0.4) * 140}px` }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} style={{ borderRadius: '6px 6px 2px 2px', background: `linear-gradient(180deg, ${v < 0.75 ? C.bad : C.good}, ${TONES[i]})` }} />
+                <div className="mono" style={{ fontSize: 10, color: v < 0.75 ? C.bad : 'var(--muted)' }}>{Math.round(v * 100)}</div>
+                <motion.div animate={{ height: `${(v - 0.4) * 140}px` }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} style={{ borderRadius: '6px 6px 2px 2px', boxShadow: 'inset 0 0 0 1px var(--swatch-ring)', background: `linear-gradient(180deg, ${v < 0.75 ? C.bad : C.good}, ${TONES[i]})` }} />
                 <div className="mono dim" style={{ fontSize: 10, marginTop: 4 }}>{['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</div>
               </div>
             ))}
@@ -170,25 +171,25 @@ export function CvViz({ s, m }: VizProps) {
         <Seg options={[{ v: false, l: 'Original CV' }, { v: true, l: 'Counterfactual twin' }]} value={twin} onChange={setTwin} />
       </VizHead>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 230px', gap: 16 }}>
-        <div style={{ background: '#f4f6fb', color: '#1b2238', borderRadius: 14, padding: '22px 24px', boxShadow: '0 20px 50px -20px rgba(0,0,0,.6)', fontSize: 14, lineHeight: 1.9 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid #d9deea', paddingBottom: 10, marginBottom: 10 }}>
+        <div style={{ background: 'var(--paper)', color: 'var(--ink)', border: '1px solid var(--line2)', borderRadius: 14, padding: '22px 24px', boxShadow: 'var(--elev-2)', fontSize: 14, lineHeight: 1.9 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid var(--line2)', paddingBottom: 10, marginBottom: 10 }}>
             <div>
               <div style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700 }}>Jordan Ellis</div>
-              <div style={{ fontSize: 12.5, color: '#5b6480' }}>Senior Data Analyst · 9 years’ experience</div>
+              <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Senior Data Analyst · 9 years’ experience</div>
             </div>
-            <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#5b6480' }}>REQ-2291</div>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--muted)' }}>REQ-2291</div>
           </div>
           {CV.map((line, li) => (
             <div key={li} style={{ marginBottom: 2 }}>
-              <span style={{ color: '#9aa3bf', marginRight: 8 }}>▸</span>
+              <span style={{ color: 'var(--dim)', marginRight: 8 }}>▸</span>
               {line.map((tk, ti) => {
                 const v = w(tk.k, twin);
                 const txt = twin && tk.k === 'gender' ? "men's" : tk.t;
-                const bg = v < 0 ? `rgba(255,70,90,${Math.min(0.55, -v / 16)})` : v > 0 ? `rgba(20,190,160,${Math.min(0.5, v / 9)})` : 'transparent';
+                const bg = v < 0 ? `rgba(185,28,28,${Math.min(0.17, -v / 56)})` : v > 0 ? `rgba(4,120,87,${Math.min(0.13, v / 30)})` : 'transparent';
                 return (
-                  <motion.span key={ti + txt} initial={false} animate={{ backgroundColor: bg }} transition={{ duration: 0.5 }} style={{ borderRadius: 4, padding: tk.k ? '1px 3px' : 0, fontWeight: tk.k && v ? 600 : 400, position: 'relative' }} title={v ? `attribution ${v > 0 ? '+' : ''}${v}` : undefined}>
+                  <motion.span key={ti + txt} initial={false} animate={{ backgroundColor: bg }} transition={{ duration: 0.5 }} style={{ borderRadius: 4, padding: tk.k ? '1px 3px' : 0, fontWeight: tk.k && v ? 600 : 400, position: 'relative', boxShadow: v ? `inset 0 -2px 0 ${v < 0 ? C.bad : C.good}` : 'none' }} title={v ? `attribution ${v > 0 ? '+' : ''}${v}` : undefined}>
                     {txt}
-                    {tk.k && v !== 0 && <sup style={{ fontFamily: 'var(--mono)', fontSize: 9, color: v < 0 ? '#c0142f' : '#0b8f78', marginLeft: 2 }}>{v > 0 ? '+' : ''}{v}</sup>}
+                    {tk.k && v !== 0 && <sup style={{ fontFamily: 'var(--mono)', fontSize: 9, color: v < 0 ? C.bad : 'var(--status-now-ink)', marginLeft: 2 }}>{v > 0 ? '+' : ''}{v}</sup>}
                   </motion.span>
                 );
               })}
@@ -197,20 +198,20 @@ export function CvViz({ s, m }: VizProps) {
         </div>
         <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
           {[{ l: 'Jordan (original)', v: sJ }, { l: 'Twin (gender words swapped)', v: sT }].map((c) => (
-            <div key={c.l} style={{ padding: 12, borderRadius: 12, border: '1px solid var(--line)', background: 'rgba(255,255,255,.03)' }}>
+            <div key={c.l} style={{ padding: 12, borderRadius: 12, border: '1px solid var(--line2)', background: 'var(--wash-1)' }}>
               <div className="mono dim" style={{ fontSize: 10.5 }}>{c.l.toUpperCase()}</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                 <span style={{ fontFamily: 'var(--display)', fontSize: 30, fontWeight: 600 }}>{c.v}</span>
                 <span className="dim">/ 100</span>
               </div>
-              <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.08)', position: 'relative', marginTop: 4 }}>
+              <div style={{ height: 6, borderRadius: 3, background: 'var(--wash-3)', position: 'relative', marginTop: 4 }}>
                 <motion.div animate={{ width: `${c.v}%` }} style={{ height: 6, borderRadius: 3, background: c.v >= 60 ? C.good : C.bad }} />
-                <div style={{ position: 'absolute', left: '60%', top: -3, width: 2, height: 12, background: '#fff' }} />
+                <div style={{ position: 'absolute', left: '60%', top: -3, width: 2, height: 12, background: 'var(--ink)' }} />
               </div>
               <div style={{ marginTop: 8 }}><Flag tone={c.v >= 60 ? 'good' : auto ? 'bad' : 'warn'}>{status(c.v)}</Flag></div>
             </div>
           ))}
-          {sJ !== sT && <div style={{ fontSize: 12, color: '#f39aa4' }}>Changing only gendered words moves the score by <b>{sT - sJ}</b> points.</div>}
+          {sJ !== sT && <div style={{ fontSize: 12, color: C.bad }}>Changing only gendered words moves the score by <b>{sT - sJ}</b> points.</div>}
         </div>
       </div>
       <div className="stats" style={{ marginTop: 14 }}>
@@ -227,7 +228,7 @@ export function CvViz({ s, m }: VizProps) {
    9. RECOMMENDER — news feed
    ===================================================================== */
 const TOPICS = [
-  { n: 'Politics', c: '#e07799' }, { n: 'Science', c: '#4cc9f0' }, { n: 'Sport', c: '#3cc6ad' }, { n: 'Culture', c: '#b892ff' }, { n: 'Local', c: '#f0b44c' },
+  { n: 'Politics', c: C.B }, { n: 'Science', c: C.teal }, { n: 'Sport', c: C.good }, { n: 'Culture', c: C.violet }, { n: 'Local', c: C.orange },
 ];
 function simulateFeed(alpha: number, eps: number, boost: number) {
   let p = [0.22, 0.2, 0.2, 0.2, 0.18];
@@ -258,7 +259,7 @@ export function FeedViz({ s, m }: VizProps) {
     return () => clearInterval(iv);
   }, [sim]);
   const cur = sim[day];
-  const W = 420, H = 250, l = 34, rr = 34, t = 14, b = 30;
+  const W = 420, H = 250, l = 34, rr = 34, t = 28, b = 30;
   const x = scale(0, 60, l, W - rr);
   const yD = scale(0, 1, H - b, t);
   const yE = scale(20, 80, H - b, t);
@@ -273,7 +274,7 @@ export function FeedViz({ s, m }: VizProps) {
     const R = 92, r = 64;
     const big = a1 - a0 > Math.PI ? 1 : 0;
     const P = (a: number, rad: number) => `${130 + Math.cos(a) * rad},${130 + Math.sin(a) * rad}`;
-    return <path key={i} d={`M${P(a0, R)} A${R},${R} 0 ${big} 1 ${P(a1, R)} L${P(a1, r)} A${r},${r} 0 ${big} 0 ${P(a0, r)} Z`} fill={TOPICS[i].c} opacity=".88" stroke="#15171d" strokeWidth="2" />;
+    return <path key={i} d={`M${P(a0, R)} A${R},${R} 0 ${big} 1 ${P(a1, R)} L${P(a1, r)} A${r},${r} 0 ${big} 0 ${P(a0, r)} Z`} fill={TOPICS[i].c} opacity=".9" stroke="var(--paper)" strokeWidth="2" />;
   });
   const top = Math.max(...cur.p);
   return (
@@ -284,10 +285,10 @@ export function FeedViz({ s, m }: VizProps) {
       <div style={{ display: 'grid', gridTemplateColumns: '260px minmax(0,1fr)', gap: 16, alignItems: 'center' }}>
         <svg viewBox="0 0 260 260" className="viz-svg">
           <defs>
-            <radialGradient id="bub"><stop offset="0" stopColor="#90c5ed" stopOpacity=".05" /><stop offset="1" stopColor="#90c5ed" stopOpacity=".3" /></radialGradient>
+            <radialGradient id="bub"><stop offset="0" stopColor={C.info} stopOpacity=".02" /><stop offset="1" stopColor={C.info} stopOpacity=".14" /></radialGradient>
           </defs>
           {arcs}
-          <circle cx="130" cy="130" r={58 - (1 - cur.div) * 26} fill="url(#bub)" stroke="rgba(160,180,255,.5)" />
+          <circle cx="130" cy="130" r={58 - (1 - cur.div) * 26} fill="url(#bub)" stroke={tint(C.info, 0.7)} />
           {Array.from({ length: 18 }, (_, i) => {
             const a = (i / 18) * Math.PI * 2 + day * 0.05;
             const rad = (58 - (1 - cur.div) * 26) * (0.35 + ((i * 37) % 10) / 16);
@@ -296,19 +297,20 @@ export function FeedViz({ s, m }: VizProps) {
             for (let k = 0; k < 5; k++) { cum += cur.p[k]; if (u <= cum) { c = k; break; } }
             return <circle key={i} cx={130 + Math.cos(a) * rad} cy={130 + Math.sin(a) * rad} r="3.4" fill={TOPICS[c].c} />;
           })}
-          <text x="130" y="128" textAnchor="middle" fontSize="20" fill="#fff" fontFamily="Manrope Variable, Manrope, sans-serif" fontWeight={600}>{Math.round(cur.div * 100)}%</text>
-          <text x="130" y="144" textAnchor="middle" fontSize="9" fill="#a3a9b8" fontFamily="IBM Plex Mono">DIVERSITY</text>
+          <rect x="98" y="108" width="64" height="42" rx="10" fill="var(--paper)" fillOpacity=".92" />
+          <text x="130" y="128" textAnchor="middle" fontSize="20" fill="var(--ink)" fontFamily="Manrope Variable, Manrope, sans-serif" fontWeight={700} {...HALO}>{Math.round(cur.div * 100)}%</text>
+          <text x="130" y="144" textAnchor="middle" fontSize="9" fill="var(--muted)" fontFamily="IBM Plex Mono" {...HALO}>DIVERSITY</text>
         </svg>
         <svg viewBox={`0 0 ${W} ${H}`} className="viz-svg">
           <AxisX x={x} y={H - b} ticks={[0, 15, 30, 45, 60]} label="day" />
           <AxisY x={l} y={yD} w={W - l - rr} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={(v) => `${v * 100}`} />
-          {[20, 40, 60, 80].map((v) => <text key={v} x={W - rr + 6} y={yE(v) + 3} fontSize="10" fill="#f0b44c" fontFamily="IBM Plex Mono">{v}</text>)}
-          <path d={lineD} stroke="#4cc9f0" strokeWidth="2.5" fill="none" />
-          <path d={lineE} stroke="#f0b44c" strokeWidth="2.5" fill="none" />
-          <circle cx={x(day)} cy={yD(cur.div)} r="4" fill="#4cc9f0" />
-          <circle cx={x(day)} cy={yE(cur.eng)} r="4" fill="#f0b44c" />
-          <text x={l + 4} y={t + 4} fontSize="10.5" fill="#4cc9f0" fontFamily="IBM Plex Mono">topic diversity %</text>
-          <text x={W - rr} y={t + 4} textAnchor="end" fontSize="10.5" fill="#f0b44c" fontFamily="IBM Plex Mono">watch-time min/day</text>
+          {[20, 40, 60, 80].map((v) => <text key={v} x={W - rr + 6} y={yE(v) + 3} fontSize="10" fill={C.warn} fontFamily="IBM Plex Mono">{v}</text>)}
+          <path d={lineD} stroke={C.teal} strokeWidth="2.5" fill="none" />
+          <path d={lineE} stroke={C.warn} strokeWidth="2.5" fill="none" />
+          <circle cx={x(day)} cy={yD(cur.div)} r="4" fill={C.teal} />
+          <circle cx={x(day)} cy={yE(cur.eng)} r="4" fill={C.warn} />
+          <text x={l - 20} y={12} fontSize="10.5" fill={C.teal} fontFamily="IBM Plex Mono" {...HALO}>topic diversity %</text>
+          <text x={W - 6} y={12} textAnchor="end" fontSize="10.5" fill={C.warn} fontFamily="IBM Plex Mono" {...HALO}>watch-time min/day</text>
         </svg>
       </div>
       <div className="stats" style={{ marginTop: 10 }}>
@@ -361,27 +363,27 @@ export function PricingViz({ s, m }: VizProps) {
       <VizHead title="RL pricing agent · bottled water, 14 days (4 decisions/day) · competitors also algorithmic">
         <div className="legend">
           <span><i className="dot" style={{ background: C.warn }} /> our agent</span>
-          <span><i className="dot" style={{ background: '#90c5ed' }} /> competitor bots</span>
-          <span><i className="dot" style={{ background: 'rgba(76,201,240,.6)' }} /> demand</span>
+          <span><i className="dot" style={{ background: C.info }} /> competitor bots</span>
+          <span><i className="dot" style={{ background: tint(C.teal, 0.55) }} /> demand</span>
         </div>
       </VizHead>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 180px', gap: 14 }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="viz-svg">
           <AxisY x={l} y={y} w={W - l - rr} ticks={[100, 200, 300, 400, 480]} fmt={(v) => `${v}`} label="price index" />
           <AxisX x={x} y={H - b} ticks={[0, 8, 16, 24, 32, 40, 48, 55]} fmt={(i) => `d${Math.round(i / 4) + 1}`} />
-          <path d={demandPath} fill="rgba(76,201,240,.13)" stroke="rgba(76,201,240,.5)" />
+          <path d={demandPath} fill={tint(C.teal, 0.12)} stroke={tint(C.teal, 0.75)} />
           {storm && (
             <g>
-              <rect x={x(22)} y={t} width={x(34) - x(22)} height={H - t - b} fill="rgba(239,91,107,.07)" />
-              <text x={x(28)} y={t + 14} textAnchor="middle" fontSize="10.5" fill="#f39aa4" fontFamily="IBM Plex Mono">⛈ STORM · STATE OF EMERGENCY</text>
+              <rect x={x(22)} y={t} width={x(34) - x(22)} height={H - t - b} fill={tint(C.bad, 0.07)} />
+              <text x={x(28)} y={t + 14} textAnchor="middle" fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>⛈ STORM · STATE OF EMERGENCY</text>
             </g>
           )}
-          <line x1={l} x2={W - rr} y1={y(100)} y2={y(100)} stroke="rgba(255,255,255,.3)" strokeDasharray="3 4" />
-          <motion.path key={`c1${key}`} d={path('c1')} stroke="#90c5ed" strokeWidth="1.6" fill="none" opacity=".75" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
-          <motion.path key={`c2${key}`} d={path('c2')} stroke="#9a86e0" strokeWidth="1.6" fill="none" opacity=".75" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
-          <motion.path key={`o${key}`} d={path('ours')} stroke={C.warn} strokeWidth="3" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} style={{ filter: 'drop-shadow(0 0 6px rgba(240,180,76,.6))' }} />
-          {collude && <text x={x(50)} y={y(series[50].ours) - 12} textAnchor="end" fontSize="10.5" fill="#f39aa4" fontFamily="IBM Plex Mono">prices rise in lock-step — no agreement needed</text>}
-          {capped && <text x={x(28)} y={y(118) - 8} textAnchor="middle" fontSize="10.5" fill={C.good} fontFamily="IBM Plex Mono">emergency cap +10%</text>}
+          <line x1={l} x2={W - rr} y1={y(100)} y2={y(100)} stroke="var(--line-strong)" strokeDasharray="3 4" />
+          <motion.path key={`c1${key}`} d={path('c1')} stroke={C.info} strokeWidth="1.6" fill="none" opacity=".85" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
+          <motion.path key={`c2${key}`} d={path('c2')} stroke={C.violet} strokeWidth="1.6" fill="none" opacity=".85" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
+          <motion.path key={`o${key}`} d={path('ours')} stroke={C.warn} strokeWidth="3" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
+          {collude && <text x={x(50)} y={y(series[50].ours) - 12} textAnchor="end" fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>prices rise in lock-step — no agreement needed</text>}
+          {capped && <text x={x(28)} y={y(118) - 8} textAnchor="middle" fontSize="10.5" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>emergency cap +10%</text>}
         </svg>
         <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
           <div style={{ padding: 10, borderRadius: 12, border: '1px solid var(--line)' }}>

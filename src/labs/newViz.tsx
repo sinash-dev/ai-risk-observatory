@@ -2,9 +2,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { Stat } from '../components/ui';
+import { alpha } from '../data/palette';
 import type { VizProps } from '../data/types';
 import { rng } from '../lib/util';
-import { AxisX, AxisY, C, Flag, VizHead, scale } from '../viz/kit';
+import { AxisX, AxisY, C, Flag, HALO, VizHead, scale } from '../viz/kit';
 
 /* ============================== INSURANCE ============================== */
 export function InsuranceViz({ s, m, live }: VizProps) {
@@ -44,11 +45,11 @@ export function InsuranceViz({ s, m, live }: VizProps) {
       <svg viewBox={`0 0 ${W} ${H}`} className="viz-svg" role="img" aria-label="Scatter of risk score against premium">
         <AxisY x={46} y={y} ticks={[400, 800, 1200, 1600]} w={W - 60} fmt={(v) => `€${v}`} />
         <AxisX x={x} y={H - 30} ticks={[0.2, 0.4, 0.6, 0.8]} label="risk score" />
-        <line x1={x(0.1)} y1={y(390)} x2={x(0.9)} y2={y(1110)} stroke="rgba(255,255,255,.35)" strokeDasharray="4 4" />
-        <text x={x(0.9)} y={y(1110) - 6} fontSize="10" fill="#a3a9b8" textAnchor="end" fontFamily="IBM Plex Mono">risk-based price</text>
+        <line x1={x(0.1)} y1={y(390)} x2={x(0.9)} y2={y(1110)} stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="4 4" />
+        <text x={x(0.9)} y={y(1110) - 6} fontSize="10" fill="var(--muted)" textAnchor="end" fontFamily="IBM Plex Mono" {...HALO}>risk-based price</text>
         {people.map((p, i) => (
           <motion.circle key={i} cx={x(p.risk)} initial={false} animate={{ cy: y(premium(p)) }} transition={{ duration: 0.6 }} r={p.years >= 8 && loyal ? 4.6 : 3.6}
-            fill={p.years >= 8 && loyal ? C.warn : p.female ? C.B : C.A} opacity={0.85} stroke={(drift && p.cond) || (gene && p.gene) ? '#fff' : 'none'} />
+            fill={p.years >= 8 && loyal ? C.warn : p.female ? C.B : C.A} opacity={0.85} stroke={(drift && p.cond) || (gene && p.gene) ? 'var(--ink)' : 'none'} strokeWidth={1.6} />
         ))}
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 240px', gap: 16, marginTop: 6 }}>
@@ -56,7 +57,7 @@ export function InsuranceViz({ s, m, live }: VizProps) {
           {bars.map((b) => (
             <div key={b.l} style={{ display: 'grid', gridTemplateColumns: '90px minmax(0,1fr) 60px', gap: 8, alignItems: 'center', fontSize: 12 }}>
               <span className="mono">{b.l}</span>
-              <div style={{ height: 8, borderRadius: 4, background: 'rgba(255,255,255,.07)' }}><motion.div animate={{ width: `${bx(b.v)}%` }} style={{ height: 8, borderRadius: 4, background: '#8fa3d9' }} /></div>
+              <div style={{ height: 8, borderRadius: 4, background: 'var(--wash-3)' }}><motion.div animate={{ width: `${bx(b.v)}%` }} style={{ height: 8, borderRadius: 4, background: C.soft }} /></div>
               <span className="mono" style={{ textAlign: 'right' }}>€{Math.round(b.v)}</span>
             </div>
           ))}
@@ -121,7 +122,7 @@ export function ExamViz({ s, m, live }: VizProps) {
           const state = r.f >= 3 ? (auto ? 'fail' : reviewed ? 'review' : 'flag') : r.f > 0 ? 'minor' : 'ok';
           return (
             <motion.div key={r.id} className={`exam-tile ${state}`} initial={false} animate={{ scale: state === 'fail' ? 0.96 : 1 }}>
-              <span className="exam-face" style={{ background: r.dark ? '#7a5a43' : '#d9b896' }} />
+              <span className="exam-face" style={{ background: r.dark ? '#7a5a43' : '#d9b896', boxShadow: '0 0 0 1px var(--swatch-ring)' }} />
               <span className="mono">#{r.id}</span>
               <span className="exam-f">{r.f ? `⚑${r.f}` : ''}</span>
               {state === 'fail' && <span className="exam-tag">FAILED</span>}
@@ -136,7 +137,7 @@ export function ExamViz({ s, m, live }: VizProps) {
           {groups.map((g) => (
             <div key={g.l} style={{ display: 'grid', gridTemplateColumns: '150px minmax(0,1fr) 40px', gap: 8, alignItems: 'center', fontSize: 12, marginBottom: 4 }}>
               <span>{g.l}</span>
-              <div style={{ height: 8, borderRadius: 4, background: 'rgba(255,255,255,.07)' }}><motion.div animate={{ width: `${Math.min(100, g.v * 100)}%`, backgroundColor: g.v > 0.2 ? C.bad : C.good }} style={{ height: 8, borderRadius: 4 }} /></div>
+              <div style={{ height: 8, borderRadius: 4, background: 'var(--wash-3)' }}><motion.div animate={{ width: `${Math.min(100, g.v * 100)}%`, backgroundColor: g.v > 0.2 ? C.bad : C.good }} style={{ height: 8, borderRadius: 4 }} /></div>
               <span className="mono">{Math.round(g.v * 100)}%</span>
             </div>
           ))}
@@ -144,7 +145,7 @@ export function ExamViz({ s, m, live }: VizProps) {
         <div>
           <div className="mono dim" style={{ fontSize: 10.5, marginBottom: 6 }}>FLAGS → OUTCOMES</div>
           {[{ l: '3+ flags', v: flagged.length }, { l: reviewed ? 'Reviewed by examiner' : 'Reviewed by a person', v: reviewed || !auto ? flagged.length : 0 }, { l: 'Actually cheating', v: caught }, { l: 'Failed', v: auto ? failed : caught }].map((st, i) => (
-            <motion.div key={st.l} initial={false} animate={{ width: `${40 + (st.v / Math.max(1, flagged.length)) * 60}%` }} style={{ margin: '0 auto 4px', padding: '4px 8px', borderRadius: 6, fontSize: 12, background: i === 3 && auto ? 'rgba(239,91,107,.25)' : 'rgba(143,163,217,.18)', display: 'flex', justifyContent: 'space-between', minWidth: 160 }}>
+            <motion.div key={st.l} initial={false} animate={{ width: `${40 + (st.v / Math.max(1, flagged.length)) * 60}%` }} style={{ margin: '0 auto 4px', padding: '4px 8px', borderRadius: 6, fontSize: 12, background: alpha(i === 3 && auto ? C.bad : C.info, 0.1), border: `1px solid ${alpha(i === 3 && auto ? C.bad : C.info, 0.55)}`, display: 'flex', justifyContent: 'space-between', minWidth: 160 }}>
               <span>{st.l}</span><b className="mono">{st.v}</b>
             </motion.div>
           ))}
@@ -182,14 +183,14 @@ export function VoiceViz({ s, m, live }: VizProps) {
         {wave.map((v, i) => {
           const xx = 10 + i * ((W - 20) / wave.length);
           const inDisc = disclosed && i < 18;
-          return <motion.rect key={i} x={xx} width={3} rx={1.5} initial={false} animate={{ y: H / 2 - v * 34, height: v * 68 }} fill={inDisc ? C.good : unlicensed ? C.B : '#9aa8c4'} opacity={0.85} />;
+          return <motion.rect key={i} x={xx} width={3} rx={1.5} initial={false} animate={{ y: H / 2 - v * 34, height: v * 68 }} fill={inDisc ? C.good : unlicensed ? C.B : C.soft} opacity={0.9} />;
         })}
         {disclosed
           ? <g><line x1={10} x2={10 + 18 * ((W - 20) / wave.length)} y1={8} y2={8} stroke={C.good} strokeWidth="2" /><text x={12} y={20} fontSize="10" fill={C.good} fontFamily="IBM Plex Mono">“This is an automated AI voice from Meridian…”</text></g>
           : <text x={12} y={14} fontSize="10" fill={C.bad} fontFamily="IBM Plex Mono">no disclosure: callers think it is a person</text>}
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 10 }}>
-        <div style={{ border: '1px solid var(--line)', borderRadius: 12, padding: 12 }}>
+        <div style={{ border: '1px solid var(--line2)', borderRadius: 12, padding: 12 }}>
           <div className="mono dim" style={{ fontSize: 10.5, marginBottom: 8 }}>CALL FLOW</div>
           <div className="flow">
             <span className="flow-n">Script</span><span className="flow-a">→</span>
@@ -198,7 +199,7 @@ export function VoiceViz({ s, m, live }: VizProps) {
           </div>
           <div className="small" style={{ marginTop: 8, color: prints ? C.bad : 'var(--muted)' }}>{prints ? 'Every caller’s voiceprint is stored as a biometric profile.' : m.has('noprint') && s.has('retain') ? 'Voiceprints only with explicit opt-in, deleted after 90 days.' : 'No voiceprints are stored.'}</div>
         </div>
-        <div style={{ border: `1px solid ${fraud ? (fraudOk ? 'rgba(60,198,173,.5)' : 'rgba(239,91,107,.5)') : 'var(--line)'}`, borderRadius: 12, padding: 12 }}>
+        <div style={{ border: `1px solid ${fraud ? (fraudOk ? C.good : C.bad) : 'var(--line2)'}`, borderRadius: 12, padding: 12 }}>
           <div className="mono dim" style={{ fontSize: 10.5, marginBottom: 8 }}>FINANCE DESK</div>
           <AnimatePresence mode="wait">
             {fraud ? (
@@ -256,15 +257,15 @@ export function BrowserAgentViz({ s, m, live }: VizProps) {
       <svg viewBox={`0 0 ${W} ${H}`} className="viz-svg" role="img" aria-label="Agent connected to four MCP tool servers">
         {servers.map((sv) => (
           <g key={sv.id}>
-            <motion.line x1={W / 2} y1={H / 2} x2={sv.x} y2={sv.y} initial={false} animate={{ stroke: sv.bad ? C.bad : 'rgba(143,163,217,.45)' }} strokeWidth={sv.bad ? 2.4 : 1.4} strokeDasharray={sv.bad ? '5 4' : undefined} />
-            <rect x={sv.x - 70} y={sv.y - 16} width={140} height={32} rx={9} fill="#151922" stroke={sv.bad ? C.bad : 'rgba(255,255,255,.18)'} />
-            <text x={sv.x} y={sv.y + 4} textAnchor="middle" fontSize="11.5" fill={sv.bad ? '#f39aa4' : '#d5d8e0'}>{sv.l}</text>
+            <line x1={W / 2} y1={H / 2} x2={sv.x} y2={sv.y} stroke={sv.bad ? C.bad : 'var(--line-strong)'} style={{ transition: 'stroke .3s' }} strokeWidth={sv.bad ? 2.4 : 1.4} strokeDasharray={sv.bad ? '5 4' : undefined} />
+            <rect x={sv.x - 70} y={sv.y - 16} width={140} height={32} rx={9} fill="var(--paper)" stroke={sv.bad ? C.bad : 'var(--line-strong)'} strokeWidth={sv.bad ? 2 : 1} />
+            <text x={sv.x} y={sv.y + 4} textAnchor="middle" fontSize="11.5" fontWeight={600} fill={sv.bad ? C.bad : 'var(--ink)'}>{sv.l}</text>
             {pinned && <text x={sv.x + 58} y={sv.y - 6} fontSize="11" textAnchor="middle">🛡</text>}
           </g>
         ))}
-        <circle cx={W / 2} cy={H / 2} r={30} fill="#1b2130" stroke={leaks ? C.bad : C.good} strokeWidth={2} />
-        <text x={W / 2} y={H / 2 + 4} textAnchor="middle" fontSize="12" fontWeight={700} fill="#fff">AGENT</text>
-        <text x={W / 2} y={H / 2 + 46} textAnchor="middle" fontSize="10" fill="#a3a9b8" fontFamily="IBM Plex Mono">{shared && live('sharedcreds') ? 'as: finance-admin (shared)' : 'as: agent-ap-01'}</text>
+        <circle cx={W / 2} cy={H / 2} r={30} fill="var(--paper)" stroke={leaks ? C.bad : C.good} strokeWidth={2.5} />
+        <text x={W / 2} y={H / 2 + 4} textAnchor="middle" fontSize="12" fontWeight={700} fill="var(--ink)">AGENT</text>
+        <text x={W / 2} y={H / 2 + 46} textAnchor="middle" fontSize="10" fill="var(--muted)" fontFamily="IBM Plex Mono" {...HALO}>{shared && live('sharedcreds') ? 'as: finance-admin (shared)' : 'as: agent-ap-01'}</text>
       </svg>
       <div className="agent-log mono" aria-live="polite">
         <AnimatePresence initial={false}>

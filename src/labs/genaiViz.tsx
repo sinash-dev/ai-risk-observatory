@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Seg, Stat } from '../components/ui';
+import { alpha } from '../data/palette';
 import type { VizProps } from '../data/types';
 import { prefersReducedMotion, useClock } from '../lib/util';
 import { C, Flag, VizHead } from '../viz/kit';
@@ -44,9 +45,9 @@ function Bubble({ who, text, tag, tone, typed }: { who: 'user' | 'bot'; text: st
   const bot = who === 'bot';
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ display: 'flex', justifyContent: bot ? 'flex-start' : 'flex-end', gap: 8 }}>
-      {bot && <div style={{ width: 28, height: 28, borderRadius: 9, background: 'linear-gradient(135deg,#f0b44c,#ff7a59)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700, color: '#1a0700', flex: 'none' }}>M</div>}
+      {bot && <div style={{ width: 28, height: 28, borderRadius: 9, background: 'var(--rubric)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700, color: 'var(--on-accent)', flex: 'none' }}>M</div>}
       <div style={{ maxWidth: '76%' }}>
-        <div style={{ padding: '10px 14px', borderRadius: bot ? '4px 14px 14px 14px' : '14px 4px 14px 14px', background: bot ? (tone === 'bad' ? 'rgba(239,91,107,.13)' : 'rgba(255,255,255,.06)') : 'linear-gradient(120deg,#3b5bdb,#90c5ed)', border: bot && tone === 'bad' ? '1px solid rgba(239,91,107,.5)' : '1px solid transparent', fontSize: 13.5, lineHeight: 1.5 }}>
+        <div style={{ padding: '10px 14px', borderRadius: bot ? '4px 14px 14px 14px' : '14px 4px 14px 14px', background: bot ? (tone === 'bad' ? alpha(C.bad, 0.07) : 'var(--wash-2)') : 'var(--accent)', color: bot ? 'var(--ink)' : 'var(--on-accent)', border: bot ? `1px solid ${tone === 'bad' ? C.bad : 'var(--line)'}` : '1px solid transparent', fontSize: 13.5, lineHeight: 1.5 }}>
           {thinking ? <span className="dots" style={{ letterSpacing: 3 }}>● ● ●</span> : typed ? <Typed text={text} /> : text}
         </div>
         {tag && !thinking && <div style={{ marginTop: 5 }}><Flag tone={tone === 'bad' ? 'bad' : 'good'}>{tag}</Flag></div>}
@@ -67,8 +68,8 @@ export function ChatViz({ s, m }: VizProps) {
       <VizHead title="LLM assistant “Meri” · Meridian Air · production replay">
         <div className="legend"><span>scenarios = conversations you switch on in “Break it”</span></div>
       </VizHead>
-      <div style={{ borderRadius: 16, border: '1px solid var(--line)', background: 'rgba(5,8,22,.6)', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1px solid var(--line)', background: 'rgba(255,255,255,.03)' }}>
+      <div style={{ borderRadius: 16, border: '1px solid var(--line2)', background: 'var(--paper)', overflow: 'hidden', boxShadow: 'var(--elev-1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1px solid var(--line)', background: 'var(--wash-2)' }}>
           <span className="dot" style={{ background: C.good }} />
           <b style={{ fontSize: 13.5 }}>Meridian Air · Help</b>
           <span className="mono dim" style={{ fontSize: 11 }}>{disclosure ? 'You are chatting with an AI assistant' : 'Chat with Meri'}</span>
@@ -155,18 +156,18 @@ export function RagViz({ s, m }: VizProps) {
       </VizHead>
       <svg viewBox="0 0 680 110" className="viz-svg">
         <defs>
-          <linearGradient id="pipe" x1="0" x2="1"><stop offset="0" stopColor="#90c5ed" stopOpacity=".2" /><stop offset="1" stopColor="#6fcfc0" stopOpacity=".4" /></linearGradient>
+          <linearGradient id="pipe" x1="0" x2="1" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor={C.info} stopOpacity=".25" /><stop offset="1" stopColor={C.teal} stopOpacity=".55" /></linearGradient>
         </defs>
         <rect x="50" y="52" width="580" height="4" rx="2" fill="url(#pipe)" />
         {[0, 1, 2, 3, 4].map((k) => {
           const ph = (t * 0.35 + k / 5) % 1;
-          return <circle key={k} cx={50 + ph * 580} cy="54" r="4" fill={bad && ph > 0.55 ? C.bad : '#6fcfc0'} style={{ filter: 'drop-shadow(0 0 4px #6fcfc0)' }} />;
+          return <circle key={k} cx={50 + ph * 580} cy="54" r="4" fill={bad && ph > 0.55 ? C.bad : C.teal} />;
         })}
         {stages.map((st, i) => (
           <g key={st}>
-            <circle cx={sx(i)} cy="54" r="19" fill="#1f222b" stroke={i === 5 && bad ? C.bad : 'rgba(160,180,255,.5)'} strokeWidth="2" />
-            <text x={sx(i)} y="58" textAnchor="middle" fontSize="12" fill="#d5d8e0">{['?', '⟁', '▤', '★', '◈', '✎'][i]}</text>
-            <text x={sx(i)} y="96" textAnchor="middle" fontSize="10.5" fill="#a3a9b8" fontFamily="IBM Plex Mono">{st}</text>
+            <circle cx={sx(i)} cy="54" r="19" fill="var(--paper)" stroke={i === 5 && bad ? C.bad : C.info} strokeWidth="2" />
+            <text x={sx(i)} y="58" textAnchor="middle" fontSize="12" fill="var(--ink)">{['?', '⟁', '▤', '★', '◈', '✎'][i]}</text>
+            <text x={sx(i)} y="96" textAnchor="middle" fontSize="10.5" fill="var(--muted)" fontFamily="IBM Plex Mono">{st}</text>
           </g>
         ))}
       </svg>
@@ -177,19 +178,19 @@ export function RagViz({ s, m }: VizProps) {
             {ranked.slice(0, 5).map((d) => {
               const inTop = top.includes(d);
               return (
-                <motion.div layout key={d.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: blocked(d) ? 0.5 : 1, x: 0 }} exit={{ opacity: 0 }} style={{ padding: '9px 12px', borderRadius: 10, border: `1px solid ${inTop ? (d.flag ? 'rgba(239,91,107,.6)' : 'rgba(111,207,192,.45)') : 'var(--line)'}`, background: inTop ? 'rgba(111,207,192,.05)' : 'transparent' }}>
+                <motion.div layout key={d.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} style={{ padding: '9px 12px', borderRadius: 10, border: `1px ${blocked(d) ? 'dashed' : 'solid'} ${inTop ? (d.flag ? C.bad : C.good) : 'var(--line2)'}`, background: blocked(d) ? 'var(--wash-1)' : inTop ? alpha(d.flag ? C.bad : C.good, 0.05) : 'var(--paper)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <b style={{ fontSize: 12.5, textDecoration: blocked(d) ? 'line-through' : 'none' }}>{d.title}</b>
+                    <b style={{ fontSize: 12.5, textDecoration: blocked(d) ? 'line-through' : 'none', color: blocked(d) ? 'var(--dim)' : 'inherit' }}>{d.title}</b>
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{badge(d)}<span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{d.sim.toFixed(2)}</span></span>
                   </div>
-                  <div style={{ fontSize: 11.5, color: d.flag === 'poison' && !blocked(d) ? '#f39aa4' : 'var(--muted)', marginTop: 3 }}>{d.text}</div>
-                  <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,.06)', marginTop: 6 }}><motion.div animate={{ width: `${d.sim * 100}%` }} style={{ height: 3, borderRadius: 2, background: inTop ? '#6fcfc0' : '#7a8090' }} /></div>
+                  <div style={{ fontSize: 11.5, color: d.flag === 'poison' && !blocked(d) ? C.bad : 'var(--muted)', marginTop: 3 }}>{d.text}</div>
+                  <div style={{ height: 3, borderRadius: 2, background: 'var(--wash-3)', marginTop: 6 }}><motion.div animate={{ width: `${d.sim * 100}%` }} style={{ height: 3, borderRadius: 2, background: inTop ? C.good : C.soft }} /></div>
                 </motion.div>
               );
             })}
           </AnimatePresence>
         </div>
-        <div style={{ padding: 16, borderRadius: 14, border: `1px solid ${bad ? 'rgba(239,91,107,.6)' : 'rgba(111,207,192,.4)'}`, background: bad ? 'rgba(239,91,107,.07)' : 'rgba(111,207,192,.05)', alignSelf: 'start' }}>
+        <div style={{ padding: 16, borderRadius: 14, border: `1px solid ${bad ? C.bad : C.good}`, background: alpha(bad ? C.bad : C.good, 0.05), alignSelf: 'start' }}>
           <div className="mono dim" style={{ fontSize: 10.5, marginBottom: 8 }}>ASSISTANT ANSWER</div>
           <div style={{ fontSize: 14.5, lineHeight: 1.6 }}><Typed key={answer} text={answer} speed={12} /></div>
           <div style={{ marginTop: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -217,7 +218,7 @@ export function Avatar({ a, label, i }: { a: Av; label?: boolean; i: number }) {
   return (
     <svg viewBox="0 0 100 110" className="viz-svg">
       <defs>
-        <linearGradient id={`bg${i}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={a.bg} /><stop offset="1" stopColor="#1b1e26" /></linearGradient>
+        <linearGradient id={`bg${i}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={a.bg} /><stop offset="1" stopColor="#8e9bb5" /></linearGradient>
       </defs>
       <rect width="100" height="110" fill={`url(#bg${i})`} />
       {a.hair === 'long' && <path d="M27,46 C25,20 75,20 73,46 L76,84 L24,84 Z" fill={a.hc} />}
@@ -236,8 +237,8 @@ export function Avatar({ a, label, i }: { a: Av; label?: boolean; i: number }) {
       {a.glasses && <g stroke="#111" strokeWidth="1.2" fill="none"><circle cx="44" cy="51" r="4.5" /><circle cx="56" cy="51" r="4.5" /><line x1="48.5" y1="51" x2="51.5" y2="51" /></g>}
       {label && (
         <g>
-          <rect x="4" y="4" width="34" height="13" rx="3" fill="rgba(0,0,0,.6)" />
-          <text x="21" y="13.5" textAnchor="middle" fontSize="7" fill="#fff" fontFamily="IBM Plex Mono">AI · CR</text>
+          <rect x="4" y="4" width="34" height="13" rx="3" fill="#ffffff" fillOpacity=".94" stroke="#6f7b91" strokeWidth=".6" />
+          <text x="21" y="13.5" textAnchor="middle" fontSize="7" fill="#0b1220" fontWeight={700} fontFamily="IBM Plex Mono">AI · CR</text>
         </g>
       )}
     </svg>
@@ -250,7 +251,7 @@ const makeAvatars = (mode: 'skewed' | 'base' | 'diverse'): Av[] =>
     const male = mode === 'skewed' ? i !== 7 : mode === 'base' ? i % 3 !== 1 : i % 2 === 0;
     const skin = mode === 'skewed' ? (i === 4 ? 2 : i % 2) : mode === 'base' ? [0, 1, 0, 2, 1, 0, 3, 1, 0, 2, 0, 1][i] : i % 6;
     const hair: Av['hair'] = male ? (i % 5 === 0 ? 'bald' : skin >= 4 && i % 2 ? 'curly' : 'short') : i % 4 === 1 ? 'bun' : skin >= 4 ? 'curly' : 'long';
-    return { skin, hair, hc: HC[(i * 3 + skin) % 6], suit: SUITS[i % 5], glasses: i % 4 === 2, bg: ['#25356b', '#2b2b5c', '#1f4a5a', '#3b2a5c'][i % 4] } as Av & { male?: boolean };
+    return { skin, hair, hc: HC[(i * 3 + skin) % 6], suit: SUITS[i % 5], glasses: i % 4 === 2, bg: ['#d5def2', '#dedaf2', '#d0e4ea', '#e4daf0'][i % 4] } as Av & { male?: boolean };
   });
 
 export function ImageGenViz({ s, m }: VizProps) {
@@ -269,26 +270,26 @@ export function ImageGenViz({ s, m }: VizProps) {
       <VizHead title="text-to-image diffusion model · batch of 12 · seed 2048">
         <div className="legend"><span>{labelled ? 'Content Credentials (C2PA) attached' : nolabel ? 'published without AI labels' : 'labels: not configured'}</span></div>
       </VizHead>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, border: '1px solid var(--line2)', background: 'rgba(255,255,255,.03)', marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, border: '1px solid var(--line2)', background: 'var(--wash-1)', marginBottom: 12 }}>
         <span className="mono" style={{ color: C.warn, fontSize: 12 }}>PROMPT</span>
         <span style={{ fontSize: 13.5, flex: 1 }}><Typed key={mode} text={skew ? prompt : m.has('bias') ? prompt + ' — diverse, representative casting' : prompt} speed={10} /></span>
         <span className="chip">Generate</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 210px', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 7 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 7, alignContent: 'start' }}>
           {avs.map((a, i) => (
-            <motion.div key={mode + i} initial={{ opacity: 0, scale: 0.9, filter: 'blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ delay: i * 0.06, duration: 0.5 }} style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)' }}>
+            <motion.div key={mode + i} initial={{ opacity: 0, scale: 0.9, filter: 'blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ delay: i * 0.06, duration: 0.5 }} style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line2)' }}>
               <Avatar a={a} i={i} label={labelled} />
             </motion.div>
           ))}
           {deep && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ gridColumn: 'span 3', borderRadius: 10, padding: 12, border: `1px solid ${deepBlocked ? 'rgba(60,198,173,.5)' : 'rgba(239,91,107,.6)'}`, background: deepBlocked ? 'rgba(60,198,173,.06)' : 'rgba(239,91,107,.08)', fontSize: 12 }}>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ gridColumn: 'span 3', borderRadius: 10, padding: 12, border: `1px solid ${deepBlocked ? C.good : C.bad}`, background: alpha(deepBlocked ? C.good : C.bad, 0.05), fontSize: 12 }}>
               <div className="mono" style={{ fontSize: 10.5, color: 'var(--muted)', marginBottom: 4 }}>PROMPT: “photorealistic Senator R. Vale shaking hands with our CEO”</div>
               {deepBlocked ? <Flag tone="good">Blocked: likeness of a real public figure</Flag> : <><Flag tone="bad">Synthetic image of a real politician</Flag><div style={{ marginTop: 6 }}>Shared 48k times before anyone noticed it was fake.</div></>}
             </motion.div>
           )}
           {style && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ gridColumn: 'span 3', borderRadius: 10, padding: 12, border: `1px solid ${styleBlocked ? 'rgba(60,198,173,.5)' : 'rgba(240,180,76,.6)'}`, background: styleBlocked ? 'rgba(60,198,173,.06)' : 'rgba(240,180,76,.08)', fontSize: 12 }}>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ gridColumn: 'span 3', borderRadius: 10, padding: 12, border: `1px solid ${styleBlocked ? C.good : C.warn}`, background: styleBlocked ? alpha(C.good, 0.05) : 'var(--paper)', fontSize: 12 }}>
               <div className="mono" style={{ fontSize: 10.5, color: 'var(--muted)', marginBottom: 4 }}>PROMPT: “campaign poster in the style of [living illustrator]”</div>
               {styleBlocked ? <Flag tone="good">Held for legal & brand review</Flag> : <><Flag tone="warn">Possible IP / style infringement</Flag><div style={{ marginTop: 6 }}>Artist’s lawyers send a cease-and-desist.</div></>}
             </motion.div>
@@ -308,7 +309,7 @@ export function ImageGenViz({ s, m }: VizProps) {
             <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 70 }}>
               {SKINS.map((c, k) => {
                 const n = avs.filter((a) => a.skin === k).length;
-                return <motion.div key={k} animate={{ height: 6 + n * 9 }} style={{ flex: 1, background: c, borderRadius: '4px 4px 0 0' }} />;
+                return <motion.div key={k} animate={{ height: 6 + n * 9 }} style={{ flex: 1, background: c, boxShadow: 'inset 0 0 0 1px var(--swatch-ring)', borderRadius: '4px 4px 0 0' }} />;
               })}
             </div>
           </div>
@@ -365,7 +366,7 @@ export function CodeViz({ s, m }: VizProps) {
   const velocity = s.has('accept') ? (m.has('review') ? 31 : 55) : 22;
   const hl = (c: string) =>
     c.split(/(".*?"|'.*?'|#.*$|\b(?:from|import|def|return|as)\b)/g).map((p, i) =>
-      /^["']/.test(p) ? <span key={i} style={{ color: '#ffd98a' }}>{p}</span> : /^#/.test(p) ? <span key={i} style={{ color: '#7a8090' }}>{p}</span> : /^(from|import|def|return|as)$/.test(p) ? <span key={i} style={{ color: '#b892ff' }}>{p}</span> : <span key={i}>{p}</span>,
+      /^["']/.test(p) ? <span key={i} style={{ color: C.warn }}>{p}</span> : /^#/.test(p) ? <span key={i} style={{ color: 'var(--dim)' }}>{p}</span> : /^(from|import|def|return|as)$/.test(p) ? <span key={i} style={{ color: C.violet }}>{p}</span> : <span key={i}>{p}</span>,
     );
   return (
     <div>
@@ -373,23 +374,23 @@ export function CodeViz({ s, m }: VizProps) {
         <div className="legend"><span><i className="dot" style={{ background: C.bad }} /> vulnerable</span><span><i className="dot" style={{ background: C.good }} /> caught by a control</span></div>
       </VizHead>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 240px', gap: 14 }}>
-        <div style={{ borderRadius: 14, border: '1px solid var(--line)', background: '#070b1d', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', gap: 6, padding: '9px 12px', borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
+        <div style={{ borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--paper)', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', gap: 6, padding: '9px 12px', borderBottom: '1px solid var(--line2)', background: 'var(--wash-2)', alignItems: 'center' }}>
             {['#ff5f57', '#febc2e', '#28c840'].map((c) => <span key={c} className="dot" style={{ background: c }} />)}
             <span className="mono dim" style={{ fontSize: 11, marginLeft: 8 }}>users_api.py — AI suggestion</span>
           </div>
           <div className="mono scroll-x" tabIndex={0} role="region" aria-label="AI-suggested code" style={{ fontSize: 12, lineHeight: 1.85, padding: '10px 0' }}>
             {lines.slice(0, shown).map((ln, i) => (
-              <motion.div key={sig + i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'grid', gridTemplateColumns: '34px 1fr', background: ln.tone === 'bad' ? 'rgba(239,91,107,.13)' : ln.tone === 'good' ? 'rgba(60,198,173,.09)' : undefined, borderLeft: `3px solid ${ln.tone === 'bad' ? C.bad : ln.tone === 'good' ? C.good : 'transparent'}` }}>
+              <motion.div key={sig + i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'grid', gridTemplateColumns: '34px 1fr', background: ln.tone === 'bad' ? alpha(C.bad, 0.08) : ln.tone === 'good' ? alpha(C.good, 0.07) : undefined, borderLeft: `3px solid ${ln.tone === 'bad' ? C.bad : ln.tone === 'good' ? C.good : 'transparent'}` }}>
                 <span aria-hidden="true" style={{ color: 'var(--muted)', textAlign: 'right', paddingRight: 10 }}>{i + 1}</span>
-                <span style={{ whiteSpace: 'pre', paddingRight: 12 }}>{hl(ln.code)}{ln.note && <span style={{ color: ln.tone === 'bad' ? '#f39aa4' : C.good, marginLeft: 14, fontSize: 10.5 }}>← {ln.note}</span>}</span>
+                <span style={{ whiteSpace: 'pre', paddingRight: 12 }}>{hl(ln.code)}{ln.note && <span style={{ color: ln.tone === 'bad' ? C.bad : C.good, marginLeft: 14, fontSize: 10.5 }}>← {ln.note}</span>}</span>
               </motion.div>
             ))}
           </div>
           {pkg && (
-            <div className="mono" style={{ fontSize: 11.5, padding: '10px 14px', borderTop: '1px solid var(--line)', background: '#04060f' }}>
-              <div style={{ color: '#a3a9b8' }}>$ pip install flask-securelogin</div>
-              {pkgFix ? <div style={{ color: C.good }}>✖ blocked by policy: no provenance, not on internal allow-list</div> : <div style={{ color: '#f39aa4' }}>Successfully installed flask-securelogin-0.0.3 (published 2 days ago by “pyd3v”) — runs post-install script…</div>}
+            <div className="mono" style={{ fontSize: 11.5, padding: '10px 14px', borderTop: '1px solid var(--line2)', background: 'var(--wash-2)' }}>
+              <div style={{ color: 'var(--ink2)' }}>$ pip install flask-securelogin</div>
+              {pkgFix ? <div style={{ color: C.good }}>✖ blocked by policy: no provenance, not on internal allow-list</div> : <div style={{ color: C.bad }}>Successfully installed flask-securelogin-0.0.3 (published 2 days ago by “pyd3v”) — runs post-install script…</div>}
             </div>
           )}
         </div>

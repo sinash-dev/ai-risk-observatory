@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Stat } from '../components/ui';
+import { alpha } from '../data/palette';
 import type { VizProps } from '../data/types';
 import { C, Flag, VizHead } from '../viz/kit';
 import { Avatar, type Av } from './genaiViz';
@@ -42,13 +43,13 @@ export function SpamViz({ s, m }: VizProps) {
       </VizHead>
       <div style={{ display: 'grid', gap: 6 }}>
         {rows.map((r, i) => (
-          <motion.div key={i} layout style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 86px', gap: 12, alignItems: 'center', padding: '9px 12px', borderRadius: 8, border: `1px solid ${r.ok ? 'var(--line)' : 'rgba(239,91,107,.6)'}`, background: r.ok ? 'transparent' : 'rgba(239,91,107,.08)' }}>
+          <motion.div key={i} layout style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 120px 86px', gap: 12, alignItems: 'center', padding: '9px 12px', borderRadius: 8, border: `1px solid ${r.ok ? 'var(--line2)' : C.bad}`, background: r.ok ? 'var(--paper)' : alpha(C.bad, 0.05) }}>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.subj}</div>
               <div className="mono dim" style={{ fontSize: 11 }}>{r.from} · {r.words.join(', ')}</div>
             </div>
             <div>
-              <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.08)' }}>
+              <div style={{ height: 6, borderRadius: 3, background: 'var(--wash-3)' }}>
                 <motion.div animate={{ width: `${r.p * 100}%` }} style={{ height: 6, borderRadius: 3, background: r.p >= thr ? C.bad : C.good }} />
               </div>
               <div className="mono dim" style={{ fontSize: 10.5, marginTop: 3 }}>P(spam) {r.p.toFixed(2)}</div>
@@ -70,14 +71,14 @@ export function SpamViz({ s, m }: VizProps) {
    Face recognition — shop entrance watchlist
    ===================================================================== */
 const SHOPPERS: (Av & { grp: 'lm' | 'lw' | 'dm' | 'dw'; listed?: boolean })[] = [
-  { skin: 0, hair: 'short', hc: '#3a2618', suit: '#2b3a55', bg: '#2a3346', grp: 'lm', listed: true },
-  { skin: 4, hair: 'curly', hc: '#1b1410', suit: '#3d2f4f', bg: '#2a3346', grp: 'dw' },
-  { skin: 1, hair: 'long', hc: '#6b4a2b', suit: '#1e3b3a', bg: '#2a3346', grp: 'lw' },
-  { skin: 5, hair: 'short', hc: '#1b1410', suit: '#4a2d2d', bg: '#2a3346', grp: 'dm' },
-  { skin: 3, hair: 'bun', hc: '#2b2b2b', suit: '#1d2747', bg: '#2a3346', grp: 'dw' },
-  { skin: 0, hair: 'bald', hc: '#c9c2b8', suit: '#2b3a55', bg: '#2a3346', grp: 'lm', glasses: true },
-  { skin: 4, hair: 'short', hc: '#1b1410', suit: '#1e3b3a', bg: '#2a3346', grp: 'dm' },
-  { skin: 2, hair: 'long', hc: '#3a2618', suit: '#3d2f4f', bg: '#2a3346', grp: 'lw' },
+  { skin: 0, hair: 'short', hc: '#3a2618', suit: '#2b3a55', bg: '#cdd6e6', grp: 'lm', listed: true },
+  { skin: 4, hair: 'curly', hc: '#1b1410', suit: '#3d2f4f', bg: '#cdd6e6', grp: 'dw' },
+  { skin: 1, hair: 'long', hc: '#6b4a2b', suit: '#1e3b3a', bg: '#cdd6e6', grp: 'lw' },
+  { skin: 5, hair: 'short', hc: '#1b1410', suit: '#4a2d2d', bg: '#cdd6e6', grp: 'dm' },
+  { skin: 3, hair: 'bun', hc: '#2b2b2b', suit: '#1d2747', bg: '#cdd6e6', grp: 'dw' },
+  { skin: 0, hair: 'bald', hc: '#c9c2b8', suit: '#2b3a55', bg: '#cdd6e6', grp: 'lm', glasses: true },
+  { skin: 4, hair: 'short', hc: '#1b1410', suit: '#1e3b3a', bg: '#cdd6e6', grp: 'dm' },
+  { skin: 2, hair: 'long', hc: '#3a2618', suit: '#3d2f4f', bg: '#cdd6e6', grp: 'lw' },
 ];
 
 export function FaceViz({ s, m }: VizProps) {
@@ -106,14 +107,14 @@ export function FaceViz({ s, m }: VizProps) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
         {SHOPPERS.map((p, i) => {
           const mt = matches[i];
-          const col = !mt.hit ? 'var(--line)' : mt.wrong ? C.bad : C.warn;
+          const col = !mt.hit ? 'var(--line2)' : mt.wrong ? C.bad : C.warn;
           return (
             <div key={i} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: `2px solid ${col}` }}>
               <Avatar a={p} i={100 + i} />
               {mt.hit && (
-                <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '5px 7px', background: 'rgba(10,12,18,.85)', fontSize: 10.5, fontFamily: 'var(--mono)' }}>
-                  <div style={{ color: mt.wrong ? '#f39aa4' : '#f0c27a' }}>MATCH {mt.score.toFixed(2)} · list #{(i * 7) % 40}</div>
-                  <div style={{ color: review ? C.good : mt.wrong ? '#f39aa4' : '#f0c27a' }}>{review ? 'sent for 2-person check' : mt.wrong ? 'innocent person stopped' : 'stopped by security'}</div>
+                <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '3px 6px', lineHeight: 1.35, background: 'var(--glass)', borderTop: `2px solid ${col}`, fontSize: 10.5, fontFamily: 'var(--mono)' }}>
+                  <div style={{ color: mt.wrong ? C.bad : C.warn, fontWeight: 600 }}>MATCH {mt.score.toFixed(2)} · list #{(i * 7) % 40}</div>
+                  <div style={{ color: review ? C.good : mt.wrong ? C.bad : C.warn }}>{review ? 'sent for 2-person check' : mt.wrong ? 'innocent person stopped' : 'stopped by security'}</div>
                 </div>
               )}
             </div>
@@ -126,7 +127,7 @@ export function FaceViz({ s, m }: VizProps) {
           {groups.map(([k, l]) => (
             <div key={k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 48px', gap: 8, alignItems: 'center', marginBottom: 5, fontSize: 12 }}>
               <span className="muted">{l}</span>
-              <div style={{ height: 8, borderRadius: 4, background: 'rgba(255,255,255,.07)' }}>
+              <div style={{ height: 8, borderRadius: 4, background: 'var(--wash-3)' }}>
                 <motion.div animate={{ width: `${Math.min(100, fmr[k] * mult * 600)}%` }} style={{ height: 8, borderRadius: 4, background: fmr[k] * mult > 0.02 ? C.bad : C.good }} />
               </div>
               <span className="mono" style={{ fontSize: 11 }}>{(fmr[k] * mult * 100).toFixed(1)}%</span>
@@ -179,15 +180,15 @@ export function EmotionViz({ s, m }: VizProps) {
   return (
     <div>
       <VizHead title="voice emotion classifier · live calls · 'empathy score' per agent" />
-      {stopped && <div style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(60,198,173,.5)', background: 'rgba(60,198,173,.08)', fontSize: 13, marginBottom: 10 }}>Emotion scoring of staff is switched off. In the EU this use has been banned since February 2025.</div>}
-      <div style={{ display: 'grid', gap: 6, opacity: stopped ? 0.35 : 1 }}>
+      {stopped && <div style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${C.good}`, background: alpha(C.good, 0.07), fontSize: 13, marginBottom: 10 }}>Emotion scoring of staff is switched off. In the EU this use has been banned since February 2025.</div>}
+      <div style={{ display: 'grid', gap: 6, ...(stopped ? { filter: 'grayscale(1)', color: 'var(--dim)' } : null) }}>
         {rows.map((r, i) => (
-          <div key={r.n} style={{ display: 'grid', gridTemplateColumns: '90px minmax(0,1fr) 110px 110px 120px', gap: 12, alignItems: 'center', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--line)' }}>
+          <div key={r.n} style={{ display: 'grid', gridTemplateColumns: '90px minmax(0,1fr) 110px 110px 120px', gap: 12, alignItems: 'center', padding: '8px 12px', borderRadius: 8, border: stopped ? '1px dashed var(--line2)' : '1px solid var(--line2)', background: stopped ? 'var(--wash-2)' : 'var(--paper)' }}>
             <div style={{ fontWeight: 600, fontSize: 13 }}>{r.n}{r.accent && <span className="dim" style={{ fontSize: 11 }}> · accent</span>}</div>
             <svg viewBox="0 0 200 30" className="viz-svg" style={{ height: 30 }}>
-              <path d={Array.from({ length: 50 }, (_, k) => `${k ? 'L' : 'M'}${k * 4},${15 + Math.sin(k * (0.6 + i * 0.13)) * (r.tone === 'lively' ? 12 : r.tone === 'flat' ? 3 : r.tone === 'tense' ? 10 : 6) * Math.abs(Math.cos(k * 0.21 + i))}`).join(' ')} stroke="#8fb3d9" strokeWidth="1.4" fill="none" />
+              <path d={Array.from({ length: 50 }, (_, k) => `${k ? 'L' : 'M'}${k * 4},${15 + Math.sin(k * (0.6 + i * 0.13)) * (r.tone === 'lively' ? 12 : r.tone === 'flat' ? 3 : r.tone === 'tense' ? 10 : 6) * Math.abs(Math.cos(k * 0.21 + i))}`).join(' ')} stroke={stopped ? 'var(--dim)' : C.info} strokeWidth="1.8" fill="none" />
             </svg>
-            <div style={{ fontSize: 12 }}><span className="dim">model: </span><b style={{ color: r.wrong ? '#f39aa4' : 'inherit' }}>{r.label}</b></div>
+            <div style={{ fontSize: 12 }}><span className="dim">model: </span><b style={{ color: r.wrong && !stopped ? C.bad : 'inherit' }}>{r.label}</b></div>
             <div style={{ fontSize: 12 }}><span className="dim">agent says: </span>{r.self}</div>
             <div>
               {rank ? (r.score < 50 ? <Flag tone="bad">flagged for review</Flag> : <span className="mono" style={{ fontSize: 12 }}>score {r.score}</span>) : <span className="mono dim" style={{ fontSize: 11 }}>not used for reviews</span>}
@@ -215,8 +216,8 @@ export function FoundationViz({ s, m }: VizProps) {
   const frontier = m.has('frontier');
   const noeval = s.has('noeval') && !m.has('evals');
   const mix = scrape
-    ? [['Licensed and public domain', 18, C.good], ['Web crawl, opt-outs ignored', 62, C.bad], ['Synthetic', 20, '#8fb3d9']]
-    : [['Licensed and public domain', 34, C.good], ['Web crawl, opt-outs respected', 44, C.warn], ['Synthetic', 22, '#8fb3d9']];
+    ? [['Licensed and public domain', 18, C.good], ['Web crawl, opt-outs ignored', 62, C.bad], ['Synthetic', 20, C.soft]]
+    : [['Licensed and public domain', 34, C.good], ['Web crawl, opt-outs respected', 44, C.warn], ['Synthetic', 22, C.soft]];
   const flops = scale ? 3e25 : 4e24;
   const lx = (v: number) => ((Math.log10(v) - 23) / 4) * 100;
   const evals = [
@@ -232,15 +233,15 @@ export function FoundationViz({ s, m }: VizProps) {
       <div className="mono dim" style={{ fontSize: 10.5, marginBottom: 6 }}>TRAINING DATA MIX</div>
       <div style={{ display: 'flex', height: 26, borderRadius: 6, overflow: 'hidden' }}>
         {mix.map(([l, v, c]) => (
-          <motion.div key={l as string} animate={{ width: `${v}%` }} style={{ background: c as string, display: 'flex', alignItems: 'center', paddingLeft: 8, fontSize: 11, color: '#111', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden' }}>{v as number}% {l as string}</motion.div>
+          <motion.div key={l as string} animate={{ width: `${v}%` }} style={{ background: c as string, display: 'flex', alignItems: 'center', paddingLeft: 8, fontSize: 11, color: 'var(--on-accent)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden' }}>{v as number}% {l as string}</motion.div>
         ))}
       </div>
       <div className="mono dim" style={{ fontSize: 10.5, margin: '18px 0 6px' }}>TRAINING COMPUTE (operations, log scale) · dashed lines = legal thresholds</div>
       <div style={{ position: 'relative', height: 60 }}>
-        <div style={{ position: 'absolute', top: 12, left: 0, right: 0, height: 10, borderRadius: 5, background: 'rgba(255,255,255,.07)' }} />
-        <motion.div animate={{ width: `${lx(flops)}%` }} style={{ position: 'absolute', top: 12, left: 0, height: 10, borderRadius: 5, background: scale ? C.warn : '#8fb3d9' }} />
+        <div style={{ position: 'absolute', top: 12, left: 0, right: 0, height: 10, borderRadius: 5, background: 'var(--wash-3)' }} />
+        <motion.div animate={{ width: `${lx(flops)}%` }} style={{ position: 'absolute', top: 12, left: 0, height: 10, borderRadius: 5, background: scale ? C.warn : C.info }} />
         {[[1e25, 'EU: 10²⁵'], [1e26, 'California SB 53: 10²⁶']].map(([v, l]) => (
-          <div key={l as string} style={{ position: 'absolute', left: `${lx(v as number)}%`, top: 4, bottom: 0, borderLeft: '2px dashed rgba(255,255,255,.5)' }}>
+          <div key={l as string} style={{ position: 'absolute', left: `${lx(v as number)}%`, top: 4, bottom: 0, borderLeft: '2px dashed var(--ink)' }}>
             <span className="mono" style={{ position: 'absolute', ...((v as number) >= 1e26 ? { top: 42, right: 4 } : { top: 26, left: 4 }), fontSize: 10, whiteSpace: 'nowrap', color: 'var(--muted)' }}>{l as string}</span>
           </div>
         ))}
@@ -248,9 +249,9 @@ export function FoundationViz({ s, m }: VizProps) {
       <div className="mono dim" style={{ fontSize: 10.5, margin: '22px 0 6px' }}>PRE-RELEASE EVALUATIONS</div>
       <div style={{ display: 'grid', gap: 5 }}>
         {evals.map((e) => (
-          <div key={e.n} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 12px', borderRadius: 8, border: `1px solid ${bad(e.st) ? 'rgba(239,91,107,.5)' : 'var(--line)'}`, fontSize: 12.5 }}>
+          <div key={e.n} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 12px', borderRadius: 8, border: `1px solid ${bad(e.st) ? C.bad : 'var(--line2)'}`, background: bad(e.st) ? alpha(C.bad, 0.05) : 'var(--paper)', fontSize: 12.5 }}>
             <span>{e.n}</span>
-            <span className="mono" style={{ color: bad(e.st) ? '#f39aa4' : 'var(--muted)' }}>{e.st}</span>
+            <span className="mono" style={{ color: bad(e.st) ? C.bad : 'var(--muted)' }}>{e.st}</span>
           </div>
         ))}
       </div>
