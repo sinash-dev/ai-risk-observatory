@@ -38,7 +38,7 @@ test.describe('For companies pages', () => {
         expect(((await el.innerText()).trim()).length, 'a button with no text').toBeGreaterThan(0);
       }
       await expect(page.locator('.brand-by')).toHaveCount(2);
-      for (const b of await page.locator('.brand-by').all()) await expect(b).toHaveText('by Tarpud');
+      for (const b of await page.locator('.brand-by').all()) await expect(b).toHaveText('by Taarpud');
       await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
       await expect(page.locator('body')).not.toContainText('Enquiries open soon');
       await expect(page.getByRole('heading', { name: 'Get in touch' })).toHaveCount(0);
