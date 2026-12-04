@@ -37,7 +37,7 @@
   background: transparent; border: 1px solid var(--line2); border-radius: var(--radius-control);
 }
 .hf-ex:hover { border-color: var(--line4); }
-.hf-ex[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hf-ex[aria-pressed='true'] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .hf-fam:focus-visible, .hf-ex:focus-visible, .hf-card-t:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .hf-card { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); background: var(--paper2); border: 1px solid var(--line2); border-radius: var(--radius-panel); font-size: var(--fs-copy); line-height: var(--lh-copy); }
