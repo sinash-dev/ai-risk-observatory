@@ -237,8 +237,8 @@ export function Avatar({ a, label, i }: { a: Av; label?: boolean; i: number }) {
       {a.glasses && <g stroke="#111" strokeWidth="1.2" fill="none"><circle cx="44" cy="51" r="4.5" /><circle cx="56" cy="51" r="4.5" /><line x1="48.5" y1="51" x2="51.5" y2="51" /></g>}
       {label && (
         <g>
-          <rect x="4" y="4" width="34" height="13" rx="3" fill="#ffffff" fillOpacity=".94" stroke="#6f7b91" strokeWidth=".6" />
-          <text x="21" y="13.5" textAnchor="middle" fontSize="7" fill="#0b1220" fontWeight={700} fontFamily="IBM Plex Mono">AI · CR</text>
+          <rect x="4" y="4" width="34" height="13" rx="3" fill="var(--paper)" fillOpacity=".94" stroke="var(--line-strong)" strokeWidth=".6" />
+          <text x="21" y="13.5" textAnchor="middle" fontSize="7" fill="var(--ink)" fontWeight={700} fontFamily="IBM Plex Mono">AI · CR</text>
         </g>
       )}
     </svg>

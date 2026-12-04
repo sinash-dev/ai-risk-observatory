@@ -307,7 +307,7 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
 .xw-cat { max-inline-size: 100%; }
 @media (max-width: 640px) { .xw-row { min-width: 150px; max-width: 170px; } .xw-desc { display: none; } }
 .xw-none { color: var(--dim); padding-inline-start: 10px; }
-.xw-pop-back { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 90; display: grid; place-items: center; padding: var(--space-4); }
+.xw-pop-back { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 45%, transparent); z-index: 90; display: grid; place-items: center; padding: var(--space-4); }
 .xw-pop { width: min(460px, 100%); background: var(--pop); }
 
 /* ---------- toolkit ---------- */
