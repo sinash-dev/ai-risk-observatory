@@ -124,6 +124,8 @@ const CR = (() => {
   });
 })();
 
+const tintOf = (c: string) => alpha(c, 0.4);
+
 export function CreditViz({ s, m }: VizProps) {
   const [thr, setThr] = useState(0.5);
   const useZip = s.has('zip') && !m.has('dropzip');
@@ -183,7 +185,7 @@ export function CreditViz({ s, m }: VizProps) {
       <VizHead title="income score × debt ratio · probability of repayment (trained live)">
         <div className="legend">
           <span><i className="dot" style={{ background: C.good }} /> repaid</span>
-          <span><i className="dot" style={{ background: C.bad }} /> defaulted</span>
+          <span><i className="dot" style={{ background: 'var(--paper)', border: `2px solid ${C.bad}` }} /> defaulted</span>
           <span>● group A</span>
           <span>◆ group B</span>
         </div>
@@ -207,10 +209,16 @@ export function CreditViz({ s, m }: VizProps) {
         {rows.map((r, i) => {
           const col = r.yLab ? C.good : C.bad;
           const flipped = r.yLab !== r.yTrue;
+          const mark = {
+            fill: flipped ? tintOf(col) : r.yLab ? col : 'var(--paper)',
+            stroke: flipped ? 'var(--ink)' : r.yLab ? 'var(--paper)' : col,
+            strokeWidth: flipped ? 1.6 : r.yLab ? 0.8 : 1.5,
+            opacity: r.isTest ? 1 : 0.75,
+          };
           return r.B ? (
-            <motion.rect key={i} initial={false} animate={{ x: x(r.x1) - 3.5, y: y(r.x2) - 3.5 }} transition={{ duration: 0.6 }} width="7" height="7" transform={`rotate(45 ${x(r.x1)} ${y(r.x2)})`} fill={col} stroke={flipped ? 'var(--ink)' : 'var(--paper)'} strokeWidth={flipped ? 1.6 : 0.8} opacity={r.isTest ? 1 : 0.72} />
+            <motion.path key={i} initial={false} animate={{ x: x(r.x1), y: y(r.x2) }} transition={{ duration: 0.6 }} d="M0,-4.8L4.8,0L0,4.8L-4.8,0Z" {...mark} />
           ) : (
-            <motion.circle key={i} initial={false} animate={{ cx: x(r.x1), cy: y(r.x2) }} transition={{ duration: 0.6 }} r="3.6" fill={col} stroke="var(--paper)" strokeWidth="0.8" opacity={r.isTest ? 1 : 0.72} />
+            <motion.circle key={i} initial={false} animate={{ cx: x(r.x1), cy: y(r.x2) }} transition={{ duration: 0.6 }} r="3.4" {...mark} />
           );
         })}
         {useZip && (
@@ -501,7 +509,7 @@ const HH = (() => {
     };
   });
 })();
-const KC = [C.good, C.orange, C.violet];
+const KC = [C.teal, C.orange, C.violet];
 
 export function SegmentViz({ s, m }: VizProps) {
   const loc = s.has('location') && !m.has('behaviour');
@@ -708,8 +716,8 @@ export function StaffingViz({ s, m }: VizProps) {
         {shock && (
           <g>
             <line x1={x(385)} x2={x(385)} y1={t} y2={H - b} stroke={C.bad} strokeDasharray="2 3" />
-            <text x={x(385) + 6} y={t + 14} fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>virus wave begins</text>
-            {adapt && <text x={x(393) + 6} y={t + 30} fontSize="10.5" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>anomaly alert → re-forecast</text>}
+            <text x={x(385) - 6} y={t + 14} textAnchor="end" fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>virus wave begins</text>
+            {adapt && <text x={x(385) - 6} y={t + 30} textAnchor="end" fontSize="10.5" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>anomaly alert → re-forecast</text>}
           </g>
         )}
       </svg>
