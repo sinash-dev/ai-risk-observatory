@@ -381,8 +381,8 @@ export function CodeViz({ s, m }: VizProps) {
           </div>
           <div className="mono scroll-x" tabIndex={0} role="region" aria-label="AI-suggested code" style={{ fontSize: 12, lineHeight: 1.85, padding: '10px 0' }}>
             {lines.slice(0, shown).map((ln, i) => (
-              <motion.div key={sig + i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'grid', gridTemplateColumns: '34px 1fr', background: ln.tone === 'bad' ? alpha(C.bad, 0.08) : ln.tone === 'good' ? alpha(C.good, 0.07) : undefined, borderLeft: `3px solid ${ln.tone === 'bad' ? C.bad : ln.tone === 'good' ? C.good : 'transparent'}` }}>
-                <span aria-hidden="true" style={{ color: 'var(--muted)', textAlign: 'right', paddingRight: 10 }}>{i + 1}</span>
+              <motion.div key={sig + i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', background: ln.tone === 'bad' ? alpha(C.bad, 0.08) : ln.tone === 'good' ? alpha(C.good, 0.07) : undefined, borderLeft: `3px solid ${ln.tone === 'bad' ? C.bad : ln.tone === 'good' ? C.good : 'transparent'}` }}>
+                <span aria-hidden="true" style={{ flex: '0 0 34px', color: 'var(--muted)', textAlign: 'right', paddingRight: 10 }}>{i + 1}</span>
                 <span style={{ whiteSpace: 'pre', paddingRight: 12 }}>{hl(ln.code)}{ln.note && <span style={{ color: ln.tone === 'bad' ? C.bad : C.good, marginLeft: 14, fontSize: 10.5 }}>← {ln.note}</span>}</span>
               </motion.div>
             ))}

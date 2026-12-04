@@ -406,6 +406,10 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
 .agent-ts { color: var(--dim); margin-inline-end: var(--space-2); }
 @media (max-width: 560px) { .exam-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
+/* shop camera frames: two a row on phones, so the match caption fits inside its picture */
+.face-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .face-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* static first paint written by postbuild */
 .shell-main { padding: 34px 0 0; max-width: 780px; }
 .shell-main .lead { margin-top: var(--space-3); }

@@ -104,7 +104,7 @@ export function FaceViz({ s, m }: VizProps) {
   return (
     <div>
       <VizHead title="face matching at a shop entrance · 2,000 visitors a day · watchlist of 40 people" />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+      <div className="face-grid">
         {SHOPPERS.map((p, i) => {
           const mt = matches[i];
           const col = !mt.hit ? 'var(--line2)' : mt.wrong ? C.bad : C.warn;
