@@ -49,7 +49,7 @@ export function FlatOrbit({ nodes, rings }: { nodes: UniverseNode[]; rings: stri
           </defs>
           <ellipse cx={CX} cy={CY} rx={150} ry={150 * TILT} fill="url(#hf-core)" />
           {RX.map((rx, i) => (
-            <ellipse key={rx} className={`hf-ring-line${fam === i ? ' on' : ''}`} cx={CX} cy={CY} rx={rx} ry={rx * TILT} fill="none" stroke={rings[i]} strokeDasharray="4 8" />
+            <ellipse key={rx} className={`hf-ring-line${fam === i ? ' on' : ''}`} cx={CX} cy={CY} rx={rx} ry={rx * TILT} fill="none" style={{ stroke: `color-mix(in srgb, ${rings[i]} 80%, var(--ink-head))` }} strokeDasharray="4 8" />
           ))}
           <circle cx={CX} cy={CY} r="17" fill="var(--accent)" stroke="var(--accent-hover)" strokeWidth="2" />
           <circle cx={CX} cy={CY} r="28" fill="none" stroke="var(--accent)" strokeOpacity=".55" strokeWidth="2" />

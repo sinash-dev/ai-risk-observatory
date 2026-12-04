@@ -58,7 +58,8 @@ function Ring({ r, color }: { r: number; color: string }) {
   const line = useMemo(() => {
     const pts = new THREE.EllipseCurve(0, 0, r, r, 0, Math.PI * 2, false, 0).getPoints(160);
     const geo = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p.x, 0, p.y)));
-    const mat = new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.1, transparent: true, opacity: 0.8 });
+    // opaque, a step towards the ink: the grey lens rings and the family rings all pass 3:1 on the panel
+    const mat = new THREE.LineDashedMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(INK_HEAD), 0.2), dashSize: 0.08, gapSize: 0.1 });
     const l = new THREE.Line(geo, mat);
     l.computeLineDistances();
     return l;

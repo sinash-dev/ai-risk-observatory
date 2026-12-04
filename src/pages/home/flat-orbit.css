@@ -6,9 +6,9 @@
 .hf-view { position: relative; min-inline-size: 0; }
 .hf-view > svg { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; }
 
-.hf-ring-line { stroke-opacity: .75; stroke-width: 2; }
+.hf-ring-line { stroke-width: 2; }
 .hf[data-fam] .hf-ring-line { stroke-opacity: .25; }
-.hf[data-fam] .hf-ring-line.on { stroke-opacity: .9; stroke-width: 3; stroke-dasharray: none; }
+.hf[data-fam] .hf-ring-line.on { stroke-opacity: 1; stroke-width: 3; stroke-dasharray: none; }
 .hf-core-t { font-family: var(--sans); font-weight: 700; fill: var(--ink-head); paint-order: stroke; stroke: var(--bg); pointer-events: none; }
 .hf-node { cursor: pointer; }
 .hf-node.dim { opacity: .3; }
