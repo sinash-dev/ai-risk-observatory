@@ -20,7 +20,7 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: 0; overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; color: var(--ink-head); margin: 0; letter-spacing: -0.005em; overflow-wrap: break-word; }
 h1 { font-size: var(--fs-h1); line-height: 1.12; text-wrap: balance; }
 h2 { font-size: var(--fs-h2); line-height: 1.25; text-wrap: balance; }
 h3 { font-size: var(--fs-h3); line-height: 1.35; }

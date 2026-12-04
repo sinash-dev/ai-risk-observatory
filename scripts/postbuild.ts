@@ -81,7 +81,7 @@ function page(r: RouteMeta, opts: { noindex?: boolean } = {}, l: LocaleInfo = EN
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="theme-color" content="#0f1216" />`,
+    `<meta name="theme-color" content="#ffffff" />`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: updates" href="${base}updates.xml" />`,
     `<link rel="alternate" type="application/rss+xml" title="${SITE.name}: what changed" href="${base}changes.xml" />`,
     `<link rel="alternate" type="application/feed+json" title="${SITE.name}: what changed" href="${base}changes.json" />`,

@@ -14,7 +14,7 @@ import { XW_VIEWS, hiddenSummary, initialShown, readShowAll, showAllLabel, stepC
 import './crosswalk/crosswalk.css';
 
 // strength 1 to 3 as an ordinal Persian blue ramp; the number in each cell carries the meaning too
-const DOT = ['var(--line2)', themed('xw1', '#567eed'), themed('xw2', '#a6bff7'), themed('xw3', '#e1eafc')];
+const DOT = ['var(--line2)', themed('xw1', '#3b82f6'), themed('xw2', '#1d4ed8'), themed('xw3', '#172554')];
 
 function buildModel() {
   const cs = controls();

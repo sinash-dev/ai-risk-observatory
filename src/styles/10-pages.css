@@ -584,11 +584,9 @@ section[id], [id^="m"] { scroll-margin-top: 8px; }
 @media print { .ws-hand-title { font-size: 18pt; font-weight: 700; color: #000; } }
 .sec-matrix-scroll { position: relative; }
 /* theme switch and dark stages inside a light page */
-.theme-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--ink2); }
-.theme-btn:hover { color: var(--ink); }
 .hero-map.stage, .globe-wrap.stage { border-radius: var(--radius-panel); }
-:root[data-theme='light'] .hero-map.stage { box-shadow: var(--elev-stage); }
-:root[data-theme='light'] .globe-wrap.stage { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-tint) 10%, transparent), transparent 75%), var(--bg); }
+.hero-map.stage { box-shadow: var(--elev-stage); }
+.globe-wrap.stage { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-tint) 10%, transparent), transparent 75%), var(--bg); }
 
 /* ---------- languages ----------
    Arabic-script text must not be letter-spaced: it breaks the joins between letters.

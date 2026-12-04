@@ -1,5 +1,4 @@
 import { availableLocales, type Locale } from '../i18n/locales';
-import { setTheme, useTheme } from '../lib/theme';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Lens } from '../data/frameworks';
@@ -44,17 +43,6 @@ function LanguageSwitch() {
         {langs.map((l) => <option key={l.code} value={l.code} lang={l.tag}>{l.native}</option>)}
       </select>
     </label>
-  );
-}
-
-/** day/night switch; the label says what pressing it will do */
-function ThemeToggle() {
-  const t = useTheme();
-  const next = t === 'dark' ? 'light' : 'dark';
-  return (
-    <button className="icon-btn theme-btn" onClick={() => setTheme(next)} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}>
-      <Icon name={t === 'dark' ? 'sun' : 'moon'} size={20} />
-    </button>
   );
 }
 
@@ -148,8 +136,6 @@ const visible = (el: HTMLElement) => el.getClientRects().length > 0;
 
 /** The sheet's contents: search first, then the six entries as accordions (WAI-ARIA), the current group open. */
 function SheetBody({ page, param, onClose }: { page: string; param?: string; onClose: () => void }) {
-  const theme = useTheme();
-  const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const changed = useGraphChanged(page === 'changes');
   const [openGroups, setOpenGroups] = useState<string[]>(() => { const g = groupOfPage(page); return g ? [g] : []; });
   const toggle = (g: string) => setOpenGroups((o) => (o.includes(g) ? o.filter((x) => x !== g) : [...o, g]));
@@ -160,7 +146,6 @@ function SheetBody({ page, param, onClose }: { page: string; param?: string; onC
         <button className="icon-btn" onClick={onClose} aria-label="Close menu"><Icon name="close" size={20} /></button>
       </div>
       <button className="btn sheet-search" onClick={() => { onClose(); setTimeout(openSearch, 50); }}><Icon name="search" size={18} />Search the site</button>
-      <button className="btn sheet-theme" onClick={() => setTheme(nextTheme)}><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />Switch to {nextTheme} theme</button>
       {LENS_PAGES.includes(page) && <><LensSelect id="lens-sheet" /><p className="small muted sheet-help">{LENS_HELP}.</p></>}
       <div className="sheet-lang"><LanguageSwitch /></div>
       <div className="sheet-groups">
@@ -332,7 +317,6 @@ export function Header({ page }: { page: string }) {
             </button>
             {LENS_PAGES.includes(page) && <div className="lens-wide"><LensSelect id="lens-header" /></div>}
             <LanguageSwitch />
-            <ThemeToggle />
             <button className="icon-btn burger" onClick={() => setSheet(true)} aria-label="Open menu" aria-expanded={sheet}><Icon name="menu" size={22} /></button>
           </div>
         </div>

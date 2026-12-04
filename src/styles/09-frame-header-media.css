@@ -23,6 +23,5 @@
 @media (max-width: 359px) {
   .header-in { gap: 6px; }
   .header-right { gap: 6px; }
-  .header-right .theme-btn { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
