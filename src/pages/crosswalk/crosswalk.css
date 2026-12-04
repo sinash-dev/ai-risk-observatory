@@ -37,14 +37,14 @@
 .xw-seg span { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 64px; padding-inline: var(--space-3); border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size: var(--fs-label); font-weight: 600; }
 .xw-seg:first-child span { border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
 .xw-seg:last-child span { margin-inline-start: -1px; border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
-.xw-seg input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.xw-seg input:checked + span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .xw-seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; position: relative; }
 @media (forced-colors: active) { .xw-seg input:checked + span { background: Highlight; color: HighlightText; forced-color-adjust: none; } }
 
 /* ---- Strength marks: filled = 3, half = 2, empty ring = 1, a dash = none. The digit and the words always come with them. ---- */
-.xw-hm { display: inline-block; flex: none; box-sizing: border-box; inline-size: 16px; block-size: 16px; border: 2px solid var(--ink); border-radius: 50%; }
-.xw-hm[data-s='2'] { background: linear-gradient(to right, var(--ink) 50%, transparent 50%); }
-.xw-hm[data-s='3'] { background: var(--ink); }
+.xw-hm { display: inline-block; flex: none; box-sizing: border-box; inline-size: 16px; block-size: 16px; border: 2px solid var(--ink-head); border-radius: 50%; }
+.xw-hm[data-s='2'] { background: linear-gradient(to right, var(--ink-head) 50%, transparent 50%); }
+.xw-hm[data-s='3'] { background: var(--ink-head); }
 .xw-hm[data-s='0'] { inline-size: 12px; block-size: 0; border-width: 2px 0 0; border-radius: 0; border-color: var(--muted); }
 .xw-cell > .xw-hm { display: none; }
 .xw-sw { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 52px; padding: 1px var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-control); font-size: var(--fs-label); font-weight: 700; color: var(--ink); line-height: 1.4; }
@@ -100,3 +100,7 @@
   .xw-sw { background: none !important; border: 2px solid var(--line2); border-radius: 50%; min-inline-size: 0; padding: 0; inline-size: 20px; block-size: 20px; }
   .xw-sw .xw-hm { display: none; }
 }
+
+/* on white: the "no mapping" dash is information (text contrast), and the dialog dims the page with a cool veil */
+.xw .xw-none { color: var(--dim); }
+body .xw-pop-back { background: color-mix(in srgb, var(--ink-head) 40%, transparent); }

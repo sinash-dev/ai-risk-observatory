@@ -20,17 +20,14 @@ for (const path of ['', 'start/', 'rules/eu/', 'rules/uk/', 'glossary/', 'pricin
   });
 }
 
-test('at 320px the theme button is in the menu sheet and still works', async ({ page }, info) => {
+test('at 320px the menu sheet opens without a theme button', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'width is set explicitly; one project is enough');
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(BASE);
-  await expect(page.locator('.header-right .theme-btn')).toBeHidden();
   await page.getByRole('button', { name: 'Open menu' }).click();
-  const btn = page.getByRole('dialog', { name: 'Site menu' }).getByRole('button', { name: /^Switch to (dark|light) theme$/ });
-  await expect(btn).toBeVisible();
-  const before = await page.locator('html').getAttribute('data-theme');
-  await btn.click();
-  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? '');
+  const sheet = page.getByRole('dialog', { name: 'Site menu' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /(dark|light) theme/i })).toHaveCount(0);
 });
 
 // WCAG 1.4.12 Text spacing: with the user's spacing applied the header folds into the burger instead of widening the page.
@@ -84,18 +81,12 @@ for (const path of ['rules/', 'glossary/']) {
 }
 
 // WCAG 1.4.1 Use of colour: links inside running text are marked by more than colour (axe: link-in-text-block).
-for (const theme of ['light', 'dark'] as const) {
-  test.describe(`${theme} theme`, () => {
-    test.use({ colorScheme: theme });
-    for (const path of ['', 'rules/eu/', 'about/', 'services/assessment/']) {
-      test(`links in text are underlined: /${path}`, async ({ page }, info) => {
-        test.skip(info.project.name !== 'desktop', 'one width is enough');
-        await page.goto(BASE + path);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await page.waitForTimeout(700);
-        const axe = await new AxeBuilder({ page }).withRules(['link-in-text-block']).analyze();
-        expect(axe.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 80)}`))).toEqual([]);
-      });
-    }
+for (const path of ['', 'rules/eu/', 'about/', 'services/assessment/']) {
+  test(`links in text are underlined: /${path}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough');
+    await page.goto(BASE + path);
+    await page.waitForTimeout(700);
+    const axe = await new AxeBuilder({ page }).withRules(['link-in-text-block']).analyze();
+    expect(axe.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 80)}`))).toEqual([]);
   });
 }

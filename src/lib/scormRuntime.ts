@@ -132,15 +132,18 @@ export const SCO_SCRIPT = String.raw`(function () {
   intro();
 })();`;
 
+/* a page of its own inside a learning platform, so the light theme's token values (styles/01-tokens.css) are written out */
 export const SCO_CSS = `
-*{box-sizing:border-box}body{margin:0;font:18px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16181d;background:#f5f4f0}
-main{max-width:760px;margin:0 auto;padding:28px 20px 48px}h1{font-size:28px;line-height:1.2;margin:.2em 0 .5em}h2{font-size:21px;line-height:1.3}
-h1:focus,h2:focus{outline:none}.kicker{font-size:14px;font-weight:600;color:#1c39bb;margin:0}
-button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px}button.primary{background:#1c39bb;color:#fff;border:0;padding:10px 20px;margin-top:16px;font-weight:600}
-button.primary[disabled]{opacity:.45;cursor:default}.opts{display:grid;gap:8px;margin:16px 0}
-.opt{text-align:left;background:#fff;border:1px solid #c9c6bd;padding:12px 14px;color:#16181d}.opt:hover{border-color:#1c39bb}
-.opt.right{border-color:#2d7d6c;background:#e3f2ee}.opt.wrong{border-color:#b3453e;background:#f8e4e2}
-.feedback p{margin:.5em 0}.ok{color:#1f6656;font-weight:600}.no{color:#9b3a34;font-weight:600}.note{background:#fff4d6;padding:10px 12px;border-radius:8px}
-a{color:#1c39bb}.review{padding-left:20px}.review li{margin-bottom:14px}footer{max-width:760px;margin:0 auto;padding:0 20px 28px;font-size:13px;color:#565b65}
-button:focus-visible,a:focus-visible{outline:3px solid #1c39bb;outline-offset:2px}
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;font:18px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0b1220;background:#ffffff}
+main{max-width:760px;margin:0 auto;padding:28px 20px 48px}h1,h2{color:#0a1b3d}h1{font-size:28px;line-height:1.2;margin:.2em 0 .5em}h2{font-size:21px;line-height:1.3}
+h1:focus,h2:focus{outline:none}.kicker{font-size:14px;font-weight:600;color:#1d4ed8;margin:0}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px}button.primary{background:#1d4ed8;color:#ffffff;border:0;padding:10px 20px;margin-top:16px;font-weight:600}
+button.primary:hover{background:#1e3a8a}button.primary[disabled]{background:#f1f4f9;color:#3f4b5f;box-shadow:inset 0 0 0 1px #6f7b91;cursor:default}.opts{display:grid;gap:8px;margin:16px 0}
+.opt{text-align:left;background:#ffffff;border:1px solid #6f7b91;padding:12px 14px;color:#0b1220;box-shadow:0 1px 2px rgba(15,23,42,.05)}.opt:hover{border-color:#1d4ed8;background:#f5f7fb}
+.opt.right,.opt.right:hover{border:2px solid #047857;background:#e4f6ee}.opt.wrong,.opt.wrong:hover{border:2px solid #b91c1c;background:#fdecec}
+.opt.right::after{content:" ✓";font-weight:700;color:#046c4e}.opt.wrong::after{content:" ✗";font-weight:700;color:#b91c1c}
+.feedback p{margin:.5em 0}.ok{color:#046c4e;font-weight:600}.no{color:#b91c1c;font-weight:600}.note{background:#fdf3d3;color:#6f4700;padding:10px 12px;border-radius:8px}
+a{color:#1d4ed8}.review{padding-left:20px}.review li{margin-bottom:14px}footer{max-width:760px;margin:0 auto;padding:12px 20px 28px;font-size:13px;color:#55627a;border-top:1px solid #dbe0ea}
+button:focus-visible,a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 `;

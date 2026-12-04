@@ -4,8 +4,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RouteMeta } from '../src/data/routes';
 
-const ACCENT = '#8fadf6';
+/* the light theme's tokens (src/styles/01-tokens.css), as literals: resvg reads no CSS variables */
+const ACCENT = '#1d4ed8', WHITE = '#ffffff', PAPER2 = '#f5f7fb', INK_HEAD = '#0a1b3d', MUTED = '#3f4b5f', DIM = '#55627a', RUBRIC = '#b43c0a', LINE = '#dbe0ea', LINE_STRONG = '#6f7b91';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** route colours may be written as var(--token, #hex); resvg needs the hex */
+const literal = (c: string) => c.match(/#[0-9a-fA-F]{6}\b/)?.[0] ?? ACCENT;
 
 /** Greedy word wrap by approximate character width. */
 function wrap(text: string, max: number, lines: number) {
@@ -25,23 +29,20 @@ function svg(title: string, subtitle: string, bar: string) {
   const st = wrap(subtitle, 62, 3);
   const ty = 250 - (t.length - 1) * 34;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <radialGradient id="g" cx="50%" cy="-20%" r="85%"><stop offset="0" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="1200" height="630" fill="#0f1216"/>
-  <rect width="1200" height="630" fill="url(#g)"/>
-  <rect x="0" y="0" width="14" height="630" fill="${bar}"/>
+  <rect width="1200" height="630" fill="${WHITE}"/>
+  <rect y="548" width="1200" height="82" fill="${PAPER2}"/>
+  <rect x="0" y="0" width="14" height="630" fill="${literal(bar)}"/>
   <g transform="translate(80 70)">
-    <rect width="64" height="64" rx="14" fill="#171b21" stroke="#ffffff" stroke-opacity=".15"/>
-    <circle cx="32" cy="32" r="17" fill="none" stroke="${ACCENT}" stroke-width="3" stroke-dasharray="6 4"/>
-    <circle cx="32" cy="32" r="6" fill="#eceef1"/>
-    <circle cx="47" cy="22" r="4" fill="#d9a441"/>
-    <text x="84" y="42" font-size="28" font-weight="700" fill="#eceef1">AI Risk Explorer</text>
+    <rect width="64" height="64" rx="14" fill="${WHITE}" stroke="${LINE_STRONG}" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="17" fill="none" stroke="${ACCENT}" stroke-width="3.5" stroke-dasharray="6 4"/>
+    <circle cx="32" cy="32" r="6" fill="${INK_HEAD}"/>
+    <circle cx="47" cy="22" r="4.5" fill="${RUBRIC}"/>
+    <text x="84" y="42" font-size="28" font-weight="700" fill="${INK_HEAD}">AI Risk Explorer</text>
   </g>
-  ${t.map((l, i) => `<text x="80" y="${ty + i * 68}" font-size="58" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('\n  ')}
-  ${st.map((l, i) => `<text x="80" y="${ty + t.length * 68 + 30 + i * 40}" font-size="28" fill="#c8ccd3">${esc(l)}</text>`).join('\n  ')}
-  <line x1="80" y1="548" x2="1120" y2="548" stroke="#ffffff" stroke-opacity=".1"/>
-  <text x="80" y="590" font-size="24" fill="#a3a9b4">AI Risk Explorer · Training resource</text>
+  ${t.map((l, i) => `<text x="80" y="${ty + i * 68}" font-size="58" font-weight="700" fill="${INK_HEAD}">${esc(l)}</text>`).join('\n  ')}
+  ${st.map((l, i) => `<text x="80" y="${ty + t.length * 68 + 30 + i * 40}" font-size="28" fill="${MUTED}">${esc(l)}</text>`).join('\n  ')}
+  <line x1="14" y1="548" x2="1200" y2="548" stroke="${LINE}"/>
+  <text x="80" y="597" font-size="24" fill="${DIM}">AI Risk Explorer · Training resource</text>
 </svg>`;
 }
 

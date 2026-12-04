@@ -16,11 +16,11 @@
 .csf-bar { position: relative; flex: 1 0 var(--cs-bw); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 40px auto; justify-items: center; align-items: start; align-content: start; gap: var(--space-1); min-block-size: 44px; padding: var(--space-1) 0; border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--ink2); font-family: var(--sans); font-size: var(--fs-label); line-height: var(--lh-label); text-align: center; }
 .csf-bar:hover { border-color: var(--line-strong); color: var(--ink); }
 .csf-bar:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.csf-bar.on { border-color: var(--ink); background: var(--wash-2); color: var(--ink); font-weight: 600; }
+.csf-bar.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .csf-bar-n { font-family: var(--mono); font-size: var(--fs-label); line-height: 1; color: var(--ink); }
 .csf-bar-track { align-self: stretch; display: flex; align-items: flex-end; justify-content: center; inline-size: 100%; block-size: 40px; border-block-end: 1px solid var(--line-strong); }
 .csf-bar-fill { display: block; inline-size: min(60%, 36px); border-radius: var(--radius-label) var(--radius-label) 0 0; background: var(--muted); }
-.csf-bar.on .csf-bar-fill { background: var(--ink); }
+.csf-bar.on .csf-bar-fill { background: var(--accent); }
 .csf-bar-l { max-inline-size: 100%; font-size: var(--fs-meta); line-height: var(--lh-meta); overflow-wrap: normal; hyphens: none; }
 
 @media (forced-colors: active) {

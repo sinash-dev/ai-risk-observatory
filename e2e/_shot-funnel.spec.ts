@@ -51,25 +51,21 @@ test.describe('graph-funnel screenshots', () => {
     await shoot(page, 'crosswalk');
   });
 
-  for (const scheme of ['light', 'dark'] as const) {
-    test(`classify result with the graph section (${scheme})`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop');
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.goto(`${BASE}classify/?a=${a}&r=1`); await settle(page);
-      const s = page.locator('section.graph-obl');
-      await s.locator('details.graph-grp summary').first().click();
-      await s.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(500);
-      await shoot(page, `classify-graph-${scheme}`);
-    });
+  test('classify result with the graph section', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto(`${BASE}classify/?a=${a}&r=1`); await settle(page);
+    const s = page.locator('section.graph-obl');
+    await s.locator('details.graph-grp summary').first().click();
+    await s.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await shoot(page, 'classify-graph');
+  });
 
-    test(`what changed (${scheme})`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop');
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.goto(BASE + 'changes/'); await settle(page);
-      await shoot(page, `changes-${scheme}`);
-    });
-  }
+  test('what changed', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await page.goto(BASE + 'changes/'); await settle(page);
+    await shoot(page, 'changes');
+  });
 
   for (const [name, path] of [['services-assessment', 'services/assessment/'], ['pricing', 'pricing/'], ['trust-kit', 'trust-kit/'], ['about', 'about/']] as const) {
     test(name, async ({ page }, info) => {

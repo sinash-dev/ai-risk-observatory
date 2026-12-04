@@ -57,9 +57,9 @@ function Pipeline() {
               const on = i === hot;
               return (
                 <g key={p.t}>
-                  <rect x={x} y={10} width={170} height={150} rx={12} fill={on ? 'rgba(224,113,107,.1)' : 'var(--paper)'} stroke={on ? SEV.severe : 'var(--line2)'} strokeWidth={on ? 2 : 1} className="bas-rect" />
+                  <rect x={x} y={10} width={170} height={150} rx={12} fill={on ? 'color-mix(in srgb, var(--c-severe) 7%, var(--paper))' : 'var(--paper)'} stroke={on ? SEV.severe : 'var(--line-strong)'} strokeWidth={on ? 2 : 1} className="bas-rect" />
                   {on && !still && (
-                    <rect x={x} y={10} width={170} height={150} rx={12} fill="none" stroke="#e0716b" strokeWidth="2">
+                    <rect x={x} y={10} width={170} height={150} rx={12} fill="none" stroke={SEV.severe} strokeWidth="2">
                       <animate attributeName="opacity" values="0.9;0;0.9" dur="1.6s" repeatCount="indefinite" />
                       <animate attributeName="stroke-width" values="2;10;2" dur="1.6s" repeatCount="indefinite" />
                     </rect>

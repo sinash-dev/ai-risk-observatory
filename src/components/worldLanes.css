@@ -15,8 +15,8 @@
 .wtl-today { position: absolute; inset-block: 0; margin-inline-start: -1px; border-inline-start: 2px dashed var(--rubric); }
 
 /* a mark: a dot at the month; a bracket across the year when only the year is known. Hollow means not yet passed. */
-.wtl-mk { position: absolute; inset-block-start: 50%; z-index: 1; display: grid; place-items: center; box-sizing: border-box; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; margin-block-start: -7px; border: 2px solid var(--ink); border-radius: 50%; background: var(--ink); color: var(--paper); text-decoration: none; }
-.wtl-mk--open { background: var(--paper); color: var(--ink); }
+.wtl-mk { position: absolute; inset-block-start: 50%; z-index: 1; display: grid; place-items: center; box-sizing: border-box; inline-size: 14px; block-size: 14px; margin-inline-start: -7px; margin-block-start: -7px; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent); color: var(--paper); text-decoration: none; }
+.wtl-mk--open { background: var(--paper); color: var(--accent); }
 .wtl-mk--year { margin-inline-start: 0; margin-block-start: -2px; min-inline-size: 14px; block-size: 10px; border-block-start: 0; border-radius: 0; background: transparent; }
 .wtl-mk--year.wtl-mk--open { border-style: dashed; border-block-start: 0; }
 .wtl-n { position: absolute; inset-block-end: 100%; inset-inline-start: 50%; transform: translateX(-50%); padding-block-end: 1px; font-size: var(--fs-meta); line-height: 1; font-weight: 700; color: var(--ink); white-space: nowrap; }
@@ -24,9 +24,9 @@
 .wtl-cap { margin-block-start: var(--space-2); }
 .wtl-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink2); }
 .wtl-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.wtl-keymk { inline-size: 12px; block-size: 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--ink); flex: none; }
+.wtl-keymk { inline-size: 12px; block-size: 12px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent); flex: none; }
 .wtl-keymk--open { background: var(--paper); }
-.wtl-keyyear { inline-size: 22px; block-size: 10px; box-sizing: border-box; border: 2px solid var(--ink); border-block-start: 0; flex: none; }
+.wtl-keyyear { inline-size: 22px; block-size: 10px; box-sizing: border-box; border: 2px solid var(--accent); border-block-start: 0; flex: none; }
 .wtl-keytoday { inline-size: 0; block-size: 16px; border-inline-start: 2px dashed var(--rubric); flex: none; }
 .wtl-cue { display: none; margin: var(--space-1) 0 0; font-size: var(--fs-label); line-height: var(--lh-label); }
 

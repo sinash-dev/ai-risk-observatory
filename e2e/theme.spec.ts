@@ -3,16 +3,15 @@ import { expect, test } from '@playwright/test';
 import { routes } from './routes';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
+const WHITE = 'rgb(255, 255, 255)';
 
-// The main smoke test runs in the light theme (browsers report a light system preference by default).
-// This file checks contrast in the dark theme and the theme switch itself.
-test.describe('dark theme', () => {
-  test.use({ colorScheme: 'dark' });
+// The site has one theme, light on white. This file checks contrast on every route and that there is no theme switch.
+test.describe('light theme', () => {
   for (const r of routes()) {
     test(`contrast ${r.path}`, async ({ page }, info) => {
       test.skip(info.project.name !== 'desktop', 'one width is enough for colour contrast');
       await page.goto(BASE + r.path.replace(/^\//, ''));
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(page.locator('body')).toHaveCSS('background-color', WHITE);
       await page.waitForTimeout(900);
       const axe = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
       expect(axe.violations.flatMap((v) => v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${(n.any[0]?.message ?? '').slice(0, 80)}`))).toEqual([]);
@@ -20,26 +19,27 @@ test.describe('dark theme', () => {
   }
 });
 
-test('theme follows the system until the visitor chooses, then remembers the choice', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('there is no theme switch, and neither a dark system setting nor an old saved choice changes the page', async ({ page }, info) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('are-theme', 'dark'));
   await page.goto(BASE);
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(html).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f5f4f0');
-  await page.reload();
-  await expect(html).toHaveAttribute('data-theme', 'light'); // saved choice beats the dark system setting
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('background-color', WHITE);
+  await expect(html).toHaveCSS('color-scheme', 'light');
+  await expect(html).not.toHaveAttribute('data-theme', /./);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
+  if (info.project.name !== 'desktop') await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(page.getByRole('button', { name: /(dark|light) theme/i })).toHaveCount(0);
 });
 
-test('simulations stay on a dark panel in the light theme', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('simulations sit on a light panel with a visible edge', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(BASE + 'model/credit/');
-  const bg = await page.locator('.figure').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe('rgb(23, 27, 33)');
-  const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).not.toBe('rgb(15, 18, 22)');
+  const panel = await page.locator('.figure').first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, edge: parseFloat(s.borderTopWidth) };
+  });
+  const channels = panel.bg.match(/\d+/g)!.slice(0, 3).map(Number);
+  expect(Math.min(...channels)).toBeGreaterThan(230);
+  expect(panel.edge).toBeGreaterThanOrEqual(1);
 });

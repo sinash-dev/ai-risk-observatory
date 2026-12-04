@@ -33,21 +33,18 @@ const primitives: [string, () => ReactElement][] = [
 ];
 
 const MODES = [
-  { name: 'light', theme: 'light', dir: 'ltr' },
-  { name: 'dark', theme: 'dark', dir: 'ltr' },
-  { name: 'rtl', theme: 'light', dir: 'rtl' },
+  { name: 'ltr', dir: 'ltr' },
+  { name: 'rtl', dir: 'rtl' },
 ] as const;
 
-describe('primitives render in light, dark and rtl', () => {
+describe('primitives render left-to-right and right-to-left', () => {
   for (const [name, make] of primitives) {
-    it(`${name}: same content in every mode, nothing theme-dependent in the markup`, () => {
-      const out = MODES.map((m) => html(h('div', { 'data-theme': m.theme, dir: m.dir }, make())));
+    it(`${name}: same content in both directions, nothing direction-dependent in the markup`, () => {
+      const out = MODES.map((m) => html(h('div', { dir: m.dir }, make())));
       for (const o of out) expect(text(o).length).toBeGreaterThan(0);
       const inner = (s: string) => s.replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '');
       expect(inner(out[1])).toBe(inner(out[0]));
-      expect(inner(out[2])).toBe(inner(out[0]));
-      expect(out[2]).toContain('dir="rtl"');
-      expect(out[1]).toContain('data-theme="dark"');
+      expect(out[1]).toContain('dir="rtl"');
     });
   }
 });

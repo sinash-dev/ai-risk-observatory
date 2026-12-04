@@ -1,9 +1,9 @@
 /* Compare: paired marks per topic, the strength grid's bars. Tokens only; breakpoint 860 px (spec 4.4). */
 
-/* three bars: filled = ink, empty = outline, so a level reads in greyscale */
+/* three bars: filled = navy, empty = outline, so a level reads in greyscale */
 .cmp-bars { display: inline-flex; gap: 3px; align-items: flex-end; block-size: 18px; flex: none; }
 .cmp-bar { inline-size: 6px; border-radius: var(--radius-label); transform-origin: bottom; box-shadow: inset 0 0 0 1px var(--line-strong); }
-.cmp-bar.is-on { background: var(--ink); box-shadow: none; }
+.cmp-bar.is-on { background: var(--ink-head); box-shadow: none; }
 .cmp-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .cmp-legend-i { display: inline-flex; gap: var(--space-2); align-items: center; }
 .cmp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -18,9 +18,9 @@
 .cmp-fig figcaption { max-inline-size: var(--measure); }
 
 /* marks: circle "A" (filled), square "B" (outlined); shape and letter carry the difference */
-.cmp-mk { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; flex: none; border: 2px solid var(--ink); font: 700 var(--fs-label) var(--mono); line-height: 1; }
-.cmp-mk--a { border-radius: 50%; background: var(--ink); color: var(--paper); }
-.cmp-mk--b { border-radius: var(--radius-label); background: var(--paper); color: var(--ink); }
+.cmp-mk { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; flex: none; border: 2px solid var(--accent); font: 700 var(--fs-label) var(--mono); line-height: 1; }
+.cmp-mk--a { border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.cmp-mk--b { border-radius: var(--radius-label); background: var(--paper); color: var(--accent); }
 
 /* the shared scale above the rows, and each row's axis, use the same four columns */
 .cmp-scale, .cmp-row { display: grid; grid-template-columns: minmax(0, 1fr); }
