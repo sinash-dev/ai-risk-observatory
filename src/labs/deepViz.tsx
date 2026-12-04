@@ -382,7 +382,7 @@ export function PricingViz({ s, m }: VizProps) {
           <motion.path key={`c1${key}`} d={path('c1')} stroke={C.info} strokeWidth="1.6" fill="none" opacity=".85" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
           <motion.path key={`c2${key}`} d={path('c2')} stroke={C.violet} strokeWidth="1.6" fill="none" opacity=".85" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
           <motion.path key={`o${key}`} d={path('ours')} stroke={C.warn} strokeWidth="3" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
-          {collude && <text x={W - rr} y={y(250)} textAnchor="end" fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>prices rise in lock-step — no agreement needed</text>}
+          {collude && <text x={W - rr} y={y(436)} textAnchor="end" fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>prices rise in lock-step — no agreement needed</text>}
           {capped && <text x={x(28)} y={y(200)} textAnchor="middle" fontSize="10.5" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>emergency cap +10%</text>}
         </svg>
         <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
