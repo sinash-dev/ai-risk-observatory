@@ -186,7 +186,7 @@ export function EmotionViz({ s, m }: VizProps) {
           <div key={r.n} style={{ display: 'grid', gridTemplateColumns: '90px minmax(0,1fr) 110px 110px 120px', gap: 12, alignItems: 'center', padding: '8px 12px', borderRadius: 8, border: stopped ? '1px dashed var(--line2)' : '1px solid var(--line2)', background: stopped ? 'var(--wash-2)' : 'var(--paper)' }}>
             <div style={{ fontWeight: 600, fontSize: 13 }}>{r.n}{r.accent && <span className="dim" style={{ fontSize: 11 }}> · accent</span>}</div>
             <svg viewBox="0 0 200 30" className="viz-svg" style={{ height: 30 }}>
-              <path d={Array.from({ length: 50 }, (_, k) => `${k ? 'L' : 'M'}${k * 4},${15 + Math.sin(k * (0.6 + i * 0.13)) * (r.tone === 'lively' ? 12 : r.tone === 'flat' ? 3 : r.tone === 'tense' ? 10 : 6) * Math.abs(Math.cos(k * 0.21 + i))}`).join(' ')} stroke={stopped ? 'var(--dim)' : C.info} strokeWidth="1.8" fill="none" />
+              <path d={Array.from({ length: 50 }, (_, k) => `${k ? 'L' : 'M'}${k * 4},${15 + Math.sin(k * (0.6 + i * 0.13)) * (r.tone === 'lively' ? 12 : r.tone === 'flat' ? 3 : r.tone === 'tense' ? 10 : 6) * Math.abs(Math.cos(k * 0.21 + i))}`).join(' ')} stroke={stopped ? 'var(--dim)' : C.info} strokeWidth="1.4" vectorEffect="non-scaling-stroke" fill="none" />
             </svg>
             <div style={{ fontSize: 12 }}><span className="dim">model: </span><b style={{ color: r.wrong && !stopped ? C.bad : 'inherit' }}>{r.label}</b></div>
             <div style={{ fontSize: 12 }}><span className="dim">agent says: </span>{r.self}</div>

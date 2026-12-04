@@ -259,7 +259,7 @@ export function FeedViz({ s, m }: VizProps) {
     return () => clearInterval(iv);
   }, [sim]);
   const cur = sim[day];
-  const W = 420, H = 250, l = 34, rr = 34, t = 28, b = 30;
+  const W = 420, H = 250, l = 34, rr = 34, t = 28, b = 36;
   const x = scale(0, 60, l, W - rr);
   const yD = scale(0, 1, H - b, t);
   const yE = scale(20, 80, H - b, t);
