@@ -94,8 +94,8 @@
 @media print { .g-glance { overflow: visible; } }
 
 /* Frameworks page: classes moved from inline styles */
-.fw-swatch-other { background: #7c838e; }
+.fw-swatch-other { background: var(--c-soft); }
 .fw-panel-h { font-size: var(--fs-h2); }
-.fw-next { color: var(--c-mid, #d6c06a); }
+.fw-next { color: var(--c-mid); }
 .fw-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .fw-clear { align-self: flex-start; }

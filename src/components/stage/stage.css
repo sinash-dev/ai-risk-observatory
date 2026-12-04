@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Stage: dark display panel, colour keys. Tokens only, logical properties.
-   The panel is `.stage` (01-tokens.css re-declares the dark tokens inside it in both themes).
+   Stage: figure panel, colour keys. Tokens only, logical properties.
+   The panel is `.stage` (01-tokens.css: a faint cool surface with a visible edge on the white page).
    ========================================================================== */
 .stg { margin: 0; padding: var(--card-pad); border-radius: var(--radius-panel); background: var(--stage-void); box-shadow: var(--elev-stage); }
 .stg-title { margin: 0 0 var(--space-3); font-family: var(--serif); font-weight: 600; font-size: var(--fs-h3); line-height: 1.35; color: var(--ink); }

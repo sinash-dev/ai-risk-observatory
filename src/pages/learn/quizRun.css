@@ -22,3 +22,9 @@
 .qr-right .qr-word { color: var(--status-now-ink); }
 .qr-wrong .qr-word { color: var(--bad); }
 .qr-meta a { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+/* answers and explanations: solid status colours on white, no pale or cream washes */
+.quiz .quiz-opt.right { border-color: var(--good); background: var(--status-now-bg); }
+.quiz .quiz-opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--paper)); }
+.quiz .quiz-explain.ok { border-color: var(--good); background: var(--status-now-bg); }
+.quiz .quiz-explain.no { border-color: var(--c-mid); background: var(--paper2); }

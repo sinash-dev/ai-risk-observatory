@@ -77,3 +77,15 @@
   .tk-ln { stroke: CanvasText; }
   .tk-fill { fill: GrayText; }
 }
+
+/* template preview: a white sheet with cool rules */
+body .tk-doc { background: var(--paper); color: var(--ink); border-block-start: 1px solid var(--line2); }
+body .tk-doc :is(h2, h3, h4) { color: var(--ink-head); }
+body .tk-doc :is(p, li) { color: var(--ink2); }
+body .tk-doc table { color: var(--ink); }
+body .tk-doc :is(th, td) { border-color: var(--line3); }
+body .tk-doc th { background: var(--paper2); }
+body .tk-doc .ph { background: var(--draft-bg); color: var(--draft-ink); }
+body .tk-doc a { color: var(--accent); }
+body .tk-doc blockquote { border-inline-start-color: var(--accent); background: var(--paper2); }
+body .tk-doc hr { border-block-start-color: var(--line2); }

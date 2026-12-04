@@ -1,0 +1,11 @@
+/* The earned certificate: a white sheet with a double accent frame and navy name (was a cream paper). Screen and print.
+   `.cert` in front of each selector wins over the older rules in styles/10-pages.css, whatever the load order. Tokens only. */
+.cert .cert-in { background: var(--paper); color: var(--ink); border-color: var(--accent); }
+.cert .cert-brand, .cert .cert-name { color: var(--ink-head); }
+.cert .cert-kicker { color: var(--muted); }
+.cert .cert-name { border-block-end-color: var(--line-strong); }
+.cert .cert-line { color: var(--ink2); }
+.cert .cert-table :is(th, td) { color: var(--ink); border-block-end-color: var(--line2); }
+.cert .cert-table th { color: var(--ink-head); }
+.cert .cert-foot, .cert .cert-note { color: var(--muted); }
+@media print { .cert .cert-in { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

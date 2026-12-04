@@ -7,8 +7,8 @@
   background:
     linear-gradient(to right, var(--stage-void) 30%, transparent) 0 0 / 40px 100% no-repeat local,
     linear-gradient(to left, var(--stage-void) 30%, transparent) 100% 0 / 40px 100% no-repeat local,
-    linear-gradient(to right, var(--ink2), transparent) 0 0 / 10px 100% no-repeat scroll,
-    linear-gradient(to left, var(--ink2), transparent) 100% 0 / 10px 100% no-repeat scroll; }
+    linear-gradient(to right, var(--line-strong), transparent) 0 0 / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--line-strong), transparent) 100% 0 / 10px 100% no-repeat scroll; }
 .tlx-plot { direction: ltr; list-style: none; margin: 0; padding: 0; display: block; }
 .tlx-year { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; min-block-size: 28px; border-block-end: 1px solid var(--stage-grid); }
 .tlx-year.is-empty { min-block-size: 24px; }

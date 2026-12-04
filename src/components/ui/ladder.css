@@ -29,5 +29,5 @@
 /* the glyph: equal bars, one filled */
 .ldr-glyph { display: block; inline-size: 100%; block-size: auto; }
 .ldr-rung { fill: var(--paper2); stroke: var(--line-strong); stroke-width: 1; }
-.ldr-rung--on { fill: var(--ink); stroke: var(--ink); }
+.ldr-rung--on { fill: var(--accent); stroke: var(--accent); }
 

@@ -6,6 +6,7 @@ import { SITE } from '../data/site';
 import { passed, useQuizResults } from '../lib/quizStore';
 import { url } from '../lib/util';
 import { CertGhost } from './learn/CertGhost';
+import './learn/certSheet.css';
 
 const NAME_KEY = 'are-quiz-name';
 

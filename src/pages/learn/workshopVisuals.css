@@ -22,7 +22,7 @@
 .ws-stage .ws-dots { gap: 0; }
 .ws-stage .ws-dots button { position: relative; inline-size: 44px; block-size: 44px; border: 0; border-radius: var(--radius-control); background: none; padding: 0; }
 .ws-stage .ws-dots button::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--paper); }
-.ws-stage .ws-dots button.on::before { background: var(--ink); border-color: var(--ink); }
+.ws-stage .ws-dots button.on::before { background: var(--accent); border-color: var(--accent); }
 @media (forced-colors: active) {
   .ws-stage .ws-dots button { forced-color-adjust: none; background: none; border: 0; }
   .ws-stage .ws-dots button::before { background: ButtonFace; border-color: ButtonText; }
