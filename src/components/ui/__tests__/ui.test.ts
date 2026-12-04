@@ -42,7 +42,7 @@ describe('primitives render left-to-right and right-to-left', () => {
     it(`${name}: same content in both directions, nothing direction-dependent in the markup`, () => {
       const out = MODES.map((m) => html(h('div', { dir: m.dir }, make())));
       for (const o of out) expect(text(o).length).toBeGreaterThan(0);
-      const inner = (s: string) => s.replace(/^<div[^>]*>/, '').replace(/</div>$/, '');
+      const inner = (s: string) => s.replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '');
       expect(inner(out[1])).toBe(inner(out[0]));
       expect(out[1]).toContain('dir="rtl"');
     });
