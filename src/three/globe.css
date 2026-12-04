@@ -1,0 +1,15 @@
+/* The globe's frame (Frameworks page). A soft contact shadow under the ball, drawn in CSS so it stays put while the camera
+   turns. It sits under the canvas (painted before it) and is sized from the frame height, as the ball is. */
+.globe-wrap::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 4%;
+  inset-inline: 0;
+  margin-inline: auto;
+  block-size: 6%;
+  aspect-ratio: 15 / 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink-head) 20%, transparent), color-mix(in srgb, var(--ink-head) 6%, transparent) 60%, transparent);
+  pointer-events: none;
+}
+@media print, (forced-colors: active) { .globe-wrap::before { display: none; } }

@@ -1,4 +1,4 @@
-/** Frameworks page: "Rules around the world". A dark globe with a marker per framework. */
+/** Frameworks page: "Rules around the world". A light globe (pale ocean, mid-tone land) with a marker per framework. */
 import { Html, OrbitControls, QuadraticBezierLine } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { geoEquirectangular, geoGraticule10, geoPath } from 'd3-geo';
@@ -9,7 +9,9 @@ import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import world from 'world-atlas/countries-110m.json';
 import { haltDamping } from './motion';
+import { ACCENT, ACCENT_TINT, BORDER, GRATICULE, INK, INK_HEAD, LAND, LINE_STRONG, OCEAN, OTHER } from './palette3d';
 import type { SceneProps } from './SceneShell';
+import './globe.css';
 
 export interface GlobeMarker { id: string; label: string; type: string; binding: string; color: string; lat?: number; lon?: number; satellite?: number }
 export interface GlobeOther { idx: number; label: string; lat: number; lon: number }
@@ -24,7 +26,6 @@ export interface GlobeProps {
 
 const R = 1.6;
 const SAT_R = 2.1;
-const ACCENT = '#8fadf6';
 
 export function latLon(lat: number, lon: number, r = R) {
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -42,30 +43,42 @@ function earthTexture() {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#0f1216';
+  g.fillStyle = OCEAN;
   g.fillRect(0, 0, W, H);
   const proj = geoEquirectangular().scale(W / (2 * Math.PI)).translate([W / 2, H / 2]);
   const path = geoPath(proj, g);
-  g.beginPath(); path(geoGraticule10()); g.strokeStyle = 'rgba(255,255,255,.04)'; g.lineWidth = 1; g.stroke();
+  g.beginPath(); path(geoGraticule10()); g.strokeStyle = GRATICULE; g.lineWidth = 1; g.stroke();
   const topo = world as unknown as Topology<{ countries: GeometryCollection }>;
   const land = feature(topo, topo.objects.countries);
-  g.beginPath(); path(land); g.fillStyle = 'rgba(255,255,255,.07)'; g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1.2; g.stroke();
+  g.beginPath(); path(land); g.fillStyle = LAND; g.fill();
+  g.strokeStyle = BORDER; g.lineWidth = 1.3; g.stroke();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
 
+/** A soft cool-blue rim just outside the limb (normal blending: on a light panel an additive glow would not show). */
 const atmosphere = () => new THREE.ShaderMaterial({
-  uniforms: { color: { value: new THREE.Color(ACCENT) } },
+  uniforms: { color: { value: new THREE.Color(ACCENT_TINT) } },
   vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
   // soft halo: strongest just outside the limb, fading outwards
-  fragmentShader: 'uniform vec3 color; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(vN, vV)); float f = smoothstep(0.0, 0.55, d) * (1.0 - smoothstep(0.55, 1.0, d)); gl_FragColor = vec4(color, f * 0.25); }',
+  fragmentShader: 'uniform vec3 color; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(vN, vV)); float f = smoothstep(0.0, 0.55, d) * (1.0 - smoothstep(0.55, 1.0, d)); gl_FragColor = vec4(color, f * 0.13); }',
   side: THREE.BackSide,
   transparent: true,
   depthWrite: false,
-  blending: THREE.AdditiveBlending,
+});
+
+/**
+ * Shading for the unlit globe, with no lights: a front-side shell that darkens towards the limb (a soft navy edge that
+ * outlines the ball on white) and a little on the side away from a light at the upper left of the view.
+ */
+const shade = () => new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Color(INK_HEAD) } },
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform vec3 color; varying vec3 vN; varying vec3 vV; void main(){ float d = clamp(dot(vN, vV), 0.0, 1.0); float rim = pow(1.0 - d, 2.6); float side = 1.0 - clamp(dot(vN, normalize(vec3(-0.5, 0.6, 0.65))) * 0.5 + 0.5, 0.0, 1.0); gl_FragColor = vec4(color, rim * 0.42 + side * 0.16); }',
+  transparent: true,
+  depthWrite: false,
 });
 
 function Pulse({ color, still }: { color: string; still?: boolean }) {
@@ -97,12 +110,37 @@ function Marker({ m, pos, hovered, selected, paused, setHover, onSelect }: { m: 
       >
         <sphereGeometry args={[0.045, 16, 12]} />
         <meshBasicMaterial color={m.color} />
+        {/* a white ring with a thin dark edge, so the colour pops on land, ocean and the panel alike: flat on the
+            surface for a marker on the globe, an outline shell (seen from every side) for a satellite */}
+        {m.satellite === undefined ? (
+          <>
+            <mesh position={[0, 0, -0.004]}>
+              <circleGeometry args={[0.064, 32]} />
+              <meshBasicMaterial color="#ffffff" side={THREE.DoubleSide} />
+            </mesh>
+            <mesh position={[0, 0, -0.006]}>
+              <circleGeometry args={[0.074, 32]} />
+              <meshBasicMaterial color={INK} transparent opacity={0.55} side={THREE.DoubleSide} depthWrite={false} />
+            </mesh>
+          </>
+        ) : (
+          <>
+            <mesh scale={1.4}>
+              <sphereGeometry args={[0.045, 16, 12]} />
+              <meshBasicMaterial color="#ffffff" side={THREE.BackSide} />
+            </mesh>
+            <mesh scale={1.62}>
+              <sphereGeometry args={[0.045, 16, 12]} />
+              <meshBasicMaterial color={INK} transparent opacity={0.55} side={THREE.BackSide} depthWrite={false} />
+            </mesh>
+          </>
+        )}
       </mesh>
       <Pulse color={m.color} still={paused} />
       {selected && (
         <mesh>
-          <ringGeometry args={[0.1, 0.115, 40]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.9} side={THREE.DoubleSide} />
+          <ringGeometry args={[0.1, 0.118, 40]} />
+          <meshBasicMaterial color={INK} side={THREE.DoubleSide} />
         </mesh>
       )}
       {hovered && (
@@ -155,6 +193,7 @@ function Focus({ target, controls, paused }: { target: THREE.Vector3 | null; con
 export default function Globe({ markers, others, arcs, selected, onSelect, onOther, active, paused }: GlobeProps & SceneProps) {
   const tex = useMemo(earthTexture, []);
   const atm = useMemo(atmosphere, []);
+  const shd = useMemo(shade, []);
   const [hover, setHover] = useState<string | null>(null);
   const controls = useRef<OrbitControlsImpl>(null);
   const last = useRef(0);
@@ -165,15 +204,16 @@ export default function Globe({ markers, others, arcs, selected, onSelect, onOth
   }, [markers]);
   const ring = useMemo(() => {
     const pts = new THREE.EllipseCurve(0, 0, SAT_R, SAT_R, 0, Math.PI * 2, false, 0).getPoints(120).map((v) => new THREE.Vector3(v.x, 0, v.y).applyEuler(SAT_TILT));
-    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: 0.05, gapSize: 0.08, transparent: true, opacity: 0.25 }));
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: LINE_STRONG, dashSize: 0.05, gapSize: 0.07, transparent: true, opacity: 0.75 }));
     l.computeLineDistances();
     return l;
   }, []);
-  useEffect(() => () => { tex.dispose(); atm.dispose(); ring.geometry.dispose(); document.body.style.cursor = ''; }, [tex, atm, ring]);
+  useEffect(() => () => { tex.dispose(); atm.dispose(); shd.dispose(); ring.geometry.dispose(); document.body.style.cursor = ''; }, [tex, atm, shd, ring]);
 
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
+      flat // no tone mapping: ocean, land and markers keep their exact colours (the legend's swatches)
       dpr={[1, 1.75]}
       camera={{ fov: 38, position: latLon(30, 20, 6.2).toArray() as [number, number, number] }}
       gl={{ antialias: true, alpha: true }}
@@ -197,6 +237,10 @@ export default function Globe({ markers, others, arcs, selected, onSelect, onOth
         <sphereGeometry args={[R, 96, 96]} />
         <meshBasicMaterial map={tex} />
       </mesh>
+      <mesh scale={1.002}>
+        <sphereGeometry args={[R, 96, 96]} />
+        <primitive object={shd} attach="material" />
+      </mesh>
       <mesh scale={1.78 / R}>
         <sphereGeometry args={[R, 64, 64]} />
         <primitive object={atm} attach="material" />
@@ -215,7 +259,11 @@ export default function Globe({ markers, others, arcs, selected, onSelect, onOth
               onClick={(e) => { e.stopPropagation(); onOther(o.idx); }}
             >
               <sphereGeometry args={[0.03, 12, 8]} />
-              <meshBasicMaterial color="#7c838e" />
+              <meshBasicMaterial color={OTHER} />
+            </mesh>
+            <mesh position={p.clone().normalize().multiplyScalar(-0.002)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.clone().normalize())}>
+              <circleGeometry args={[0.045, 24]} />
+              <meshBasicMaterial color="#ffffff" side={THREE.DoubleSide} />
             </mesh>
             {hover === `o${o.idx}` && (
               <Html position={[0.06, 0.06, 0]} zIndexRange={[30, 0]} style={{ pointerEvents: 'none' }}>

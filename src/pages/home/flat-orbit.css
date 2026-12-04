@@ -1,4 +1,4 @@
-/* The flat home map (FlatOrbit). It sits in the dark stage, so the tokens are the stage's dark ones in both themes.
+/* The flat home map (FlatOrbit), on the light figure panel: dark ink, family colours at full strength, soft cool shadows.
    Phones: a 4:3 drawing, then the family keys, the examples of the chosen family and the chosen example's card.
    From 640 px it fills the reserved stage height: the drawing beside a side panel. Still: nothing here animates. */
 
@@ -6,15 +6,15 @@
 .hf-view { position: relative; min-inline-size: 0; }
 .hf-view > svg { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; }
 
-.hf-ring-line { stroke-opacity: .35; stroke-width: 2; }
-.hf[data-fam] .hf-ring-line { stroke-opacity: .16; }
-.hf[data-fam] .hf-ring-line.on { stroke-opacity: .9; stroke-width: 3; stroke-dasharray: none; }
-.hf-core-t { font-family: var(--sans); font-weight: 600; fill: var(--ink2); paint-order: stroke; stroke: var(--bg); pointer-events: none; }
+.hf-ring-line { stroke-width: 2; }
+.hf[data-fam] .hf-ring-line { stroke-opacity: .25; }
+.hf[data-fam] .hf-ring-line.on { stroke-opacity: 1; stroke-width: 3; stroke-dasharray: none; }
+.hf-core-t { font-family: var(--sans); font-weight: 700; fill: var(--ink-head); paint-order: stroke; stroke: var(--bg); pointer-events: none; }
 .hf-node { cursor: pointer; }
-.hf-node.dim { opacity: .28; }
+.hf-node.dim { opacity: .3; }
 .hf-node:hover .hf-body { stroke-width: 5; }
 .hf-glyph { font-family: var(--serif); font-weight: 700; pointer-events: none; }
-.hf-label { font-family: var(--sans); font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg); pointer-events: none; }
+.hf-label { font-family: var(--sans); font-weight: 700; fill: var(--ink-head); paint-order: stroke; stroke: var(--bg); pointer-events: none; }
 
 .hf-panel { display: grid; gap: var(--space-3); align-content: start; padding: 0 var(--space-3) var(--space-3); min-inline-size: 0; }
 .hf-fams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
