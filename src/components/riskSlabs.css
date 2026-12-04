@@ -19,7 +19,7 @@
   .rs-stack { transform-style: preserve-3d; transform: rotateX(34deg) rotateZ(-7deg); transform-origin: 50% 0; gap: var(--space-2); max-inline-size: 500px; margin-inline: auto; }
   html[dir='rtl'] .rs-stack { transform: rotateX(34deg) rotateZ(7deg); }
   .rs-li { transform-style: preserve-3d; transform: translateZ(calc((3 - var(--i)) * 22px)); }
-  .rs-slab { box-shadow: 0 7px 0 -1px var(--line-strong), 0 16px 22px -10px var(--line4); }
+  .rs-slab { box-shadow: 0 6px 0 -1px var(--line3), 0 18px 26px -14px var(--line4); }
 }
 @media print {
   .rs-stage { overflow: visible; }
