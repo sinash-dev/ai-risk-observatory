@@ -1,4 +1,4 @@
-/** Home hero: "AI system universe". Four tilted, dashed rings of example systems around a glowing core. */
+/** Home hero: "AI system universe". Four tilted, dashed rings of example systems around a core, drawn for a light panel. */
 import { Html, OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { placeLabels, type Box, type LabelItem } from './labelLogic';
 import { haltDamping, readPaused } from './motion';
+import { ACCENT, ACCENT_DEEP, ACCENT_TINT, INK_HEAD, PANEL } from './palette3d';
 import type { SceneProps } from './SceneShell';
 import './universe.css';
 
@@ -27,10 +28,6 @@ const RADII = [1.6, 2.8, 3.9, 5.0];
 const SPEED = [0.12, 0.085, 0.06, 0.045];
 /** sphere radius of an example */
 const R = 0.25;
-const ACCENT = '#8fadf6';
-/** lighter step for the additive glow and the core light, so the scene keeps its brightness with the bluer accent */
-const ACCENT_GLOW = '#a6bff7';
-const DARK = '#171b21';
 /** interface word on the core */
 const CORE_WORD = 'Your AI system';
 /** at most this many names show at once (the hovered one always shows) */
@@ -61,7 +58,7 @@ function Ring({ r, color }: { r: number; color: string }) {
   const line = useMemo(() => {
     const pts = new THREE.EllipseCurve(0, 0, r, r, 0, Math.PI * 2, false, 0).getPoints(160);
     const geo = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p.x, 0, p.y)));
-    const mat = new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.12, transparent: true, opacity: 0.45 });
+    const mat = new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.1, transparent: true, opacity: 0.8 });
     const l = new THREE.Line(geo, mat);
     l.computeLineDistances();
     return l;
@@ -71,48 +68,60 @@ function Ring({ r, color }: { r: number; color: string }) {
 }
 
 /** Geometry shared by every node. */
-interface Geo { sphere: THREE.SphereGeometry; wire: THREE.EdgesGeometry; dot: THREE.SphereGeometry }
-
-/** halo strength at rest: explored examples glow, generative AI glows softly (set from the start, so nothing fades in) */
-const restGlow = (n: Pick<UniverseNode, 'explored' | 'ring'>) => (n.explored ? 0.6 : n.ring === 2 ? 0.45 : 0.22);
-
-/** the matte body of a classical model: its colour, darkened */
-const matte = (c: THREE.Color) => c.clone().lerp(new THREE.Color(DARK), 0.45);
+interface Geo { sphere: THREE.SphereGeometry; ico: THREE.IcosahedronGeometry; wire: THREE.EdgesGeometry; dot: THREE.SphereGeometry }
 
 /**
- * One example. Its family shows in the material: classical models are matte, deep learning is a bright core in a
- * translucent shell, generative AI glows softly, agents carry a wireframe edge. All colours ease to the lens colour.
+ * Halo strength at rest, in the node's own colour (normal blending, so it tints the light panel rather than vanishing):
+ * explored examples and generative AI carry one, the rest none (set from the start, so nothing fades in).
  */
-function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseNode; angle: number; glow: THREE.Texture; geo: Geo; hovered: boolean; setHover: (h: { id: string; side: TipSide; low: boolean } | null) => void; onPick: (id: string) => void }) {
+const restGlow = (n: Pick<UniverseNode, 'explored' | 'ring'>) => (n.explored ? 0.34 : n.ring === 2 ? 0.3 : 0);
+const WHITE = new THREE.Color('#ffffff');
+/** the pale fill of an agent: its colour, mostly white, so the wire edge carries the colour */
+const pale = (c: THREE.Color) => c.clone().lerp(WHITE, 0.86);
+/** the outline of a node: its colour, a step deeper towards the ink, so the edge reads against its own body and the panel */
+const edge = (c: THREE.Color) => c.clone().lerp(new THREE.Color(INK_HEAD), 0.35);
+
+/**
+ * One example. Its family shows in the material: classical models are matte, deep learning is a solid core in a
+ * translucent shell, generative AI is satin with a soft halo of its colour, agents are a light-filled faceted wireframe.
+ * Every node has a thin outline in its colour and a soft cool shadow under it. All colours ease to the lens colour.
+ */
+function Node({ n, angle, glow, shadow, geo, hovered, setHover, onPick }: { n: UniverseNode; angle: number; glow: THREE.Texture; shadow: THREE.SpriteMaterial; geo: Geo; hovered: boolean; setHover: (h: { id: string; side: TipSide; low: boolean } | null) => void; onPick: (id: string) => void }) {
   const g = useRef<THREE.Group>(null);
   const target = useMemo(() => new THREE.Color(n.color), [n.color]);
   const mats = useMemo(() => {
     const c = new THREE.Color(n.color);
     return {
-      rim: new THREE.MeshBasicMaterial({ color: c.clone(), side: THREE.BackSide }),
-      halo: new THREE.SpriteMaterial({ map: glow, color: c.clone(), transparent: true, opacity: restGlow(n), depthWrite: false, blending: THREE.AdditiveBlending }),
+      rim: new THREE.MeshBasicMaterial({ color: edge(c), side: THREE.BackSide }),
+      halo: new THREE.SpriteMaterial({ map: glow, color: c.clone(), transparent: true, opacity: restGlow(n), depthWrite: false }),
       body: n.ring === 0
-        ? new THREE.MeshStandardMaterial({ color: matte(c), roughness: 1, metalness: 0 })
+        ? new THREE.MeshStandardMaterial({ color: c.clone(), roughness: 1, metalness: 0 })
         : n.ring === 2
-          ? new THREE.MeshStandardMaterial({ color: DARK, emissive: c.clone(), emissiveIntensity: 0.6, roughness: 0.4 })
-          : new THREE.MeshStandardMaterial({ color: DARK, roughness: 0.5, metalness: 0.15 }),
-      inner: new THREE.MeshBasicMaterial({ color: c.clone() }),
-      shell: new THREE.MeshStandardMaterial({ color: c.clone(), transparent: true, opacity: 0.3, roughness: 0.15, depthWrite: false }),
-      wire: new THREE.LineBasicMaterial({ color: c.clone(), transparent: true, opacity: 0.9 }),
+          ? new THREE.MeshStandardMaterial({ color: c.clone(), emissive: c.clone(), emissiveIntensity: 0.18, roughness: 0.35 })
+          : new THREE.MeshStandardMaterial({ color: pale(c), roughness: 0.6 }),
+      inner: new THREE.MeshStandardMaterial({ color: c.clone(), roughness: 0.45 }),
+      shell: new THREE.MeshStandardMaterial({ color: c.clone(), transparent: true, opacity: 0.22, roughness: 0.15, depthWrite: false }),
+      facets: new THREE.MeshStandardMaterial({ color: c.clone(), transparent: true, opacity: 0.14, flatShading: true, depthWrite: false, side: THREE.DoubleSide }),
+      wire: new THREE.LineBasicMaterial({ color: c.clone() }),
     };
   }, [glow, n.ring]); // created once per node; colours then ease to the lens colour in useFrame
   useEffect(() => () => { Object.values(mats).forEach((m) => m.dispose()); }, [mats]);
-  const tint = useMemo(() => matte(target), [target]);
-  const glowTo = hovered ? 0.7 : restGlow(n);
+  const tint = useMemo(() => pale(target), [target]);
+  const outline = useMemo(() => edge(target), [target]);
+  const glowTo = hovered ? 0.42 : restGlow(n);
+  const halo = useRef<THREE.Sprite>(null);
   useFrame((_, dt) => {
     const k = 1 - Math.exp(-dt * 7.5); // ~400 ms to settle
-    mats.rim.color.lerp(target, k);
+    mats.rim.color.lerp(outline, k);
     mats.halo.color.lerp(target, k);
     mats.halo.opacity += (glowTo - mats.halo.opacity) * k;
+    if (halo.current) halo.current.visible = mats.halo.opacity > 0.01; // no draw for a halo at rest at zero
     mats.inner.color.lerp(target, k);
     mats.shell.color.lerp(target, k);
+    mats.facets.color.lerp(target, k);
     mats.wire.color.lerp(target, k);
-    if (n.ring === 0) mats.body.color.lerp(tint, k);
+    if (n.ring === 0 || n.ring === 2) mats.body.color.lerp(target, k);
+    if (n.ring === 3) mats.body.color.lerp(tint, k);
     if (n.ring === 2) mats.body.emissive.lerp(target, k);
     if (g.current) {
       const s = THREE.MathUtils.lerp(g.current.scale.x, hovered ? 1.3 : 1, 1 - Math.exp(-dt * 14));
@@ -138,8 +147,11 @@ function Node({ n, angle, glow, geo, hovered, setHover, onPick }: { n: UniverseN
           <mesh geometry={geo.sphere} material={mats.body} />
         )}
         <mesh geometry={geo.sphere} material={mats.rim} scale={n.ring === 1 ? 1.08 : 1.12} />
+        {n.ring === 3 && <mesh geometry={geo.ico} material={mats.facets} />}
         {n.ring === 3 && <lineSegments geometry={geo.wire} material={mats.wire} />}
-        <sprite scale={n.ring === 2 || n.explored ? 1.35 : 1.05} material={mats.halo} />
+        <sprite ref={halo} scale={n.ring === 2 || n.explored ? 1.35 : 1.05} material={mats.halo} visible={restGlow(n) > 0} renderOrder={-1} />
+        {/* a soft cool shadow under the node: depth on a light panel without black */}
+        <sprite material={shadow} position={[0, -R * 1.18, -0.02]} scale={[R * 2.3, R * 0.55, 1]} renderOrder={-2} />
         {n.explored && (
           <mesh geometry={geo.dot} position={[R * 0.9, R * 0.9, 0]}>
             <meshBasicMaterial color={ACCENT} />
@@ -171,7 +183,7 @@ function Tip({ n, side, low }: { n: UniverseNode; side: TipSide; low: boolean })
   );
 }
 
-function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; geo: Geo; hover: { id: string; side: TipSide; low: boolean } | null; setHover: (h: { id: string; side: TipSide; low: boolean } | null) => void; onPick: (id: string) => void; paused?: boolean }) {
+function RingGroup({ i, nodes, paused, color, glow, shadow, geo, hover, setHover, onPick }: { i: number; nodes: UniverseNode[]; color: string; glow: THREE.Texture; shadow: THREE.SpriteMaterial; geo: Geo; hover: { id: string; side: TipSide; low: boolean } | null; setHover: (h: { id: string; side: TipSide; low: boolean } | null) => void; onPick: (id: string) => void; paused?: boolean }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => { if (ref.current && !hover && !paused) ref.current.rotation.y += SPEED[i] * dt; });
   return (
@@ -182,7 +194,7 @@ function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick
         const on = hover?.id === n.id;
         return (
           <group key={n.id}>
-            <Node n={n} angle={angle} glow={glow} geo={geo} hovered={on} setHover={setHover} onPick={onPick} />
+            <Node n={n} angle={angle} glow={glow} shadow={shadow} geo={geo} hovered={on} setHover={setHover} onPick={onPick} />
             {on && <group position={[Math.cos(angle) * RADII[i], 0, Math.sin(angle) * RADII[i]]}><Tip n={n} side={hover!.side} low={hover!.low} /></group>}
           </group>
         );
@@ -191,17 +203,22 @@ function RingGroup({ i, nodes, paused, color, glow, geo, hover, setHover, onPick
   );
 }
 
+/** The core: a solid sphere in the accent colour with a deeper outline and a soft accent halo that breathes. */
 function Core({ glow, paused }: { glow: THREE.Texture; paused?: boolean }) {
   const s = useRef<THREE.Sprite>(null);
-  useFrame(({ clock }) => { if (!paused && s.current) s.current.scale.setScalar(2.4 + Math.sin(clock.elapsedTime * 1.4) * 0.12); });
+  useFrame(({ clock }) => { if (!paused && s.current) s.current.scale.setScalar(2.2 + Math.sin(clock.elapsedTime * 1.4) * 0.12); });
   return (
     <group name="core">
       <mesh>
         <sphereGeometry args={[0.35, 32, 24]} />
-        <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={0.6} roughness={0.4} />
+        <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={0.25} roughness={0.35} />
       </mesh>
-      <sprite ref={s} scale={2.4}>
-        <spriteMaterial map={glow} color={ACCENT_GLOW} transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <mesh scale={1.09}>
+        <sphereGeometry args={[0.35, 32, 24]} />
+        <meshBasicMaterial color={ACCENT_DEEP} side={THREE.BackSide} />
+      </mesh>
+      <sprite ref={s} scale={2.2} renderOrder={-1}>
+        <spriteMaterial map={glow} color={ACCENT_TINT} transparent opacity={0.3} depthWrite={false} />
       </sprite>
       <Html center position={[0, -0.62, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
         <span className="u-core">{CORE_WORD}</span>
@@ -401,17 +418,19 @@ function Parallax({ children, paused }: { children: React.ReactNode; paused?: bo
 
 export default function Universe({ nodes, rings, onPick, active, paused }: UniverseProps & SceneProps) {
   const glow = useMemo(glowTexture, []);
-  const geo = useMemo<Geo>(() => ({
-    sphere: new THREE.SphereGeometry(R, 32, 20),
-    wire: new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(R * 1.45, 0)),
-    dot: new THREE.SphereGeometry(0.06, 12, 8),
-  }), []);
+  // one shadow material for every node: the glow texture tinted deep navy, at low strength
+  const shadow = useMemo(() => new THREE.SpriteMaterial({ map: glow, color: INK_HEAD, transparent: true, opacity: 0.28, depthWrite: false }), [glow]);
+  const geo = useMemo<Geo>(() => {
+    const ico = new THREE.IcosahedronGeometry(R * 1.45, 0);
+    return { sphere: new THREE.SphereGeometry(R, 32, 20), ico, wire: new THREE.EdgesGeometry(ico), dot: new THREE.SphereGeometry(0.06, 12, 8) };
+  }, []);
   const [hover, setHover] = useState<{ id: string; side: TipSide; low: boolean } | null>(null);
   const byRing = useMemo(() => [0, 1, 2, 3].map((i) => nodes.filter((n) => n.ring === i)), [nodes]);
-  useEffect(() => () => { glow.dispose(); Object.values(geo).forEach((g) => g.dispose()); document.body.style.cursor = ''; }, [glow, geo]);
+  useEffect(() => () => { glow.dispose(); shadow.dispose(); Object.values(geo).forEach((g) => g.dispose()); document.body.style.cursor = ''; }, [glow, shadow, geo]);
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
+      flat // no tone mapping: the token colours reach the screen as they are, so the nodes match the key under the map
       dpr={[1, 1.5]}
       camera={{ fov: 40, position: [0, 3.2, 9], near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -431,15 +450,15 @@ export default function Universe({ nodes, rings, onPick, active, paused }: Unive
       }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      <fog attach="fog" args={['#0f1216', 10, 22]} />
-      <ambientLight intensity={0.6} />
-      <pointLight position={[0, 0, 0]} intensity={18} color={ACCENT_GLOW} distance={9} />
-      <directionalLight position={[4, 6, 5]} intensity={1.1} />
+      {/* far nodes fade towards the panel colour */}
+      <fog attach="fog" args={[PANEL, 10, 22]} />
+      <hemisphereLight args={['#ffffff', '#b9c3d3', 1.05]} />
+      <directionalLight position={[4, 6, 5]} intensity={1.35} />
       <Parallax paused={paused}>
         <group rotation={[TILT, 0, 0]}>
           <Core glow={glow} paused={paused} />
           {byRing.map((ns, i) => (
-            <RingGroup key={i} i={i} nodes={ns} color={rings[i]} glow={glow} geo={geo} hover={hover} setHover={setHover} onPick={onPick} paused={paused} />
+            <RingGroup key={i} i={i} nodes={ns} color={rings[i]} glow={glow} shadow={shadow} geo={geo} hover={hover} setHover={setHover} onPick={onPick} paused={paused} />
           ))}
         </group>
       </Parallax>

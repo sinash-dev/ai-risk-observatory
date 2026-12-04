@@ -1,6 +1,9 @@
 /* Home map (Universe): the core's word and where the hovered card sits. The names and the card itself are styled in 10-pages.css. */
-/* the core's word on a faint dark halo, so it reads over the glow and any node passing behind it */
-.u-core { display: block; padding-inline: var(--space-2); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 600; color: var(--ink); white-space: nowrap; background: color-mix(in srgb, var(--bg) 62%, transparent); border-radius: var(--radius-label); text-shadow: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 12px var(--bg); user-select: none; }
+/* the core's word on a white plate with a thin edge, so it reads over the halo and any node passing behind it */
+.u-core { display: block; padding-inline: var(--space-2); font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; color: var(--ink-head); white-space: nowrap; background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line); border-radius: var(--radius-label); box-shadow: var(--elev-1); user-select: none; }
+/* names: dark ink on a white halo (10-pages.css sets the hovered name white, which vanished on the light panel) */
+.universe .u-label { color: var(--ink2); font-weight: 600; text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 12px var(--bg); }
+.universe .u-label.on { color: var(--ink-head); font-weight: 700; }
 /* the hovered card, placed from the node: beside it (clear of its name), or past its name (above or below) near the middle */
 .u-tip--end { transform: translate(100px, -25%); }
 .u-tip--end.u-tip--up { transform: translate(100px, -75%); }
