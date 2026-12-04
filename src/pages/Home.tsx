@@ -37,7 +37,7 @@ const PURPOSES = [
   { t: 'Learn one framework properly', d: 'Read a guide to one law or standard: who it applies to, what it asks for and when. Then follow its learning path through the examples.', href: url('/rules'), cta: 'Choose a framework', icon: 0 },
   { t: 'Compare frameworks on a topic', d: 'How do the frameworks treat transparency, human oversight or bias? See them side by side in a strength grid and a gap finder.', href: url('/compare'), cta: 'Open the comparison', icon: 1 },
   { t: 'Run a training session', d: 'Presenter slides for a 60-minute hands-on workshop, with notes for you, and team plans that keep a record of who completed what.', href: url('/workshop'), cta: 'Open the slides', icon: 3 },
-  { t: 'Get help from Tarpud', d: 'Three ways we help companies with AI rules: an applicability assessment, the AI Trust Kit for customer due diligence, and rules data through an API.', href: url('/for-companies'), cta: 'Find the offer that fits', icon: 4 },
+  { t: 'Get help from Taarpud', d: 'Three ways we help companies with AI rules: an applicability assessment, the AI Trust Kit for customer due diligence, and rules data through an API.', href: url('/for-companies'), cta: 'Find the offer that fits', icon: 4 },
 ];
 
 /** the three steps of the main journey */
@@ -75,7 +75,7 @@ export function Home() {
     return { id: l.id, ring: TIER_BY_ID[l.tier].ring - 1, glyph: l.glyph, title: l.model, app: l.app, short: SHORT_NAME[l.id], color: solid(c.c), status: c.status, tierColor: solid(TIER_BY_ID[l.tier].color), explored: !!progress.labs?.[l.id] };
   }), [lens, progress]);
   const pick = useCallback((id: string) => go(`/model/${id}`), []);
-  const sceneProps = useMemo(() => ({ nodes, rings: TIERS.map((t) => (lens === 'all' ? solid(t.color) : '#8a919c')), onPick: pick }), [nodes, lens, pick]);
+  const sceneProps = useMemo(() => ({ nodes, rings: TIERS.map((t) => (lens === 'all' ? solid(t.color) : '#6f7b91')), onPick: pick }), [nodes, lens, pick]);
   const exploredN = LABS.filter((l) => progress.labs?.[l.id]).length;
   const cases = LABS.reduce((n, l) => n + l.incidents.length, 0);
   const today = todayUtc();

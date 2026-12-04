@@ -19,7 +19,7 @@ A training website that shows, with working examples, how AI and machine learnin
 - **About** (`/about/`) and **Site news** (`/updates/`, RSS at `/updates.xml`).
 - **View through**: a switch in the header that shows the site through one framework. It appears only on the pages it changes: home, examples and framework guides.
 
-Navigation: Start here, Check my AI, Rules & standards, Examples, Learn, For companies. About, Site news, GitHub and the legal lines are in the footer. The 60-second tour starts from the Start page or the footer. The site has a light and a dark theme.
+Navigation: Start here, Check my AI, Rules & standards, Examples, Learn, For companies. About, Site news, GitHub and the legal lines are in the footer. The 60-second tour starts from the Start page or the footer. The site has one theme: light, on white.
 
 Classical models are trained live in the browser on synthetic data. Generative AI and agent behaviour is scripted. Meridian, its people and the headlines in the simulations are fictional.
 

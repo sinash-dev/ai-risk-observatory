@@ -83,3 +83,6 @@
 .tb-count p { margin: 0; }
 .tb-count .tp-count { font-size: var(--fs-meta); font-weight: 700; color: var(--ink); }
 .team-sec .team-path { max-inline-size: 860px; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--paper); }
+
+/* a broken plan link is a warning: the note pair, readable on white */
+body .banner { border-color: var(--draft-ink); background: var(--draft-bg); color: var(--draft-ink); }

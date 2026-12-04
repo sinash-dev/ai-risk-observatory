@@ -46,9 +46,5 @@ test('company page screenshots', async ({ page }) => {
       written.push(...(await shoot(page, `${pg.name}-${tag}`)));
     }
   }
-  await page.setViewportSize({ width: 1366, height: 900 });
-  await gotoPage(page, 'services/assessment/', 'dark');
-  await page.waitForTimeout(400);
-  written.push(...(await shoot(page, 'assessment-desktop-dark')));
   console.log(written.join('\n'));
 });

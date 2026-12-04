@@ -11,7 +11,7 @@
 .home-hero .hero-counts { margin: 0; font-size: var(--fs-copy); }
 .home-explored .small { font-size: var(--fs-copy); line-height: var(--lh-copy); }
 
-/* the map: a dark stage with the scene on top and its key and caption at its foot */
+/* the map: a light figure panel with the scene on top and its key and caption at its foot */
 .home-stage { position: relative; margin: 0; display: flex; flex-direction: column; min-inline-size: 0; overflow: hidden; }
 .home-stage-view { position: relative; flex: 1 1 auto; min-block-size: 0; }
 .home-stage-view > .universe { block-size: 100%; }

@@ -20,7 +20,7 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: 0; overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; color: var(--ink-head); margin: 0; letter-spacing: -0.005em; overflow-wrap: break-word; }
 h1 { font-size: var(--fs-h1); line-height: 1.12; text-wrap: balance; }
 h2 { font-size: var(--fs-h2); line-height: 1.25; text-wrap: balance; }
 h3 { font-size: var(--fs-h3); line-height: 1.35; }
@@ -44,6 +44,13 @@ main :is(p, dd, figcaption, .lead, .small, li:not(:where(nav, .crumbs, .toc) li)
 .footer :is(p, span) a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 ::selection { background: color-mix(in srgb, var(--accent-tint) 30%, transparent); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* white cards on a white page get a soft cool shadow under their edge (quiet cards stay flat) */
+.card:where(:not(.quiet)) { box-shadow: var(--elev-1); }
+@media print { .card:where(:not(.quiet)) { box-shadow: none; } }
+/* the boundary of a form field carries meaning, so it is held to 3:1 on white (WCAG 1.4.11) */
+main :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) { border-color: var(--line-strong); }
+/* the "#" beside a glossary term is a link, so it reads at text contrast */
+main .gl-anchor { color: var(--dim); opacity: 1; }
 
 .wrap { width: min(1200px, 100% - 48px); margin: 0 auto; }
 .narrow { max-width: 780px; }

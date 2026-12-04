@@ -16,12 +16,8 @@
   .grid4 { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* print: the light palette whatever the theme, and every collapsed panel open */
+/* print: every collapsed panel open */
 @media print {
-  :root, :root[data-theme] {
-    --bg: #ffffff; --paper: #ffffff; --paper2: #f3f2ee; --ink: #16181d; --ink2: #343841; --text: #16181d; --muted: #565b65; --dim: #676c76;
-    --line: rgba(22,24,29,.2); --line2: rgba(22,24,29,.35); --line-strong: #8a8d94; --accent: #1c39bb; --rubric: #a3301c; --on-accent: #ffffff;
-  }
   details::details-content { content-visibility: visible; display: block; }
 }
 

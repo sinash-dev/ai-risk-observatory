@@ -1,17 +1,15 @@
 /**
- * Category colours, theme-aware.
- * Each colour is a CSS variable with its dark-theme hex as the fallback, e.g. var(--c-severe, #e0716b).
- * The light theme overrides the variables in styles.css with deeper shades that pass WCAG contrast on white;
- * dark "stages" (simulations, 3D scenes) reset them so the fallback (dark) hex applies.
+ * Category colours. Each is a CSS variable (01-tokens.css) with the same hex as the fallback, e.g. var(--c-severe, #b91c1c),
+ * so canvas and WebGL, which cannot read CSS variables, get the same colour. All pass 4.5:1 on white.
  */
-export const themed = (name: string, dark: string) => `var(--c-${name}, ${dark})`;
+export const themed = (name: string, hex: string) => `var(--c-${name}, ${hex})`;
 
 export const SEV = {
-  severe: themed('severe', '#e0716b'), high: themed('high', '#e09a5c'), mid: themed('mid', '#d6c06a'), low: themed('low', '#6fb59d'),
-  info: themed('info', '#90c5ed'), neutral: themed('neutral', '#7c838e'), soft: themed('soft', '#a9b0ba'),
+  severe: themed('severe', '#b91c1c'), high: themed('high', '#c2410c'), mid: themed('mid', '#8a5d00'), low: themed('low', '#047857'),
+  info: themed('info', '#1d4ed8'), neutral: themed('neutral', '#475569'), soft: themed('soft', '#5b6678'),
 };
 
-/** the literal dark hex inside a themed colour: for WebGL and canvas, which cannot read CSS variables */
+/** the literal hex inside a themed colour: for WebGL and canvas, which cannot read CSS variables */
 export function solid(c: string) {
   const m = c.match(/#[0-9a-fA-F]{6}\b/);
   return m ? m[0] : c;

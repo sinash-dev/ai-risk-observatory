@@ -63,8 +63,9 @@ export async function expectInView(page: Page, locator: import('@playwright/test
   }, { message: 'element top is not below the header and inside the viewport' }).toBe(true);
 }
 
-export async function gotoPage(page: Page, path: string, scheme: 'light' | 'dark' = 'light') {
-  await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+/** `system` is the visitor's system colour preference; the site has one light theme and must look the same with either. */
+export async function gotoPage(page: Page, path: string, system: 'light' | 'dark' = 'light') {
+  await page.emulateMedia({ colorScheme: system, reducedMotion: 'reduce' });
   await page.goto(BASE + path);
   await expect(page.locator('h1').first()).toBeVisible();
 }

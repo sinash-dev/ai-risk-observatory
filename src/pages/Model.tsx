@@ -308,7 +308,7 @@ export function ModelPage({ id, query }: { id: string; query?: URLSearchParams }
       <section className="wrap m-wrap section m-sec" id="simulation">
         <h2>Try it: what can go wrong</h2>
         <p className="muted mod-measure">
-          The dark panel is a small working simulation of this system. <b>Step 1:</b> switch on a problem from the list on the right and watch the results change. <b>Step 2:</b> switch on a safeguard and see whether it fixes the problem. Use <b>Share this setup</b> to send someone exactly what you see.
+          The panel is a small working simulation of this system. <b>Step 1:</b> switch on a problem from the list on the right and watch the results change. <b>Step 2:</b> switch on a safeguard and see whether it fixes the problem. Use <b>Share this setup</b> to send someone exactly what you see.
         </p>
         <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{say}</div>
         <div className="m-result" role="region" aria-label="Result of this setup" tabIndex={0} data-testid="result-line">

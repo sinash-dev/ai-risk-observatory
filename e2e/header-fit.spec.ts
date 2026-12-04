@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const BASE = process.env.E2E_BASE ?? '/ai-risk-observatory/';
 
-// The desktop header (logo, nav with the For companies menu, search, lens, theme) must fit without overlap
+// The desktop header (logo, nav with the For companies menu, search, lens) must fit without overlap
 // from 1301px, where the full nav appears, upwards; scrolled or not.
 for (const w of [1280, 1300, 1301, 1320, 1366, 1440, 1599, 1600, 1920]) {
   test(`header fits at ${w}px`, async ({ page }, info) => {

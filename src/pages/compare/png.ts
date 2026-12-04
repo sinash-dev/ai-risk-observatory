@@ -2,7 +2,7 @@ import { COMPARE, TOPICS } from '../../data/compare';
 import { FRAMEWORKS } from '../../data/frameworks';
 import { exportFile } from '../../lib/exportFile';
 
-/** A colour from the page's own tokens, so the picture matches the theme the visitor is looking at. */
+/** A colour from the page's own tokens (a canvas cannot read CSS variables), so the picture matches the grid on the page. */
 function token(name: string, fallback: string): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return v || fallback;
@@ -15,14 +15,15 @@ function token(name: string, fallback: string): string {
 export function gridPng() {
   const cw = 92, rh = 44, lw = 230, top = 70, pad = 24;
   const W = pad * 2 + lw + cw * FRAMEWORKS.length, H = top + rh * TOPICS.length + 60;
-  const paper = token('--paper', '#ffffff'), ink = token('--ink', '#111111'), ink2 = token('--ink2', '#333333'), muted = token('--muted', '#555555'), line = token('--line-strong', '#888888');
+  const paper = token('--paper', '#ffffff'), head = token('--ink-head', '#0a1b3d'), ink2 = token('--ink2', '#1e293b'), muted = token('--muted', '#3f4b5f');
+  const line = token('--line-strong', '#6f7b91'), edge = token('--line2', 'rgba(15, 23, 42, 0.22)'), tint = token('--accent-tint', '#3b82f6');
   const cv = document.createElement('canvas');
   const k = 2;
   cv.width = W * k; cv.height = H * k;
   const g = cv.getContext('2d')!;
   g.scale(k, k);
   g.fillStyle = paper; g.fillRect(0, 0, W, H);
-  g.font = '600 15px "Source Serif 4 Variable", Georgia, serif'; g.fillStyle = ink;
+  g.font = '600 15px "Source Serif 4 Variable", Georgia, serif'; g.fillStyle = head;
   g.fillText('AI Risk Explorer · how firmly each framework addresses each topic', pad, 32);
   g.font = '700 12px Manrope Variable, Manrope, sans-serif';
   FRAMEWORKS.forEach((f, i) => { g.fillStyle = ink2; g.textAlign = 'center'; g.fillText(f.short.length > 12 ? f.short.slice(0, 11) + '…' : f.short, pad + lw + cw * i + cw / 2, top - 12); });
@@ -34,14 +35,16 @@ export function gridPng() {
     FRAMEWORKS.forEach((f, c) => {
       const lv = COMPARE[t.id][f.id][0];
       const x = pad + lw + cw * c;
-      g.strokeStyle = line; g.lineWidth = 1;
-      g.beginPath(); g.roundRect(x + 2.5, y + 2.5, cw - 5, rh - 5, 8); g.stroke();
+      g.beginPath(); g.roundRect(x + 2.5, y + 2.5, cw - 5, rh - 5, 8);
+      // the same light tint per level as the grid on the page; the bars and the digit carry the level
+      g.globalAlpha = 0.03 + lv * 0.07; g.fillStyle = tint; g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = edge; g.lineWidth = 1; g.stroke();
       for (let i = 1; i <= 3; i++) {
         const bh = 5 + i * 4, bx = x + cw / 2 - 22 + (i - 1) * 9, by = y + rh / 2 + 8 - bh;
-        if (i <= lv) { g.fillStyle = ink; g.fillRect(bx, by, 6, bh); }
+        if (i <= lv) { g.fillStyle = head; g.fillRect(bx, by, 6, bh); }
         else { g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(bx + 0.5, by + 0.5, 5, bh - 1); }
       }
-      g.fillStyle = ink; g.font = '700 14px "IBM Plex Mono", monospace'; g.textAlign = 'left';
+      g.fillStyle = head; g.font = '700 14px "IBM Plex Mono", monospace'; g.textAlign = 'left';
       g.fillText(String(lv), x + cw / 2 + 12, y + rh / 2 + 6);
     });
   });

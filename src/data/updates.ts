@@ -5,6 +5,12 @@ export interface Update { date: string; title: string; body: string; fw?: FwId[]
 /** Newest first. Also published as an RSS feed (updates.xml) by scripts/postbuild.ts. */
 export const UPDATES: Update[] = [
   {
+    date: '2026-12-04',
+    title: 'A white design that is easier to read',
+    body: 'The site now has one design: a pure white page with darker text and stronger colours. The dark theme and the sun and moon button are gone, so what the entry of 7 November says about them no longer applies. The home map, the globe, the simulations and the other figures are redrawn for the white page. Many pages also have new pictures beside the text, from step paths to a timeline of real cases.',
+    links: [{ label: 'Home', to: '/' }, { label: 'Case library', to: '/cases' }, { label: 'Learning tracks', to: '/tracks' }],
+  },
+  {
     date: '2026-11-30',
     title: 'For companies: every offer explained, step by step',
     body: 'The For companies pages are rebuilt, with a new overview that helps you choose. Each offer now shows its process step by step, what you prepare, what you receive, sample outputs for fictional companies and a searchable list of questions. Rules and dates in the samples come from the AI Obligation Graph and carry their review status. The assessment is available now; the AI Trust Kit and the API are in early access.',

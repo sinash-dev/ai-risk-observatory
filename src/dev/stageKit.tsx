@@ -1,7 +1,7 @@
 /**
  * Dev-only sample page for the stage building blocks (never part of the production build: it is not linked and
  * `vite build` builds only index.html). Open it with `npm run dev` at /ai-risk-observatory/dev/stage-kit.html.
- * Use it to look at a block in light, dark and right-to-left before using it on a page.
+ * Use it to look at a block left-to-right and right-to-left before using it on a page.
  */
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/source-serif-4';
@@ -32,14 +32,11 @@ const MARKS: RailMark[] = [
 ];
 
 function Demo() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
   const [dir, setDir] = useState<'ltr' | 'rtl'>('ltr');
-  const set = (t: 'light' | 'dark') => { document.documentElement.setAttribute('data-theme', t); setTheme(t); };
   const setD = (d: 'ltr' | 'rtl') => { document.documentElement.setAttribute('dir', d); setDir(d); };
   return (
     <main className="wrap" style={{ paddingBlock: 32, display: 'grid', gap: 40 }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button className="btn" onClick={() => set(theme === 'light' ? 'dark' : 'light')}>Theme: {theme}</button>
         <button className="btn" onClick={() => setD(dir === 'ltr' ? 'rtl' : 'ltr')}>Direction: {dir}</button>
       </div>
       <section><h2>Path, vertical</h2><Path nodes={NODES} label="Your first steps" /></section>

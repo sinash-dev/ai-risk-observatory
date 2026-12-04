@@ -210,7 +210,7 @@
 
 /* ---------- print ---------- */
 @media print {
-  .fc-fstrip-note p { color: #333; }
+  .fc-fstrip-note p { color: var(--ink2); }
   .fc-frame, .fc-step, .fc-faq-item, .fc-price, .fc-story, .fc-band { break-inside: avoid; }
   .fc-frame, .fc-price, .fc-band { box-shadow: none; }
   .fc-faq-item > .fc-faq-d { padding-inline: 0; }
