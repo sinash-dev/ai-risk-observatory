@@ -401,8 +401,8 @@ test('no cookies after using the new pages', async ({ page }) => {
   await cookieCheck(page);
 });
 
-// smoke.spec.ts (axe, light) and theme.spec.ts (contrast, dark) iterate routes(); keep the new pages in that list
-test('the new routes are covered by the axe and dark-theme route loops', () => {
+// smoke.spec.ts (axe) and theme.spec.ts (contrast) iterate routes(); keep the new pages in that list
+test('the new routes are covered by the axe and contrast route loops', () => {
   const paths = routes().map((r) => r.path);
   for (const p of ['/services/assessment/', '/trust-kit/', '/api/', '/pricing/', '/changes/']) expect(paths).toContain(p);
 });

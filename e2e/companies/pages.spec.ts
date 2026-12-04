@@ -47,25 +47,17 @@ for (const pg of COMPANY_PAGES) {
       }
     });
 
-    test('light and dark themes both render with their own background', async ({ page }) => {
-      await gotoPage(page, pg.path, 'light');
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-      const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    test('renders on the white page, also with a dark system setting', async ({ page }) => {
       await gotoPage(page, pg.path, 'dark');
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(light).not.toBe('');
-      expect(dark).not.toBe('');
-      expect(dark).not.toBe(light);
+      await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     });
 
-    test('axe: no serious or critical violations in both themes', async ({ page }, info) => {
+    test('axe: no serious or critical violations', async ({ page }, info) => {
       test.skip(info.project.name !== 'desktop' && pg.name !== 'hub', 'one width per page is enough here');
-      for (const scheme of ['light', 'dark'] as const) {
-        await gotoPage(page, pg.path, scheme);
-        await page.waitForTimeout(400);
-        expect(await axeSerious(page), `${scheme} theme`).toEqual([]);
-      }
+      await gotoPage(page, pg.path);
+      await page.waitForTimeout(400);
+      expect(await axeSerious(page)).toEqual([]);
     });
 
     test('axe: no serious or critical violations with everything expanded', async ({ page }) => {
