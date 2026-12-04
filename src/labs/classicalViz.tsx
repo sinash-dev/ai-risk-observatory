@@ -469,7 +469,7 @@ export function FraudViz({ s, m }: VizProps) {
               <div key={k as string} style={{ display: 'grid', gridTemplateColumns: '110px 1fr 36px', alignItems: 'center', gap: 6, marginBottom: 3 }}>
                 <span className="muted">{k}</span>
                 <div style={{ height: 8, position: 'relative' }}>
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${Math.abs(v as number) * 260}%` }} style={{ position: 'absolute', left: (v as number) < 0 ? undefined : '30%', right: (v as number) < 0 ? '70%' : undefined, height: 8, borderRadius: 3, background: (v as number) > 0 ? C.bad : C.good }} />
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${Math.abs(v as number) * 220}%` }} style={{ position: 'absolute', left: (v as number) < 0 ? undefined : '30%', right: (v as number) < 0 ? '70%' : undefined, height: 8, borderRadius: 3, background: (v as number) > 0 ? C.bad : C.good }} />
                 </div>
                 <span className="mono" style={{ color: (v as number) > 0 ? C.bad : C.good }}>{(v as number) > 0 ? '+' : ''}{v}</span>
               </div>

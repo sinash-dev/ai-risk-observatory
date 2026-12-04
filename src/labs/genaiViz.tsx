@@ -184,7 +184,7 @@ export function RagViz({ s, m }: VizProps) {
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{badge(d)}<span className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{d.sim.toFixed(2)}</span></span>
                   </div>
                   <div style={{ fontSize: 11.5, color: d.flag === 'poison' && !blocked(d) ? C.bad : 'var(--muted)', marginTop: 3 }}>{d.text}</div>
-                  <div style={{ height: 3, borderRadius: 2, background: 'var(--wash-3)', marginTop: 6 }}><motion.div animate={{ width: `${d.sim * 100}%` }} style={{ height: 3, borderRadius: 2, background: inTop ? C.good : C.soft }} /></div>
+                  <div style={{ height: 3, borderRadius: 2, background: 'var(--wash-3)', marginTop: 6 }}><motion.div animate={{ width: `${d.sim * 100}%` }} style={{ height: 3, borderRadius: 2, background: inTop ? (d.flag && !blocked(d) ? C.bad : C.good) : C.soft }} /></div>
                 </motion.div>
               );
             })}

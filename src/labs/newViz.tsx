@@ -46,11 +46,11 @@ export function InsuranceViz({ s, m, live }: VizProps) {
         <AxisY x={46} y={y} ticks={[400, 800, 1200, 1600]} w={W - 60} fmt={(v) => `€${v}`} />
         <AxisX x={x} y={H - 30} ticks={[0.2, 0.4, 0.6, 0.8]} label="risk score" />
         <line x1={x(0.1)} y1={y(390)} x2={x(0.9)} y2={y(1110)} stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="4 4" />
-        <text x={x(0.9)} y={y(1110) + 24} fontSize="10" fill="var(--muted)" textAnchor="end" fontFamily="IBM Plex Mono" {...HALO}>risk-based price</text>
         {people.map((p, i) => (
           <motion.circle key={i} cx={x(p.risk)} initial={false} animate={{ cy: y(premium(p)) }} transition={{ duration: 0.6 }} r={p.years >= 8 && loyal ? 4.6 : 3.6}
             fill={p.years >= 8 && loyal ? C.warn : p.female ? C.B : C.A} opacity={0.85} stroke={(drift && p.cond) || (gene && p.gene) ? 'var(--ink)' : 'none'} strokeWidth={1.6} />
         ))}
+        <text x={x(0.9)} y={y(1110) + 24} fontSize="10" fill="var(--muted)" textAnchor="end" fontFamily="IBM Plex Mono" {...HALO}>risk-based price</text>
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 240px', gap: 16, marginTop: 6 }}>
         <div style={{ display: 'grid', gap: 5 }}>
@@ -186,8 +186,8 @@ export function VoiceViz({ s, m, live }: VizProps) {
           return <motion.rect key={i} x={xx} width={3} rx={1.5} initial={false} animate={{ y: H / 2 - v * 34, height: v * 68 }} fill={inDisc ? C.good : unlicensed ? C.B : C.soft} opacity={0.9} />;
         })}
         {disclosed
-          ? <g><line x1={10} x2={10 + 18 * ((W - 20) / wave.length)} y1={8} y2={8} stroke={C.good} strokeWidth="2" /><text x={12} y={20} fontSize="10" fill={C.good} fontFamily="IBM Plex Mono">“This is an automated AI voice from Meridian…”</text></g>
-          : <text x={12} y={14} fontSize="10" fill={C.bad} fontFamily="IBM Plex Mono">no disclosure: callers think it is a person</text>}
+          ? <g><line x1={10} x2={10 + 18 * ((W - 20) / wave.length)} y1={8} y2={8} stroke={C.good} strokeWidth="2" /><text x={12} y={20} fontSize="10" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>“This is an automated AI voice from Meridian…”</text></g>
+          : <text x={12} y={14} fontSize="10" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>no disclosure: callers think it is a person</text>}
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 14, marginTop: 10 }}>
         <div style={{ border: '1px solid var(--line2)', borderRadius: 12, padding: 12 }}>

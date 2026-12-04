@@ -246,10 +246,10 @@ export function SwarmViz({ s, m }: VizProps) {
             </g>
           );
         })}
-        {cascade && <text x={140} y={30} textAnchor="middle" fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>“Supplier X is ISO 27001 certified” (invented)</text>}
+        {cascade && <text x={10} y={18} fontSize="10.5" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>“Supplier X is ISO 27001 certified” (invented)</text>}
         {s.has('cascade') && m.has('verify') && <text x={250} y={241} textAnchor="middle" fontSize="10.5" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>claim rejected: no certificate found</text>}
         <text x={650} y={238} textAnchor="middle" fontSize="11" fill={collude ? C.bad : 'var(--muted)'} fontFamily="IBM Plex Mono" {...HALO}>€{price.toFixed(2)}/unit</text>
-        {!owner && <text x={340} y={30} textAnchor="middle" fontSize="11" fill={s.has('noowner') ? C.bad : 'var(--dim)'} fontFamily="IBM Plex Mono" {...HALO}>accountable owner: {s.has('noowner') ? 'none' : 'procurement lead'}</text>}
+        {!owner && <text x={690} y={18} textAnchor="end" fontSize="11" fill={s.has('noowner') ? C.bad : 'var(--dim)'} fontFamily="IBM Plex Mono" {...HALO}>accountable owner: {s.has('noowner') ? 'none' : 'procurement lead'}</text>}
         {runaway && <text x={340} y={322} textAnchor="middle" fontSize="11" fill={C.bad} fontFamily="IBM Plex Mono" {...HALO}>recursive delegation loop · {msgs.toLocaleString()} messages</text>}
         {s.has('runaway') && m.has('breaker') && <text x={340} y={322} textAnchor="middle" fontSize="11" fill={C.good} fontFamily="IBM Plex Mono" {...HALO}>circuit breaker: 20 msg/min · budget €400/day</text>}
       </svg>
